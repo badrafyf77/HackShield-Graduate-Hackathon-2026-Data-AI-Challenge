@@ -1,7 +1,6 @@
 """Static VeriClaim workflow with a checkpointed human review path."""
 
 from collections.abc import Callable
-from dataclasses import replace
 from operator import add
 from time import perf_counter
 from typing import Annotated, Any
@@ -14,16 +13,29 @@ from langgraph.types import interrupt
 from pydantic import BaseModel, Field
 
 from vericlaim.agents.arbiter import BlindArbiter, citation_index
-from vericlaim.agents.consistency import VisualAudit
+from vericlaim.agents.consistency import VisualAudit, audit_consistency, missing_evidence, with_finding
 from vericlaim.agents.document import EstimateExtractor, analyze_documents
 from vericlaim.agents.form import classify_incident, form_evidence
+from vericlaim.agents.fraud import rules_fraud, score_fraud as default_score_fraud, unknown_fraud
 from vericlaim.agents.image_input import image_attachment_evidence
 from vericlaim.agents.letter import LetterWriter, draft_letter
 from vericlaim.intake import ClaimSubmission, NormalizedClaim, intake_error_message, normalize_claim
 from vericlaim.retrieval import ClauseIndex
-from vericlaim.review import ReviewEvidence, ReviewResponse, apply_review
-from vericlaim.routing import Assessment, assess, changed_automatic_clauses, choose_decision
-from vericlaim.schemas import AgentOutput, ClaimState, ConsistencyAssessment, Decision, ErrorState, Evidence, EvidenceStore, FraudAssessment
+from vericlaim.review import ReviewResponse, apply_review
+from vericlaim.routing import changed_automatic_clauses, decide, exclusion
+from vericlaim.schemas import (AgentOutput, ClaimState, ConsistencyAssessment, Decision,
+                               ErrorState, Evidence, EvidenceStore, FraudAssessment)
+
+# One retrieval query per facet of the policy; the incident-dependent facets add the claim's own evidence.
+# Rules may only cite clauses that one of these queries brought into the store.
+CONTRACT_FACETS = {
+    "coverage": "damage covered when the incident occurs between the policy effective dates",
+    "exclusion": "excluded failure without an insured event",
+    "evidence": "claimant must provide evidence of the damage; missing evidence requires review",
+    "review": "contradictions between the declared date, damage description and repair estimate require review",
+    "deductible": "deductible subtracted from the eligible repair amount",
+}
+INCIDENT_FACETS = {"coverage", "exclusion"}
 
 
 class TraceEvent(BaseModel):
@@ -40,16 +52,14 @@ class PipelineState(ClaimState):
     submission: ClaimSubmission
     claim: NormalizedClaim | None = None
     incident_type: str = "unknown"
-    assessment: Assessment | None = None
     store: EvidenceStore | None = None
-    review_evidence: ReviewEvidence | None = None
     review_response: ReviewResponse | None = None
     letter_text: str | None = None
     trace: Annotated[list[TraceEvent], add] = Field(default_factory=list)
 
 
 Updates = dict[str, Any]
-FraudScorer = Callable[[NormalizedClaim, list[Evidence]], FraudAssessment | None]
+FraudScorer = Callable[[list[Evidence], ConsistencyAssessment], FraudAssessment]
 
 
 def _traced(node: Callable[[PipelineState], Updates]):
@@ -75,7 +85,7 @@ def build_graph(
     evidence_validator: Draft202012Validator,
     *,
     analyze_images: Callable[[NormalizedClaim], AgentOutput] = image_attachment_evidence,
-    score_fraud: FraudScorer | None = None,
+    score_fraud: FraudScorer = default_score_fraud,
     audit_visual: VisualAudit | None = None,
     arbitrate_store: BlindArbiter | None = None,
     write_letter: LetterWriter = draft_letter,
@@ -103,129 +113,118 @@ def build_graph(
         output = analyze_images(state.claim)
         return {"evidences": output.evidences, "errors": output.errors}
 
-    def consistency_and_fraud(state: PipelineState) -> Updates:
-        assessment = assess(state.claim, state.incident_type, state.evidences)
-        visual_issue = audit_visual(state.evidences) if audit_visual else None
-        if visual_issue:
-            original = assessment.consistency
-            consistency = ConsistencyAssessment(
-                status="inconsistent" if original.status == "inconsistent" else "ambiguous",
-                issues=[*original.issues, visual_issue],
-            )
-            assessment = replace(assessment, consistency=consistency)
-        detail = None
-        if score_fraud and assessment.fraud and not assessment.exclusion:
-            try:
-                scored = score_fraud(state.claim, state.evidences)
-            except (OSError, ValueError, TimeoutError):
-                scored = None
-                detail = "Fraud model unavailable. Used the rule-based assessment."
-            if scored:
-                assessment = replace(assessment, fraud=scored)
-        return {"assessment": assessment, "fraud": assessment.fraud, "consistency": assessment.consistency,
-                "trace_detail": detail}
-
-    def route(state: PipelineState) -> Updates:
-        if state.claim is None:
-            decision = Decision(
-                claim_id=state.submission.claim_id, decision="undetermined", route="human_review",
-                fraud_score=None, citations=[], confidence=0, explanation="Claim input could not be validated.",
-            )
-            return {"decision": decision, "trace_detail": decision.explanation}
-        requires_review = ErrorState.EXTRACTION_FAILED in state.errors or ErrorState.LOW_QUALITY in state.errors
-        decision = choose_decision(state.claim, state.incident_type, state.assessment, extraction_failed=requires_review)
-        return {"decision": decision, "trace_detail": decision.explanation}
-
     def contract(state: PipelineState) -> Updates:
-        required = [citation for citation in state.decision.citations if citation.startswith("C-")]
-        query = f"{state.incident_type} {state.claim.incident.description}\n{state.decision.explanation}"
-        clauses = contract_index.retrieve(query, required)
-        changed = changed_automatic_clauses(state.decision, clauses)
-        if changed:
-            explanation = "The cited policy wording differs from the automatic rule and requires review."
-            decision = state.decision.model_copy(update={
-                "route": "human_review", "decision": "undetermined", "confidence": 0,
-                "eligible_amount_eur": None, "citations": changed, "explanation": explanation,
-            })
-            return {"evidences": clauses, "decision": decision, "errors": [ErrorState.CITATION_INVALID],
-                    "trace_detail": explanation}
-        return {"evidences": clauses}
+        items = {item.evidence_id: item for item in state.evidences}
+        context = " ".join(items[key].claim for key in ("ev-form-incident-type", "ev-form-incident-description", "ev-pdf-damaged-parts")
+                           if key in items)
+        facets: dict[str, list[str]] = {}
+        clauses: dict[str, Evidence] = {}
+        for facet, wording in CONTRACT_FACETS.items():
+            query = f"{wording}\n{context}" if facet in INCIDENT_FACETS else wording
+            for clause in contract_index.retrieve(query, [], limit=1):
+                clauses[clause.evidence_id] = clause
+                facets.setdefault(clause.evidence_id, []).append(facet)
+        return {"evidences": [clause.model_copy(update={"attributes": {**clause.attributes, "retrieved_for": facets[key]}})
+                              for key, clause in clauses.items()]}
+
+    def consistency(state: PipelineState) -> Updates:
+        assessment = audit_consistency(state.evidences)
+        if audit_visual and (finding := audit_visual(state.evidences)):
+            assessment = with_finding(assessment, finding)
+        return {"consistency": assessment}
+
+    def fraud(state: PipelineState) -> Updates:
+        evidences, detail = state.evidences, None
+        if exclusion(evidences):
+            # Materiality: no money is paid, so findings stay logged in consistency but are not scored.
+            assessment = FraudAssessment(score=0.0, signals=[], risk_level="low")
+        elif missing_evidence(evidences):
+            assessment = unknown_fraud("Risk signals were not scored because required damage evidence is missing or unusable.")
+        else:
+            try:
+                assessment = score_fraud(evidences, state.consistency)
+            except (OSError, ValueError, RuntimeError, TimeoutError, ImportError):
+                assessment, detail = rules_fraud(evidences, state.consistency), "Risk model unavailable. Used the rule-based assessment."
+        return {"fraud": assessment, "trace_detail": detail}
 
     def evidence_gate(state: PipelineState) -> Updates:
-        decision = state.decision
-        evidence_ids = {item.evidence_id for item in state.evidences}
-        citation_ids = citation_index(state.evidences)
-        if not set(decision.citations) <= citation_ids.keys():
-            return _reject_decision(decision, ErrorState.CITATION_INVALID, "A required citation could not be verified.")
-        if len(evidence_ids) != len(state.evidences):
-            return _reject_decision(decision, ErrorState.EXTRACTION_FAILED, "The evidence contains duplicate identifiers.")
-
-        if state.fraud is None or decision.fraud_score is None:
-            if state.consistency is not None and decision.needs_human_review:
-                return {"review_evidence": ReviewEvidence(
-                    claim_id=decision.claim_id, evidences=state.evidences, consistency=state.consistency,
-                )}
-            return {}
+        claim_id = state.claim_id or state.submission.claim_id
         store = EvidenceStore(
-            claim_id=decision.claim_id, domain="auto", evidences=state.evidences,
-            fraud=state.fraud, consistency=state.consistency,
+            claim_id=claim_id, domain="auto", evidences=state.evidences,
+            fraud=state.fraud or unknown_fraud("Risk signals were not scored because the claim input could not be validated."),
+            consistency=state.consistency or ConsistencyAssessment(status="ambiguous", issues=[]),
         )
+        if len({item.evidence_id for item in state.evidences}) != len(state.evidences):
+            return {"store": store, **_reject(claim_id, ErrorState.EXTRACTION_FAILED, "The evidence contains duplicate identifiers.")}
         if not evidence_validator.is_valid(store.model_dump(mode="json")):
-            return _reject_decision(decision, ErrorState.EXTRACTION_FAILED, "The EvidenceStore did not pass the organizer schema.")
+            return {"store": store, **_reject(claim_id, ErrorState.EXTRACTION_FAILED, "The EvidenceStore did not pass the organizer schema.")}
         return {"store": store}
 
     def arbitrate(state: PipelineState) -> Updates:
-        decision = state.decision
-        if not arbitrate_store or state.store is None or decision.route != "automatic":
+        if state.decision is not None:  # the evidence gate already rejected the store
             return {}
+        decision = decide(state.store)
+        if not arbitrate_store or decision.route != "automatic":
+            return {"decision": decision, "trace_detail": decision.explanation}
         result = arbitrate_store(state.store)
         if result.judgment is None:
-            return {**_reject_decision(decision, ErrorState.CITATION_INVALID, "The arbiter could not verify its citations."),
-                    "trace_detail": " ".join(("The arbiter could not verify its citations.", *result.problems)),
-                    "trace_attempts": result.attempts}
+            reason = "The arbiter could not verify its citations."
+            return {**_reject(decision.claim_id, ErrorState.CITATION_INVALID, reason),
+                    "trace_detail": " ".join((reason, *result.problems)), "trace_attempts": result.attempts}
         if result.judgment.decision != decision.decision or result.judgment.confidence < 0.75:
-            return {**_reject_decision(decision, ErrorState.NEEDS_HUMAN_REVIEW, "The arbiter did not confirm the coverage decision."),
+            return {**_reject(decision.claim_id, ErrorState.NEEDS_HUMAN_REVIEW, "The arbiter did not confirm the coverage decision."),
                     "trace_attempts": result.attempts}
-        return {"decision": decision.model_copy(update={"confidence": result.judgment.confidence}),
-                "trace_attempts": result.attempts}
+        return {"decision": decision.model_copy(update={"confidence": round(decision.confidence * result.judgment.confidence, 4)}),
+                "trace_detail": decision.explanation, "trace_attempts": result.attempts}
 
-    def review_gate(state: PipelineState) -> Updates:
-        if state.decision.needs_human_review and ErrorState.NEEDS_HUMAN_REVIEW not in state.errors:
-            return {"errors": [ErrorState.NEEDS_HUMAN_REVIEW]}
+    def citation_check(state: PipelineState) -> Updates:
+        decision, evidences = state.decision, state.store.evidences
+        if not set(decision.citations) <= citation_index(evidences).keys():
+            return _reject(decision.claim_id, ErrorState.CITATION_INVALID, "A required citation could not be verified.")
+        changed = changed_automatic_clauses(decision, [item for item in evidences if item.source_type == "contract"])
+        if changed:
+            explanation = "The cited policy wording differs from the automatic rule and requires review."
+            return {**_reject(decision.claim_id, ErrorState.CITATION_INVALID, explanation),
+                    "decision": decision.model_copy(update={
+                        "route": "human_review", "decision": "undetermined", "confidence": 0,
+                        "eligible_amount_eur": None, "citations": changed, "explanation": explanation})}
         return {}
+
+    def router(state: PipelineState) -> Updates:
+        if state.decision.needs_human_review and ErrorState.NEEDS_HUMAN_REVIEW not in state.errors:
+            return {"errors": [ErrorState.NEEDS_HUMAN_REVIEW], "trace_detail": state.decision.route}
+        return {"trace_detail": state.decision.route}
 
     def review(state: PipelineState) -> Updates:
         response = ReviewResponse.model_validate(interrupt({"decision": state.decision.model_dump(mode="json")}))
-        deductible = state.claim.policy.deductible_eur if state.claim else 0
-        return {"review_response": response, "decision": apply_review(state.decision, response, state.assessment, deductible)}
+        return {"review_response": response, "decision": apply_review(state.decision, response, state.store)}
 
     def letter(state: PipelineState) -> Updates:
         return {"letter_text": write_letter(state.decision)}
 
     graph = StateGraph(PipelineState)
-    for node in (intake, classify, form, document, image, consistency_and_fraud, route, contract,
-                 evidence_gate, arbitrate, review_gate, review, letter):
+    for node in (intake, classify, form, document, image, contract, consistency, fraud,
+                 evidence_gate, arbitrate, citation_check, router, review, letter):
         graph.add_node(node.__name__, _traced(node))
     graph.add_edge(START, "intake")
-    graph.add_conditional_edges("intake", lambda state: "route" if state.claim is None else "classify", ["route", "classify"])
+    graph.add_conditional_edges("intake", lambda state: "evidence_gate" if state.claim is None else "classify",
+                                ["evidence_gate", "classify"])
     for specialist in ("form", "document", "image"):
         graph.add_edge("classify", specialist)
-    graph.add_edge(["form", "document", "image"], "consistency_and_fraud")
-    graph.add_edge("consistency_and_fraud", "route")
-    graph.add_conditional_edges("route", lambda state: "contract" if state.claim else "evidence_gate", ["contract", "evidence_gate"])
-    graph.add_edge("contract", "evidence_gate")
-    graph.add_edge("evidence_gate", "arbitrate")
-    graph.add_edge("arbitrate", "review_gate")
-    graph.add_conditional_edges("review_gate", lambda state: "review" if checkpointer and state.decision.needs_human_review else "letter",
+    graph.add_edge(["form", "document", "image"], "contract")
+    for before, after in (("contract", "consistency"), ("consistency", "fraud"), ("fraud", "evidence_gate"),
+                          ("evidence_gate", "arbitrate"), ("arbitrate", "citation_check"), ("citation_check", "router")):
+        graph.add_edge(before, after)
+    graph.add_conditional_edges("router", lambda state: "review" if checkpointer and state.decision.needs_human_review else "letter",
                                 ["review", "letter"])
     graph.add_edge("review", "letter")
     graph.add_edge("letter", END)
     return graph.compile(checkpointer=checkpointer)
 
 
-def _reject_decision(decision: Decision, error: ErrorState, reason: str) -> Updates:
+def _reject(claim_id: str, error: ErrorState, reason: str) -> Updates:
     replacement = Decision(
-        claim_id=decision.claim_id, decision="undetermined", route="human_review", fraud_score=None,
+        claim_id=claim_id, decision="undetermined", route="human_review", fraud_score=None,
         citations=[], confidence=0, explanation=reason,
     )
     return {"decision": replacement, "errors": [error], "trace_detail": reason}

@@ -49,19 +49,16 @@ def test_official_cases_through_cli_with_fake_lm(tmp_path, monkeypatch):
         assert set(expected["required_citations"]) <= set(decision["citations"])
         trace = [json.loads(line) for line in (case / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
         assert {event["node"] for event in trace} >= {"intake", "form", "document", "image", "evidence_gate"}
-        if expected["fraud_risk"] == "unknown":
-            assert decision["fraud_score"] is None
-            assert not (case / "evidence-store.json").exists()
-            review_evidence = _json(case / "review-evidence.json")
-            assert review_evidence["fraud"] is None
-            assert review_evidence["status"] == "incomplete"
-            assert any(item["attributes"].get("clause_id") == "C-03" for item in review_evidence["evidences"])
-        else:
-            store = _json(case / "evidence-store.json")
-            validator.validate(store)
-            evidence_ids = {item["evidence_id"] for item in store["evidences"]}
-            clause_ids = {item["attributes"]["clause_id"] for item in store["evidences"] if item["source_type"] == "contract"}
-            assert set(decision["citations"]) <= evidence_ids | clause_ids
+        store = _json(case / "evidence-store.json")
+        validator.validate(store)
+        assert store["fraud"]["risk_level"] == expected["fraud_risk"]
+        assert (decision["fraud_score"] is None) == (expected["fraud_risk"] == "unknown")
+        evidence_ids = {item["evidence_id"] for item in store["evidences"]}
+        clause_ids = {item["attributes"]["clause_id"] for item in store["evidences"] if item["source_type"] == "contract"}
+        assert set(decision["citations"]) <= evidence_ids | clause_ids
+        nodes = [event["node"] for event in trace]
+        assert nodes[:2] == ["intake", "classify"] and set(nodes[2:5]) == {"form", "document", "image"}
+        assert nodes[5:] == ["contract", "consistency", "fraud", "evidence_gate", "arbitrate", "citation_check", "router", "letter"]
 
     assert _json(run / "CLM-SYN-001/decision.json")["eligible_amount_eur"] == 1550
     fraud = _json(run / "CLM-SYN-003/decision.json")
@@ -112,7 +109,7 @@ def test_deleted_estimate_routes_to_review(dataset, tmp_path):
     assert decision["route"] == "human_review"
     assert decision["fraud_score"] is None
     assert decision["citations"] == ["C-03"]
-    assert not (case / "evidence-store.json").exists()
+    assert _json(case / "evidence-store.json")["fraud"]["risk_level"] == "unknown"
 
 
 def test_corrupt_image_prevents_automatic_approval(dataset, tmp_path):
@@ -186,3 +183,70 @@ def test_claim_outside_policy_period_is_excluded(dataset, tmp_path):
     assert decision["route"] == "automatic"
     assert decision["decision"] == "not_covered"
     assert "ev-form-policy-period" in decision["citations"]
+
+
+GENERATED_CLAIM = {
+    "claim_id": "CLM-GEN-7F3A2C", "policy_id": "POL-SYN-AUTO-001", "domain": "auto", "declared_at": "2026-11-18",
+    "incident": {"date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking."},
+    "estimated_amount_eur": 1850,
+    "attachments": ["../sample-claim/damage-left-side.svg", "../sample-claim/repair-estimate.txt"],
+    "reported_by": "policyholder",
+    "history": {"past_claims": 0, "police_report": True, "witness": False, "fault_policyholder": True,
+                "accident_urban": True, "vehicle_age_years": 4, "address_change_years": 10, "supplements": 0},
+}
+
+
+def test_generated_claim_format_normalizes_with_history_and_filing_date(dataset, tmp_path):
+    source = dataset / "synthetic-dataset/claims.json"
+    source.write_text(json.dumps([GENERATED_CLAIM]), encoding="utf-8")
+
+    run = _run(source, tmp_path / "results", dataset)
+
+    case = run / "CLM-GEN-7F3A2C"
+    assert _json(case / "decision.json")["route"] == "automatic"
+    fields = {item["evidence_id"]: item for item in _json(case / "evidence-store.json")["evidences"]}
+    assert fields["ev-form-declared-at"]["attributes"] == {"declared_at": "2026-11-18"}
+    assert fields["ev-form-claim-history"]["attributes"]["past_claims"] == 0
+    assert fields["ev-form-claim-history"]["attributes"]["fault_policyholder"] is True
+
+
+def test_generated_out_of_domain_claim_is_invalid_input(dataset, tmp_path):
+    source = dataset / "synthetic-dataset/claims.json"
+    source.write_text(json.dumps([{**GENERATED_CLAIM, "domain": "home"}]), encoding="utf-8")
+
+    run = _run(source, tmp_path / "results", dataset)
+
+    case = run / "CLM-GEN-7F3A2C"
+    assert _json(case / "decision.json")["route"] == "human_review"
+    store = _json(case / "evidence-store.json")
+    Draft202012Validator(_json(SCHEMA)).validate(store)
+    assert store["fraud"]["risk_level"] == "unknown"
+    assert json.loads((case / "trace.jsonl").read_text(encoding="utf-8").splitlines()[0])["errors"] == ["invalid_input"]
+
+
+def test_clause_missing_from_the_contract_cannot_be_cited(dataset, tmp_path):
+    contract = dataset / "synthetic-dataset/contracts/auto-policy-synthetic.md"
+    wording = contract.read_text(encoding="utf-8")
+    contract.write_text(wording[:wording.index("## Clause C-05")], encoding="utf-8")
+
+    run = _run(dataset / "synthetic-dataset", tmp_path / "results", dataset)
+
+    case = run / "CLM-SYN-001"
+    decision = _json(case / "decision.json")
+    assert decision["route"] == "human_review"
+    assert decision["eligible_amount_eur"] is None
+    trace = [json.loads(line) for line in (case / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert "citation_invalid" in next(event for event in trace if event["node"] == "citation_check")["errors"]
+
+
+def test_one_unreadable_photo_among_good_ones_goes_to_review(dataset, tmp_path):
+    (dataset / "sample-claim/damage-rear-view.svg").write_text("not an svg", encoding="utf-8")
+    source = dataset / "synthetic-dataset/claims.json"
+    first, *_ = _json(source)
+    first["attachments"].append("../sample-claim/damage-rear-view.svg")
+    source.write_text(json.dumps([first]), encoding="utf-8")
+
+    run = _run(source, tmp_path / "results", dataset)
+
+    decision = _json(run / "CLM-SYN-001/decision.json")
+    assert (decision["route"], decision["citations"]) == ("human_review", ["C-03"])

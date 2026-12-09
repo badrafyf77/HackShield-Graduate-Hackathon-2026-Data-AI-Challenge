@@ -2,11 +2,12 @@
 
 import json
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, StringConstraints, ValidationError, field_validator, model_validator
+from pydantic import (AfterValidator, BaseModel, Field, NonNegativeFloat, NonNegativeInt, StringConstraints,
+                      ValidationError, field_validator, model_validator)
 
 from vericlaim.schemas import Amount
 
@@ -36,6 +37,28 @@ class Policy(BaseModel):
         return self
 
 
+class ClaimHistory(BaseModel):
+    """Optional claimant history (generated claims). Missing fields stay None and are read only by the risk model."""
+
+    past_claims: NonNegativeInt | None = None
+    police_report: bool | None = None
+    witness: bool | None = None
+    fault_policyholder: bool | None = None
+    accident_urban: bool | None = None
+    vehicle_age_years: NonNegativeFloat | None = None
+    address_change_years: NonNegativeFloat | None = None
+    supplements: NonNegativeInt | None = None
+
+
+# A filing timestamp ("2026-11-18T09:30:00Z") or a date both become the filing day.
+FilingDate = Annotated[date | datetime, AfterValidator(lambda value: value.date() if isinstance(value, datetime) else value)]
+
+
+class ClaimExtras(BaseModel):
+    declared_at: FilingDate | None = None
+    history: ClaimHistory | None = None
+
+
 class Attachment(BaseModel):
     kind: Literal["image", "pdf"]
     path: Path
@@ -51,6 +74,8 @@ class NormalizedClaim(BaseModel):
     source_ref: str
     policy_ref: str
     amount_pointer: str
+    declared_at: date | None = None
+    history: ClaimHistory | None = None
 
 
 class InlineIncident(Incident):
@@ -71,14 +96,14 @@ class InlineAttachment(BaseModel):
     path: str = Field(min_length=1)
 
 
-class InlineClaim(BaseModel):
+class InlineClaim(ClaimExtras):
     domain: Literal["auto"]
     incident: InlineIncident
     policy: InlinePolicy
     attachments: list[InlineAttachment]
 
 
-class IndexedClaim(BaseModel):
+class IndexedClaim(ClaimExtras):
     domain: Literal["auto"] = "auto"
     incident: Incident
     policy_id: str = Field(min_length=1)
@@ -183,6 +208,8 @@ def normalize_claim(submission: ClaimSubmission) -> NormalizedClaim:
             source_ref=source_ref,
             policy_ref=f"{source_ref}/policy",
             amount_pointer="/incident/estimated_amount_eur",
+            declared_at=incoming.declared_at,
+            history=incoming.history,
         )
 
     incoming = IndexedClaim.model_validate(payload)
@@ -196,6 +223,8 @@ def normalize_claim(submission: ClaimSubmission) -> NormalizedClaim:
         source_ref=source_ref,
         policy_ref=policy_ref,
         amount_pointer="/estimated_amount_eur",
+        declared_at=incoming.declared_at,
+        history=incoming.history,
     )
 
 

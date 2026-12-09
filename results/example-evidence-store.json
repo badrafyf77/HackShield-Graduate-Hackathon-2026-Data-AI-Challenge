@@ -134,18 +134,38 @@
       "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
       "attributes": {
         "clause_id": "C-01",
-        "title": "Collision damage"
+        "title": "Collision damage",
+        "retrieved_for": [
+          "coverage"
+        ]
       }
     },
     {
-      "evidence_id": "ev-contract-c-05",
+      "evidence_id": "ev-contract-c-02",
       "source_type": "contract",
-      "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "claim": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
       "confidence": 1.0,
-      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-02",
       "attributes": {
-        "clause_id": "C-05",
-        "title": "Deductible"
+        "clause_id": "C-02",
+        "title": "Mechanical failure",
+        "retrieved_for": [
+          "exclusion"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "claim": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "retrieved_for": [
+          "evidence"
+        ]
       }
     },
     {
@@ -156,13 +176,31 @@
       "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-04",
       "attributes": {
         "clause_id": "C-04",
-        "title": "Fraud review"
+        "title": "Fraud review",
+        "retrieved_for": [
+          "review"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "retrieved_for": [
+          "deductible"
+        ]
       }
     }
   ],
   "fraud": {
     "score": 0.0,
-    "signals": []
+    "signals": [],
+    "risk_level": "low"
   },
   "consistency": {
     "status": "consistent",

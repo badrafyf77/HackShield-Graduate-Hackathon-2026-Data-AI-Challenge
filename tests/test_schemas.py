@@ -6,7 +6,7 @@ from jsonschema import Draft202012Validator
 from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
-from vericlaim.schemas import AgentOutput, ClaimState, Decision, ErrorState, Evidence, EvidenceStore
+from vericlaim.schemas import AgentOutput, ClaimState, Decision, ErrorState, Evidence, EvidenceStore, Finding, FraudContribution
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,6 +27,19 @@ def test_official_evidence_store_round_trips(official_store, evidence_store_vali
 
     evidence_store_validator.validate(payload)
     assert payload == official_store
+
+
+def test_extended_store_still_validates_against_the_organiser_schema(official_store, evidence_store_validator):
+    store = EvidenceStore.model_validate(official_store)
+    ids = [store.evidences[0].evidence_id, store.evidences[1].evidence_id]
+    store.fraud.risk_level = "medium"
+    store.fraud.contributions = [FraudContribution(signal="Example signal.", weight=0.12, source="rule", evidence_ids=ids)]
+    store.consistency.findings = [Finding(code="C04-DATE", severity="minor", message="Example.", evidence_ids=ids)]
+
+    payload = store.model_dump(mode="json")
+
+    evidence_store_validator.validate(payload)
+    assert EvidenceStore.model_validate(payload) == store
 
 
 def test_evidence_serializes_without_optional_source_ref(official_store, evidence_store_validator):

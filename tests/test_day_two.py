@@ -139,8 +139,8 @@ def test_invalid_arbiter_output_is_bounded_and_routes_to_review():
 
 
 def test_fraud_model_hook_does_not_override_a_material_exclusion():
-    def score(_claim, _evidences):
-        return FraudAssessment(score=0.9, signals=["Provisional model signal."])
+    def score(_evidences, _consistency):
+        return FraudAssessment(score=0.9, signals=["Provisional model signal."], risk_level="high")
 
     assert run_claim(score_fraud=score).decision.route == "fraud_review"
     assert run_claim(position=3, score_fraud=score).decision.decision == "not_covered"
@@ -167,6 +167,6 @@ def test_review_survives_reopening_database_and_writes_neutral_letter(tmp_path):
     thread = json.loads(pending.read_text(encoding="utf-8"))["thread_id"]
     assert cli.main([*args, "--resume", thread, "--review-decision", "undetermined", "--review-note", "Awaiting estimate."]) == 0
     completed, = output.glob("run-*/CLM-SYN-002/review.json")
-    evidence = json.loads((completed.parent / "review-evidence.json").read_text(encoding="utf-8"))
-    assert evidence["fraud"] is None
+    evidence = json.loads((completed.parent / "evidence-store.json").read_text(encoding="utf-8"))
+    assert evidence["fraud"]["risk_level"] == "unknown"
     assert any(item["attributes"].get("clause_id") == "C-03" for item in evidence["evidences"])

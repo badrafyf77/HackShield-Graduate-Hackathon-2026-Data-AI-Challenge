@@ -38,6 +38,14 @@ def form_evidence(claim: NormalizedClaim, incident_type: str) -> AgentOutput:
     if start and end:
         items.append(("policy-period", f"The policy is effective from {start} through {end}.",
                       claim.policy_ref, {"effective_from": start, "effective_to": end}))
+    if claim.declared_at:
+        declared = claim.declared_at.isoformat()
+        items.append(("declared-at", f"The claim was declared on {declared}.",
+                      f"{claim.source_ref}/declared_at", {"declared_at": declared}))
+    if claim.history:
+        history = claim.history.model_dump()
+        known = ", ".join(f"{name} {value}" for name, value in history.items() if value is not None) or "no recorded fields"
+        items.append(("claim-history", f"Claim history: {known}.", f"{claim.source_ref}/history", history))
     return AgentOutput(evidences=[
         Evidence(evidence_id=f"ev-form-{key}", source_type="form", source_ref=source_ref,
                  claim=statement, confidence=1, attributes=attributes)

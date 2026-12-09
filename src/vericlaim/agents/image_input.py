@@ -35,6 +35,11 @@ def image_attachment_evidence(claim: NormalizedClaim) -> AgentOutput:
         if not _is_readable(item.path):
             if ErrorState.LOW_QUALITY not in output.errors:
                 output.errors.append(ErrorState.LOW_QUALITY)
+            # Recorded so routing can see the unusable photo from the EvidenceStore alone.
+            output.evidences.append(Evidence(
+                evidence_id=f"ev-image-attachment-{index}", source_type="image", source_ref=item.source_ref,
+                claim="The image attachment could not be read.", confidence=0, attributes={"analysis": "unreadable"},
+            ))
             continue
         output.evidences.append(Evidence(
             evidence_id=f"ev-image-attachment-{index}", source_type="image", source_ref=item.source_ref,

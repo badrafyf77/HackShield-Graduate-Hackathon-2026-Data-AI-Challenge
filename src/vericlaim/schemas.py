@@ -39,14 +39,35 @@ class Evidence(BaseModel):
         return value
 
 
+RiskLevel = Literal["low", "medium", "high", "unknown"]
+
+
+class FraudContribution(BaseModel):
+    signal: str = Field(min_length=1)
+    weight: Probability
+    source: Literal["rule", "model", "llm"]
+    evidence_ids: list[EvidenceId]
+
+
 class FraudAssessment(BaseModel):
     score: Probability
     signals: list[str]
+    # Optional only so the organisers' example (which lacks it) still round-trips; the pipeline always sets it.
+    risk_level: RiskLevel | None = Field(default=None, exclude_if=lambda value: value is None)
+    contributions: list[FraudContribution] = Field(default_factory=list, exclude_if=lambda value: not value)
+
+
+class Finding(BaseModel):
+    code: str = Field(min_length=1)
+    severity: Literal["material", "minor", "info"]
+    message: str = Field(min_length=1)
+    evidence_ids: list[EvidenceId]
 
 
 class ConsistencyAssessment(BaseModel):
     status: Literal["consistent", "ambiguous", "inconsistent"]
     issues: list[str]
+    findings: list[Finding] = Field(default_factory=list, exclude_if=lambda value: not value)
 
 
 class EvidenceStore(BaseModel):
