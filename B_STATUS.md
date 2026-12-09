@@ -40,7 +40,15 @@ And the one rule to keep: **never open `evals/splits/test/`** (section 6).
 ### YOLO damage segmentation (M1): `training/yolo_train.ipynb`
 - Trained on VehiDE (Apache 2.0) on a Modal A100. Split: 10,459 train / 1,162 val / **2,324 test** (VehiDE's official Val, never trained on).
 - 7 classes: scratch, paint_chip, dent, puncture, broken_glass, broken_lamp, missing_part.
-- At epoch 27/60, val mask mAP50 is **0.43** and still rising. It finishes Wed ~21:45 and evaluates itself on the test split.
+- **Done: 60 epochs, best val epoch 45.** Test results (2,322 photos never trained on):
+
+| | mAP50 | mAP50-95 |
+|---|---|---|
+| **Masks** | **0.443** | 0.245 |
+| Boxes | 0.485 | 0.308 |
+
+  Per class (mask mAP50): broken_glass 0.77, missing_part 0.65, puncture 0.46, broken_lamp 0.46, scratch 0.26, dent 0.25, paint_chip 0.25. **Big, clear-edged damage is found well; small scratches, chips and dents are hard.** Inference takes 1.3 ms per image on an A100.
+- **Limits for the report:** (1) VehiDE photos have assessor pen marks drawn around the damage, so the model may partly rely on them. (2) The photos contain **licence plates and assessor emails burned into the image**, so we never commit them and the demo must crop or blur that overlay. (3) Severity comes from mask area, which is a heuristic (there are no severity labels).
 - The weights go on a GitHub Release, never in git.
 
 ### Scenario spec: `evals/generator/scenarios.yaml`

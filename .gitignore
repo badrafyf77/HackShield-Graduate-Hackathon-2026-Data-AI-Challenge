@@ -22,3 +22,8 @@ runs/
 *.onnx
 *.cbm
 catboost_info/
+
+# VehiDE photos contain licence plates / assessor emails burned into the image: never commit them
+results/yolo/test_examples.png
+training/yolo_train_*_2026*.ipynb
+training/executed/
