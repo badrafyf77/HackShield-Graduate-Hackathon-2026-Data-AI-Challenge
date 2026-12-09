@@ -16,10 +16,7 @@ data/vehide/*
 !data/vehide/README.md
 data/vehide_yolo/
 data/fraud/
-models/
 runs/
-*.pt
-*.onnx
 *.cbm
 catboost_info/
 
