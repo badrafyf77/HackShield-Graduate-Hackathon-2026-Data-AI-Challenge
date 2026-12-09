@@ -1,0 +1,19 @@
+[project]
+name = "vericlaim"
+version = "0.1.0"
+description = "Traceable analysis and review of auto insurance claims."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "dspy",
+    "jsonschema",
+    "langgraph",
+    "pydantic>=2,<3",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -4,6 +4,17 @@ VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le sy
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
+## Installation pour Neural Nexus
+
+Installez [uv](https://docs.astral.sh/uv/getting-started/installation/) et ouvrez la branche `BRANCH_Neural-Nexus`. Les commandes suivantes installent le projet et créent le fichier `.env` local.
+
+```bash
+uv sync --locked
+cp -n .env.example .env
+```
+
+Le projet utilise Python 3.12. Renseignez les variables du fournisseur LLM dans votre fichier `.env` local lorsque le fournisseur est choisi.
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
