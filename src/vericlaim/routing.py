@@ -1,38 +1,13 @@
-"""Day 1 coverage and review rules, grounded in the starter policy."""
+"""Coverage and review rules grounded in the starter policy."""
 
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from pathlib import Path
 
 from vericlaim.intake import NormalizedClaim
 from vericlaim.schemas import ConsistencyAssessment, Decision, Evidence, FraudAssessment
 
-
-def read_clauses(path: Path, root: Path) -> dict[str, Evidence]:
-    """Read clause sections of the starter Markdown contract."""
-    source_ref = path.relative_to(root).as_posix() if path.is_relative_to(root) else path.name
-    sections: dict[str, list[str]] = {}
-    clause_id = None
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("## "):
-            heading = line.removeprefix("## Clause ").partition(" - ")[0]
-            prefix, _, number = heading.partition("-")
-            clause_id = heading if prefix == "C" and number.isascii() and number.isdigit() else None
-            if clause_id:
-                if clause_id in sections:
-                    raise ValueError("Duplicate clause ID in the contract.")
-                sections[clause_id] = []
-        elif clause_id:
-            sections[clause_id].append(line)
-    return {
-        key: Evidence(
-            evidence_id=f"ev-contract-{key.lower()}", source_type="contract", confidence=1,
-            claim="\n".join(lines).strip(), source_ref=f"{source_ref}#{key}", attributes={"clause_id": key},
-        )
-        for key, lines in sections.items()
-        if any(line.strip() for line in lines)
-    }
+FRAUD_REVIEW_THRESHOLD = 0.70
 
 
 @dataclass(frozen=True)
@@ -105,12 +80,16 @@ def choose_decision(
             claim_id=claim.claim_id, fraud_score=None, decision="undetermined", route="human_review",
             confidence=0, citations=["C-03"], explanation="Required damage evidence is missing or could not be verified.",
         )
-    if fraud and fraud.signals:
+    material_contradiction = assessment.consistency.status == "inconsistent"
+    if fraud and (material_contradiction or fraud.score >= FRAUD_REVIEW_THRESHOLD):
         clauses = ["C-01", "C-04"] if incident_type == "collision" else ["C-04"]
+        citations = clauses
+        explanation = "The risk assessment includes signals that require a reviewer to check."
+        if material_contradiction:
+            citations = [*clauses, "ev-form-incident-date", "ev-pdf-estimate-date", "ev-form-declared-amount", "ev-pdf-estimate-amount"]
+            explanation = "The claim contains material discrepancies that require review."
         return Decision(**common, decision="undetermined", route="fraud_review", confidence=1,
-                        citations=[*clauses, "ev-form-incident-date", "ev-pdf-estimate-date",
-                                   "ev-form-declared-amount", "ev-pdf-estimate-amount"],
-                        explanation="The claim contains material discrepancies that require review.")
+                        citations=citations, explanation=explanation)
     if incident_type == "collision" and assessment.consistency.status == "consistent" and assessment.amount is not None:
         deductible = Decimal(str(claim.policy.deductible_eur))
         amount = max(Decimal(0), assessment.amount - deductible)

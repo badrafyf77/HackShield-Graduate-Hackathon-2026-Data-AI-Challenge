@@ -29,6 +29,21 @@ Chaque exécution crée un dossier `results/run-*/` avec `decision.json`, `trace
 
 Pour exercer l'extracteur DSPy avec OpenAI, renseignez `OPENAI_API_KEY` dans `.env`, puis exécutez `uv run --locked vericlaim data/sample-claim --mode api` pour un seul dossier. Le modèle par défaut est `openai/gpt-6-luna`. `LLM_MODEL` permet de choisir un autre modèle OpenAI. Ce mode envoie le texte du devis synthétique à OpenAI. Le dossier `data/sample-claim` est orienté vers une revue humaine car sa police intégrée ne comporte pas de dates d'effet.
 
+## Contrat, arbitrage et revue
+
+- La recherche de clauses utilise BM25 et les sections du contrat Markdown. Installez `uv sync --extra local-models` et lancez `uv run --locked --extra local-models vericlaim data/synthetic-dataset --local-models` pour activer les embeddings BGE et le reranker sur CPU. Les poids sont téléchargés au premier lancement de ce mode.
+- Le mode `--mode api --llm-agents` active l'arbitre et la rédaction assistée. L'arbitre reçoit seulement l'EvidenceStore validé, avec les références de fichiers retirées de la copie envoyée au modèle. Il peut corriger sa réponse deux fois à partir des erreurs de citation. Le journal `trace.jsonl` contient la durée, les états d'erreur et l'usage de tokens signalé par les modèles.
+- Pour mettre les dossiers en attente de revue, lancez `uv run --locked vericlaim data/synthetic-dataset --review-db results/review.sqlite`. Le CLI affiche les identifiants des revues en attente et les enregistre dans `review-pending.json`.
+
+```bash
+uv run --locked vericlaim --review-db results/review.sqlite --resume THREAD_ID \
+  --review-decision not_covered --review-note 'Pièces et contrat vérifiés.'
+```
+
+La reprise écrit `review.json` et `letter.md` dans une nouvelle exécution. Le champ `route` conserve l'orientation initiale pour l'audit.
+
+`build_graph` accepte le spécialiste image via `analyze_images` (retour `AgentOutput`) et le modèle de risque via `score_fraud` (retour `FraudAssessment` ou `None` si indisponible). Les règles de routage restent communes à ces variantes. L'optimisation des seuils et des programmes DSPy utilise uniquement le lot `dev` de l'évaluation.
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.

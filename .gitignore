@@ -9,6 +9,7 @@ __pycache__/
 node_modules/
 data/raw/
 results/run-*/
+results/*.sqlite*
 *.log
 participants-github.csv
 invite-results-*.csv
