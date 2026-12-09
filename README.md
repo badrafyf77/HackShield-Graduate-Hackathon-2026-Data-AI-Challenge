@@ -15,6 +15,8 @@ cp -n .env.example .env
 
 Le projet utilise Python 3.12. Renseignez les variables du fournisseur LLM dans votre fichier `.env` local lorsque le fournisseur est choisi.
 
+Les [modèles partagés](src/vericlaim/schemas.py) suivent le [contrat EvidenceStore](contracts/evidence-store.schema.json). Exécutez `uv run --locked pytest` pour vérifier leur compatibilité avec l'exemple fourni et la fusion des résultats des agents.
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.

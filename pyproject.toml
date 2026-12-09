@@ -8,7 +8,7 @@ dependencies = [
     "dspy",
     "jsonschema",
     "langgraph",
-    "pydantic>=2,<3",
+    "pydantic>=2.12,<3",
 ]
 
 [dependency-groups]
