@@ -11,3 +11,14 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Datasets and model artefacts: never commit (licence + size)
+data/vehide/*
+!data/vehide/README.md
+data/vehide_yolo/
+data/fraud/
+models/
+runs/
+*.pt
+*.onnx
+*.cbm
+catboost_info/

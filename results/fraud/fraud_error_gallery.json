@@ -1,0 +1,135 @@
+[
+ {
+  "kind": "false_positive",
+  "score": 0.571,
+  "features": {
+   "days_policy_accident": 45.0,
+   "days_policy_claim": 45.0,
+   "base_policy": "All Perils",
+   "deductible": 400.0,
+   "past_claims": 0.0,
+   "police_report": 0.0,
+   "witness": 0.0,
+   "fault_policyholder": 1.0,
+   "accident_urban": 0.0,
+   "vehicle_age_years": 6.0,
+   "address_change_years": 10.0,
+   "supplements": 0.0
+  },
+  "top_signals": [
+   "the policyholder was at fault",
+   "the policy type is All Perils",
+   "the accident was in a rural area"
+  ]
+ },
+ {
+  "kind": "false_positive",
+  "score": 0.571,
+  "features": {
+   "days_policy_accident": 45.0,
+   "days_policy_claim": 45.0,
+   "base_policy": "All Perils",
+   "deductible": 400.0,
+   "past_claims": 0.0,
+   "police_report": 0.0,
+   "witness": 0.0,
+   "fault_policyholder": 1.0,
+   "accident_urban": 0.0,
+   "vehicle_age_years": 6.0,
+   "address_change_years": 10.0,
+   "supplements": 0.0
+  },
+  "top_signals": [
+   "the policyholder was at fault",
+   "the policy type is All Perils",
+   "the accident was in a rural area"
+  ]
+ },
+ {
+  "kind": "false_positive",
+  "score": 0.391,
+  "features": {
+   "days_policy_accident": 45.0,
+   "days_policy_claim": 45.0,
+   "base_policy": "Collision",
+   "deductible": 400.0,
+   "past_claims": 0.0,
+   "police_report": 0.0,
+   "witness": 0.0,
+   "fault_policyholder": 1.0,
+   "accident_urban": 0.0,
+   "vehicle_age_years": 4.0,
+   "address_change_years": 10.0,
+   "supplements": 0.0
+  },
+  "top_signals": [
+   "the policyholder was at fault",
+   "the vehicle is about 4 years old",
+   "the policy type is Collision"
+  ]
+ },
+ {
+  "kind": "false_negative",
+  "score": 0.0,
+  "features": {
+   "days_policy_accident": 45.0,
+   "days_policy_claim": 45.0,
+   "base_policy": "Liability",
+   "deductible": 400.0,
+   "past_claims": 0.0,
+   "police_report": 0.0,
+   "witness": 0.0,
+   "fault_policyholder": 1.0,
+   "accident_urban": 1.0,
+   "vehicle_age_years": 7.0,
+   "address_change_years": 10.0,
+   "supplements": 6.0
+  },
+  "top_signals": [
+   "the policyholder was at fault"
+  ]
+ },
+ {
+  "kind": "false_negative",
+  "score": 0.0,
+  "features": {
+   "days_policy_accident": 45.0,
+   "days_policy_claim": 45.0,
+   "base_policy": "Liability",
+   "deductible": 400.0,
+   "past_claims": 3.0,
+   "police_report": 0.0,
+   "witness": 0.0,
+   "fault_policyholder": 1.0,
+   "accident_urban": 1.0,
+   "vehicle_age_years": 6.0,
+   "address_change_years": 10.0,
+   "supplements": 1.5
+  },
+  "top_signals": [
+   "the policyholder was at fault",
+   "about 1.5 supplements were added to the claim"
+  ]
+ },
+ {
+  "kind": "false_negative",
+  "score": 0.0,
+  "features": {
+   "days_policy_accident": 45.0,
+   "days_policy_claim": 45.0,
+   "base_policy": "Liability",
+   "deductible": 400.0,
+   "past_claims": 3.0,
+   "police_report": 0.0,
+   "witness": 0.0,
+   "fault_policyholder": 1.0,
+   "accident_urban": 1.0,
+   "vehicle_age_years": 6.0,
+   "address_change_years": 10.0,
+   "supplements": 4.0
+  },
+  "top_signals": [
+   "the policyholder was at fault"
+  ]
+ }
+]
