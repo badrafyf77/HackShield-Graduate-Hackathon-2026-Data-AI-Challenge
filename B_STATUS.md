@@ -1,6 +1,6 @@
 # Status from B (Models & Evals) for A (Agents & Graph)
 
-*Updated Wed Dec 9, 21:00. Branch: `models-evals` (pull it to see everything below).*
+*Updated Wed Dec 9, 22:30. Branch: `models-evals` (pull it to see everything below).*
 
 ## TL;DR: what I need from you tonight
 
@@ -11,6 +11,30 @@
 5. **Your intake must accept 3 extra optional fields** in the generated claims (section 5).
 
 And the one rule to keep: **never open `evals/splits/test/`** (section 6).
+
+---
+
+## 0. Progress at a glance
+
+| # | Task (PLAN.md §5b) | Status | Result |
+|---|---|---|---|
+| B1 | VehiDE → YOLO-seg format | ✅ Done | 36,081 polygons, 0 skipped; 7 classes mapped from Vietnamese |
+| B2 | 1-epoch smoke run | ✅ Done | |
+| B3 | Full YOLO training | ✅ Done | 60 epochs on a Modal A100, ~2 h |
+| B4 | Fraud model + calibration + SHAP | ✅ Done | Test PR-AUC 0.203 (random 0.06), 8 model families compared |
+| B5 | 15 scenarios + labels | ✅ Done | `evals/generator/scenarios.yaml` |
+| B8 | YOLO test metrics | ✅ Done | Mask mAP50 **0.443** on 2,322 unseen photos |
+| B6 | Case generator (dev / test / perturb) | ⏳ Next | Wed night / Thu morning |
+| B7 | Freeze + hash the test split | ⏳ | **Thu before 11:00** |
+| B9 | Image agent → `analyze_image()` | ⏳ | Thu ~18:00 → you |
+| B10 | Fraud aggregator → `score_fraud()` | ⏳ | Thu ~18:00 → you |
+| B11 | `make eval` harness | ⏳ | Thu evening |
+| B12 | Perturbation / adversarial suite | ⏳ | Thu night |
+| B13 | LLM judge + 30 hand labels | ⏳ | Thu night |
+| B14 | Report figures | ⏳ | Fri |
+| B15 | *Bonus:* audio (Whisper) | – | Only if time allows |
+
+We are **ahead of plan**: the Wed 23:00 checkpoint only asked for "YOLO training running + GBM baseline".
 
 ---
 
@@ -69,7 +93,7 @@ And the one rule to keep: **never open `evals/splits/test/`** (section 6).
 |---|---|
 | Wed night / Thu morning | Case generator: dev (~60 claims), test (~120 claims), perturbations (~40) |
 | **Thu before 11:00** | **Test set frozen: its SHA-256 committed to git** |
-| Thu morning | YOLO test metrics |
+| ~~Thu morning~~ | ~~YOLO test metrics~~ ✅ already done Wed night |
 | **Thu ~18:00** | **I hand you the image agent + the fraud function** |
 | Thu evening | `make eval` harness: every metric, confidence intervals, plots. You run it on **dev only** |
 | Thu night | Perturbation and adversarial suite, LLM judge + 30 hand labels |
@@ -157,7 +181,66 @@ The evaluators specifically check for these:
 
 ---
 
-## 7. Questions? Ask B
+## 7. Where everything is
+
+| Path | What | In git? |
+|---|---|---|
+| `training/vehide_to_yolo.py` | VehiDE VIA polygons → YOLO-seg; writes the split manifest | ✅ |
+| `training/yolo_train.ipynb` | YOLO notebook: download → convert → mask check → smoke → train → test eval | ✅ |
+| `training/run_notebook_modal.py` | Runs that notebook headless on a Modal A100 (detached) | ✅ |
+| `training/modal_fetch.py` | Downloads a Kaggle dataset into our Modal Volume | ✅ |
+| `training/modal_yolo.py` | Older script version of the YOLO run (superseded by the notebook) | ✅ |
+| `training/fraud_features.py` | Shared fraud feature encoding (training **and** pipeline) | ✅ |
+| `training/fraud_gbm.ipynb` | Fraud model runs 1–2: LightGBM, calibration, SHAP, error gallery | ✅ |
+| `training/fraud_model_selection.ipynb` | 8 families + Optuna + ensemble, CV-only selection, run 3 | ✅ |
+| `artifacts/fraud/` | **Fraud model used by the pipeline**; start from `fraud_model_manifest.json` | ✅ |
+| `results/fraud/` | Fraud metrics, CV table, curves, SHAP plot, error gallery | ✅ |
+| `results/yolo/` | YOLO test metrics, training curves, PR curve, confusion matrix | ✅ |
+| `evals/generator/scenarios.yaml` | The 15 scenarios + labels | ✅ |
+| `models/yolo/best.pt` | YOLO weights (20 MB) | ❌ goes on a GitHub Release |
+| `data/fraud/`, VehiDE images | Datasets | ❌ never (licence + size) |
+| `results/yolo/test_examples.png`, executed YOLO notebook | Contain licence plates | ❌ never |
+
+## 8. How to re-run everything
+
+```powershell
+pip install modal lightgbm shap optuna xgboost catboost imbalanced-learn
+python -m modal setup                                    # once
+python -m modal secret create kaggle KAGGLE_USERNAME=... KAGGLE_KEY=...   # once
+
+# YOLO (A100, ~2 h, about $10-20)
+python -m modal run --detach training/run_notebook_modal.py --epochs 60 --run-name full
+python -m modal volume get vericlaim vericlaim/runs/full/weights/best.pt models/yolo/
+
+# Fraud model (CPU, laptop)
+python -m modal run training/modal_fetch.py --dataset shivamb/vehicle-claim-fraud-detection --dest fraud
+python -m modal volume get vericlaim vericlaim/datasets/fraud data/
+cd training
+jupyter nbconvert --to notebook --execute --inplace fraud_gbm.ipynb              # ~1 min
+jupyter nbconvert --to notebook --execute --inplace fraud_model_selection.ipynb  # ~45 min (Optuna)
+```
+
+Everything is seeded (42), so re-runs reproduce the same splits.
+
+## 9. What went wrong and how it was fixed (material for the report's "Challenges" section)
+
+| Problem | Fix |
+|---|---|
+| `modal launch jupyter` no longer exists in Modal 1.x | Wrote `run_notebook_modal.py`: runs the notebook headless with papermill and saves it after every cell |
+| The Kaggle 2.2.5 package is missing its own dependency (`six`) | Added `six` to the image |
+| Ultralytics 8.3.40 calls `np.trapz`, which NumPy 2.4 removed | Pinned `numpy<2.4` |
+| A local network drop killed the "detached" run | The runner now submits with `.spawn()` and returns, so the run no longer depends on the laptop |
+| Reading 14k images from the network Volume was very slow | Copy the dataset to the container's local disk first (~1 min) |
+| 3 corrupt JPEGs in VehiDE (out of ~14k) | YOLO skips them automatically; noted |
+| Fraud run 1: early stopping halted after 4–7 trees (class weighting + two metrics watched at once) | Chose the fix **on val only**; the test score is reported as "run 2", **not hidden** |
+| Calibrated fraud score reached 1.000 on a handful of claims | Capped at 0.95: a fraud prior is never presented as certainty (C-04) |
+| VehiDE photos show licence plates / assessor emails | Kept out of git; the demo must crop or blur them |
+
+**Honesty note:** the fraud test split was scored 3 times in total (run 1 buggy, run 2 fixed, run 3 after CV-only model selection). Every run is logged in the notebooks and `results/fraud/model_selection.json`. Nothing was chosen by looking at test.
+
+---
+
+## 10. Questions? Ask B
 
 - **"Why so strict about the test set?"** Using the same data for demo and test is on the evaluators' red-flag list. With the hash committed before tuning, we can prove we didn't cheat.
 - **"Why is the fraud score so weak?"** The dataset has little signal: 6% fraud and bucketed fields. Honest results on it are around 0.80 ROC-AUC. Kaggle notebooks claiming 99% accuracy leak test data through oversampling.
