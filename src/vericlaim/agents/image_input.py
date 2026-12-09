@@ -10,11 +10,15 @@ from PIL import Image, ImageOps
 from pydantic import Field
 
 from vericlaim.agents.svg import rasterize_svg
-from vericlaim.agents.vision import DamageDescriber, DamageDescription
+from vericlaim.agents.vision import DamageDescriber, DamageDescription, DamageSeverity
 from vericlaim.intake import Attachment, NormalizedClaim
+from vericlaim.models import yolo
 from vericlaim.schemas import AgentOutput, ErrorState, Evidence
 
 RASTER_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}
+# shortcut: Phase 4 sets the mask severity thresholds on dev data.
+MODERATE_MASK_AREA = 0.02
+MAJOR_MASK_AREA = 0.10
 
 
 class ImageOutput(AgentOutput):
@@ -58,6 +62,38 @@ def _damage_claim(damage: DamageDescription) -> str:
     return f"The image shows {damage.severity} vehicle damage{location}."
 
 
+def _mask_severity(detections: list[yolo.Detection]) -> DamageSeverity:
+    if not detections:
+        return "none"
+    largest = max(detection.area_ratio for detection in detections)
+    if largest >= MAJOR_MASK_AREA:
+        return "major"
+    if largest >= MODERATE_MASK_AREA:
+        return "moderate"
+    return "minor"
+
+
+def _run_detector(path: Path, index: int, damage: DamageDescription, output: ImageOutput) -> dict:
+    try:
+        detections = yolo.detect_damage(path)
+    except (yolo.ModelUnavailable, RuntimeError, OSError, ValueError) as error:
+        output.details.append(f"Image {index} damage detector unavailable ({type(error).__name__}).")
+        return {"detector": "unavailable"}
+
+    severity = _mask_severity(detections)
+    if detections:
+        damage.damage_present = True
+        damage.severity = severity
+    return {
+        "detector": "segmentation",
+        "detector_severity": severity,
+        "detections": [
+            {"class": item.damage_class, "confidence": item.confidence, "area_ratio": item.area_ratio}
+            for item in detections
+        ],
+    }
+
+
 def image_attachment_evidence(claim: NormalizedClaim, *, describe: DamageDescriber | None = None) -> ImageOutput:
     output = ImageOutput()
     for index, item in enumerate(claim.attachments, start=1):
@@ -84,8 +120,11 @@ def image_attachment_evidence(claim: NormalizedClaim, *, describe: DamageDescrib
             # Provider errors may include request data, so the trace records only the error type.
             output.unreadable(fields, f"Image {index} vision assessment failed ({type(error).__name__}).")
             continue
+        detector = {}
+        if damage.is_photograph and item.path.suffix.lower() != ".svg":
+            detector = _run_detector(item.path, index, damage, output)
         output.evidences.append(Evidence(
             **fields, claim=_damage_claim(damage), confidence=damage.confidence,
-            attributes={**damage.model_dump(mode="json", exclude={"confidence"}), "analysis": "vision"},
+            attributes={**damage.model_dump(mode="json", exclude={"confidence"}), "analysis": "vision", **detector},
         ))
     return output

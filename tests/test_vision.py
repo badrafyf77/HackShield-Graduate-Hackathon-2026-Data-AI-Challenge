@@ -76,3 +76,71 @@ def test_vision_failure_records_unreadable_and_routes_to_review():
     event = next(event for event in state.trace if event.node == "image")
     assert event.errors == [ErrorState.LOW_QUALITY]
     assert "vision assessment failed (TimeoutError)" in event.detail
+
+
+def _photo_analyzer(tmp_path):
+    photo = tmp_path / "original-picture.jpg"
+    Image.new("RGB", (64, 48), "gray").save(photo)
+
+    def analyze(claim):
+        claim = claim.model_copy(deep=True)
+        claim.attachments[0].path = photo
+        return image_attachment_evidence(
+            claim, describe=dspy_damage_describer(DummyLM([{"damage": {**DAMAGE, "is_photograph": True}}])),
+        )
+
+    return photo, analyze
+
+
+def test_photo_detector_receives_original_and_reports_largest_mask(tmp_path, monkeypatch):
+    from vericlaim.models import yolo
+
+    photo, analyze = _photo_analyzer(tmp_path)
+
+    def detect(path):
+        assert path == photo
+        return [
+            yolo.Detection(damage_class="dent", confidence=0.89, area_ratio=0.12, bbox=(1, 2, 40, 45)),
+            yolo.Detection(damage_class="scratch", confidence=0.8, area_ratio=0.001, bbox=(1, 2, 4, 5)),
+        ]
+
+    monkeypatch.setattr(yolo, "detect_damage", detect)
+    state = run_claim(analyze_images=analyze)
+    (evidence,) = [ev for ev in state.store.evidences if ev.source_type == "image"]
+    assert evidence.attributes["detections"] == [
+        {"class": "dent", "confidence": 0.89, "area_ratio": 0.12},
+        {"class": "scratch", "confidence": 0.8, "area_ratio": 0.001},
+    ]
+    assert evidence.attributes["detector_severity"] == evidence.attributes["severity"] == "major"
+
+
+def test_missing_detector_keeps_vision_result_and_routes_to_review(tmp_path, monkeypatch):
+    from vericlaim.models import yolo
+
+    _, analyze = _photo_analyzer(tmp_path)
+
+    def unavailable(_path):
+        raise yolo.ModelUnavailable("Test detector unavailable")
+
+    monkeypatch.setattr(yolo, "detect_damage", unavailable)
+    state = run_claim(analyze_images=analyze)
+    (evidence,) = [ev for ev in state.store.evidences if ev.source_type == "image"]
+    assert evidence.attributes["detector"] == "unavailable"
+    assert evidence.attributes["analysis"] == "vision"
+    assert evidence.attributes["damage_present"] is True
+    assert evidence.attributes["severity"] == "moderate"
+    assert (state.decision.route, state.decision.citations) == ("human_review", ["C-03"])
+    assert "detector unavailable (ModelUnavailable)" in next(event for event in state.trace if event.node == "image").detail
+
+
+def test_svg_never_calls_detector_even_if_vision_says_photograph(monkeypatch):
+    from vericlaim.models import yolo
+
+    def detect(_path):
+        raise AssertionError("The detector must only see original raster photos")
+
+    monkeypatch.setattr(yolo, "detect_damage", detect)
+    describe = dspy_damage_describer(DummyLM([{"damage": {**DAMAGE, "is_photograph": True}}]))
+    state = run_claim(analyze_images=partial(image_attachment_evidence, describe=describe))
+    (evidence,) = [ev for ev in state.store.evidences if ev.source_type == "image"]
+    assert "detector" not in evidence.attributes

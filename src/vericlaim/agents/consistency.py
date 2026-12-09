@@ -22,8 +22,10 @@ def usable_images(evidences: list[Evidence]) -> list[Evidence]:
 def missing_evidence(evidences: list[Evidence]) -> bool:
     """Required damage evidence is absent or unusable: no estimate amount/date, no usable photo, or an unreadable one."""
     ids = {item.evidence_id for item in evidences}
-    unreadable = any(item.source_type == "image" and item.attributes.get("analysis") == "unreadable" for item in evidences)
-    return not {"ev-pdf-estimate-amount", "ev-pdf-estimate-date"} <= ids or not usable_images(evidences) or unreadable
+    unusable = any(item.source_type == "image" and (
+        item.attributes.get("analysis") == "unreadable" or item.attributes.get("detector") == "unavailable"
+    ) for item in evidences)
+    return not {"ev-pdf-estimate-amount", "ev-pdf-estimate-date"} <= ids or not usable_images(evidences) or unusable
 
 
 def audit_consistency(evidences: list[Evidence]) -> ConsistencyAssessment:
