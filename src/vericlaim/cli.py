@@ -16,6 +16,8 @@ from vericlaim.graph import PipelineState, build_graph
 from vericlaim.intake import load_submissions
 from vericlaim.routing import read_clauses
 
+DEFAULT_LLM_MODEL = "openai/gpt-6-luna"
+
 
 def _save_result(path: Path, state: PipelineState) -> None:
     path.mkdir()
@@ -48,12 +50,20 @@ def main(argv: list[str] | None = None) -> int:
     extract = extract_demo_estimate
     if args.mode == "api":
         load_dotenv()
-        model = os.environ.get("LLM_MODEL", "").strip()
-        key = os.environ.get("LLM_API_KEY", "").strip()
-        if not model or not key:
-            parser.error("API mode needs LLM_MODEL and LLM_API_KEY in your local .env or environment.")
+        configured_model = os.environ.get("LLM_MODEL", "").strip()
+        model = configured_model or DEFAULT_LLM_MODEL
+        uses_openai = model.startswith("openai/")
+        key_name = "OPENAI_API_KEY" if uses_openai else "LLM_API_KEY"
+        key = os.environ.get(key_name, "").strip()
+        if not key and configured_model and uses_openai:
+            key = os.environ.get("LLM_API_KEY", "").strip()
+        if not key:
+            parser.error(f"API mode needs {key_name} in your local .env or environment.")
         try:
-            lm = dspy.LM(model, api_key=key, cache=False, timeout=30, num_retries=2)
+            lm = dspy.LM(
+                model, model_type="responses" if uses_openai else "auto",
+                api_key=key, cache=False, timeout=30, num_retries=2,
+            )
         except (ValueError, TypeError, ImportError):
             parser.error("The configured DSPy model is invalid or its provider adapter is unavailable.")
         extract = DSPyEstimateExtractor(lm)

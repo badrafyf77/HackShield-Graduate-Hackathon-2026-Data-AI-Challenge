@@ -13,7 +13,7 @@ uv sync --locked
 cp -n .env.example .env
 ```
 
-Le projet utilise Python 3.12. Renseignez les variables du fournisseur LLM dans votre fichier `.env` local lorsque le fournisseur est choisi.
+Le projet utilise Python 3.12. Pour le mode API, renseignez `OPENAI_API_KEY` dans votre fichier `.env` local.
 
 Les [modèles partagés](src/vericlaim/schemas.py) suivent le [contrat EvidenceStore](contracts/evidence-store.schema.json). Exécutez `uv run --locked pytest` pour vérifier leur compatibilité avec l'exemple fourni et la fusion des résultats des agents.
 
@@ -27,7 +27,7 @@ uv run --locked pytest
 
 Chaque exécution crée un dossier `results/run-*/` avec `decision.json`, `trace.jsonl` et, si le score de risque est disponible et le contrat respecté, `evidence-store.json`. Le mode hors ligne lit les lignes du devis de démonstration, constate la présence des images et évalue les contradictions avec des règles Python. Le score est provisoire et ne représente pas une probabilité calibrée.
 
-Pour exercer l'extracteur DSPy avec un fournisseur déjà configuré, renseignez `LLM_MODEL` (`fournisseur/modèle`) et `LLM_API_KEY` dans `.env`, puis exécutez `uv run --locked vericlaim data/synthetic-dataset --mode api`. Ce mode envoie le texte des devis synthétiques au fournisseur. Les pièces de démonstration sont synthétiques. Le dossier `data/sample-claim` est orienté vers une revue humaine car sa police intégrée ne comporte pas de dates d'effet.
+Pour exercer l'extracteur DSPy avec OpenAI, renseignez `OPENAI_API_KEY` dans `.env`, puis exécutez `uv run --locked vericlaim data/sample-claim --mode api` pour un seul dossier. Le modèle par défaut est `openai/gpt-6-luna`. `LLM_MODEL` permet de choisir un autre modèle OpenAI. Ce mode envoie le texte du devis synthétique à OpenAI. Le dossier `data/sample-claim` est orienté vers une revue humaine car sa police intégrée ne comporte pas de dates d'effet.
 
 ## Demarrage rapide
 
