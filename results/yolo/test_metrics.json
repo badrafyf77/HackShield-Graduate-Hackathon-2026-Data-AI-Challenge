@@ -1,0 +1,38 @@
+{
+ "split": "test (VehiDE official Val, never trained on)",
+ "model": "yolo11s-seg.pt",
+ "epochs_requested": 60,
+ "imgsz": 640,
+ "mask": {
+  "mAP50": 0.4434784358231691,
+  "mAP50-95": 0.24523440430942814
+ },
+ "box": {
+  "mAP50": 0.484987965130263,
+  "mAP50-95": 0.3080717879747677
+ },
+ "per_class_mask_mAP50": {
+  "scratch": 0.2606540091405215,
+  "paint_chip": 0.24721670931471013,
+  "dent": 0.2514302308602511,
+  "puncture": 0.45896756825539514,
+  "broken_glass": 0.7739058833723258,
+  "broken_lamp": 0.45719015412178504,
+  "missing_part": 0.6549844956971953
+ },
+ "per_class_mask_mAP50-95": {
+  "scratch": 0.11073809478855337,
+  "paint_chip": 0.09020237982015186,
+  "dent": 0.10516151577284782,
+  "puncture": 0.25245953902994167,
+  "broken_glass": 0.5063779464345487,
+  "broken_lamp": 0.22121511304862218,
+  "missing_part": 0.43048624127133117
+ },
+ "speed_ms_per_image": {
+  "preprocess": 0.13001195117382014,
+  "inference": 1.2767300535952808,
+  "loss": 0.000528689605423749,
+  "postprocess": 0.7910858855793745
+ }
+}

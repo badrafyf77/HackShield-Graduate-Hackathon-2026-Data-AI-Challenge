@@ -1,0 +1,32 @@
+{
+ "features": [
+  "days_policy_accident",
+  "days_policy_claim",
+  "base_policy",
+  "deductible",
+  "past_claims",
+  "police_report",
+  "witness",
+  "fault_policyholder",
+  "accident_urban",
+  "vehicle_age_years",
+  "address_change_years",
+  "supplements"
+ ],
+ "categorical": {
+  "base_policy": [
+   "Liability",
+   "Collision",
+   "All Perils"
+  ]
+ },
+ "threshold_fraud_review": 0.14925373134328357,
+ "our_coverage_to_base_policy": {
+  "third_party_liability only": "Liability",
+  "collision_damage only": "Collision",
+  "collision_damage + theft/glass": "All Perils"
+ },
+ "missing_values": "pass NaN; LightGBM handles missing natively",
+ "source": "Kaggle shivamb/vehicle-claim-fraud-detection (CC0), US 1994-96",
+ "role": "weak prior signal only; never the decision (clause C-04)"
+}
