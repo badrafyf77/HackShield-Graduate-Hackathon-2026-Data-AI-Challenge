@@ -52,6 +52,10 @@ def test_official_cases_through_cli_with_fake_lm(tmp_path, monkeypatch):
         if expected["fraud_risk"] == "unknown":
             assert decision["fraud_score"] is None
             assert not (case / "evidence-store.json").exists()
+            review_evidence = _json(case / "review-evidence.json")
+            assert review_evidence["fraud"] is None
+            assert review_evidence["status"] == "incomplete"
+            assert any(item["attributes"].get("clause_id") == "C-03" for item in review_evidence["evidences"])
         else:
             store = _json(case / "evidence-store.json")
             validator.validate(store)
@@ -76,6 +80,30 @@ def test_inline_policy_and_nested_form_normalize_through_cli(tmp_path):
     assert fields["ev-pdf-damaged-parts"]["attributes"]["parts"] == ["aile avant gauche", "portiere avant gauche"]
 
 
+def test_official_demo_runs_without_answer_files(dataset, tmp_path):
+    (dataset / "synthetic-dataset/expected-results.json").unlink()
+    (dataset / "sample-claim/expected-evidence-store.json").unlink()
+
+    run = _run(dataset / "synthetic-dataset", tmp_path / "results", dataset)
+
+    decisions = [_json(path)["route"] for path in sorted(run.glob("*/decision.json"))]
+    assert decisions == ["automatic", "human_review", "fraud_review", "automatic"]
+
+
+def test_unavailable_extraction_reaches_review(dataset, tmp_path, monkeypatch):
+    def unavailable(_text):
+        raise TimeoutError("Test model timeout")
+
+    monkeypatch.setattr(cli, "extract_demo_estimate", unavailable)
+    run = _run(dataset / "synthetic-dataset", tmp_path / "results", dataset)
+
+    case = run / "CLM-SYN-001"
+    decision = _json(case / "decision.json")
+    trace = [json.loads(line) for line in (case / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert decision["route"] == "human_review"
+    assert "extraction_failed" in next(event for event in trace if event["node"] == "document")["errors"]
+
+
 def test_deleted_estimate_routes_to_review(dataset, tmp_path):
     (dataset / "sample-claim/repair-estimate.txt").unlink()
     run = _run(dataset / "synthetic-dataset", tmp_path / "results", dataset)
@@ -85,6 +113,33 @@ def test_deleted_estimate_routes_to_review(dataset, tmp_path):
     assert decision["fraud_score"] is None
     assert decision["citations"] == ["C-03"]
     assert not (case / "evidence-store.json").exists()
+
+
+def test_corrupt_image_prevents_automatic_approval(dataset, tmp_path):
+    (dataset / "sample-claim/damage-left-side.svg").write_text("This is not an SVG document.", encoding="utf-8")
+
+    run = _run(dataset / "synthetic-dataset", tmp_path / "results", dataset)
+
+    case = run / "CLM-SYN-001"
+    decision = _json(case / "decision.json")
+    trace = [json.loads(line) for line in (case / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert decision["route"] == "human_review"
+    assert decision["eligible_amount_eur"] is None
+    assert "low_quality" in next(event for event in trace if event["node"] == "image")["errors"]
+
+
+def test_reused_clause_id_with_changed_coverage_goes_to_review(dataset, tmp_path):
+    contract = dataset / "synthetic-dataset/contracts/auto-policy-synthetic.md"
+    wording = contract.read_text(encoding="utf-8")
+    contract.write_text(wording.replace("Collision damage is covered", "Collision damage is excluded"), encoding="utf-8")
+
+    run = _run(dataset / "synthetic-dataset", tmp_path / "results", dataset)
+
+    case = run / "CLM-SYN-001"
+    decision = _json(case / "decision.json")
+    assert decision["route"] == "human_review"
+    assert decision["eligible_amount_eur"] is None
+    assert decision["citations"] == ["C-01"]
 
 
 @pytest.mark.parametrize("change", ["malformed_json", "out_of_domain", "outside_dataset_root"])

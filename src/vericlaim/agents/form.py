@@ -43,16 +43,3 @@ def form_evidence(claim: NormalizedClaim, incident_type: str) -> AgentOutput:
                  claim=statement, confidence=1, attributes=attributes)
         for key, statement, source_ref, attributes in items
     ])
-
-
-def image_attachment_evidence(claim: NormalizedClaim) -> AgentOutput:
-    """Day 1 placeholder that records file presence without claiming visible damage."""
-    return AgentOutput(evidences=[
-        Evidence(
-            evidence_id=f"ev-image-attachment-{index}", source_type="image", source_ref=item.source_ref,
-            claim="Image attachment is present. Visual damage analysis is pending.", confidence=1,
-            attributes={"analysis": "attachment_only"},
-        )
-        for index, item in enumerate(claim.attachments, start=1)
-        if item.kind == "image" and item.path.is_file()
-    ])

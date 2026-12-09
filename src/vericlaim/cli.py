@@ -26,7 +26,7 @@ from vericlaim.graph import PipelineState, TraceEvent, build_graph
 from vericlaim.intake import ClaimSubmission, NormalizedClaim, load_submissions
 from vericlaim.local_models import LocalPolicyModels
 from vericlaim.retrieval import ClauseIndex, read_clauses
-from vericlaim.review import ReviewResponse
+from vericlaim.review import ReviewEvidence, ReviewResponse
 from vericlaim.routing import Assessment
 from vericlaim.schemas import ConsistencyAssessment, Decision, ErrorState, Evidence, EvidenceStore, FraudAssessment
 
@@ -37,6 +37,8 @@ def _save_result(path: Path, state: PipelineState, *, pending_thread: str | None
     path.mkdir()
     if state.store:
         (path / "evidence-store.json").write_text(state.store.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    elif state.review_evidence:
+        (path / "review-evidence.json").write_text(state.review_evidence.model_dump_json(indent=2) + "\n", encoding="utf-8")
     trace = "".join(event.model_dump_json(exclude_none=True) + "\n" for event in state.trace)
     (path / "trace.jsonl").write_text(trace, encoding="utf-8")
     if pending_thread:
@@ -123,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
             args.review_db.parent.mkdir(parents=True, exist_ok=True)
             conn = stack.enter_context(closing(sqlite3.connect(args.review_db, check_same_thread=False)))
             types = (ClaimSubmission, NormalizedClaim, Assessment, TraceEvent, Decision, Evidence,
-                     EvidenceStore, ErrorState, FraudAssessment, ConsistencyAssessment, ReviewResponse)
+                     EvidenceStore, ErrorState, FraudAssessment, ConsistencyAssessment, ReviewEvidence, ReviewResponse)
             serde = JsonPlusSerializer(allowed_msgpack_modules=[(cls.__module__, cls.__name__) for cls in types])
             checkpointer = SqliteSaver(conn, serde=serde)
         graph = build_graph(

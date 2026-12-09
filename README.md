@@ -20,12 +20,14 @@ Les [modèles partagés](src/vericlaim/schemas.py) suivent le [contrat EvidenceS
 ## Démonstration hors ligne
 
 ```bash
-uv run --locked vericlaim data/synthetic-dataset
+make demo
 uv run --locked vericlaim data/sample-claim
-uv run --locked pytest
+make test
 ```
 
-Chaque exécution crée un dossier `results/run-*/` avec `decision.json`, `trace.jsonl` et, si le score de risque est disponible et le contrat respecté, `evidence-store.json`. Le mode hors ligne lit les lignes du devis de démonstration, constate la présence des images et évalue les contradictions avec des règles Python. Le score est provisoire et ne représente pas une probabilité calibrée.
+Chaque exécution crée un dossier `results/run-*/` avec `decision.json`, `trace.jsonl` et, si le score de risque est disponible et le schéma respecté, `evidence-store.json`. En cas de risque inconnu, `review-evidence.json` conserve les preuves disponibles, avec `fraud: null`, pour permettre au réviseur de suivre les citations. Le mode hors ligne valide la lisibilité des images et recoupe le formulaire avec le devis. L'analyse visuelle des dommages dépend du spécialiste image.
+
+Les sorties de `CLM-SYN-001` sont disponibles dans [example-decision.json](results/example-decision.json) et [example-evidence-store.json](results/example-evidence-store.json). Le montant de 1 550 EUR provient du total vérifié de 1 850 EUR et de la franchise de 300 EUR.
 
 Pour exercer l'extracteur DSPy avec OpenAI, renseignez `OPENAI_API_KEY` dans `.env`, puis exécutez `uv run --locked vericlaim data/sample-claim --mode api` pour un seul dossier. Le modèle par défaut est `openai/gpt-6-luna`. `LLM_MODEL` permet de choisir un autre modèle OpenAI. Ce mode envoie le texte du devis synthétique à OpenAI. Le dossier `data/sample-claim` est orienté vers une revue humaine car sa police intégrée ne comporte pas de dates d'effet.
 
@@ -43,6 +45,13 @@ uv run --locked vericlaim --review-db results/review.sqlite --resume THREAD_ID \
 La reprise écrit `review.json` et `letter.md` dans une nouvelle exécution. Le champ `route` conserve l'orientation initiale pour l'audit.
 
 `build_graph` accepte le spécialiste image via `analyze_images` (retour `AgentOutput`) et le modèle de risque via `score_fraud` (retour `FraudAssessment` ou `None` si indisponible). Les règles de routage restent communes à ces variantes. L'optimisation des seuils et des programmes DSPy utilise uniquement le lot `dev` de l'évaluation.
+
+## Choix techniques et intégrité de l’évaluation
+
+- Le coordinateur, les exclusions, le calcul de franchise et les seuils de routage sont en Python. L'arbitre LLM peut confirmer ou renvoyer une proposition automatique en revue. Les citations publiées proviennent des preuves directement utilisées par les règles.
+- L'automatisation est calibrée sur les clauses du contrat synthétique fourni. Une modification de la portée d'une clause citée déclenche une revue. Le devis doit fournir un total final unique et des champs explicitement libellés en français ou en anglais.
+- Les signaux de risque actuels sont l'estimation antérieure à l'incident et l'écart de montant supérieur à 5 %. Ils alimentent un score provisoire. Une exclusion établie par le formulaire reste hors du circuit de paiement. Les contradictions observées restent visibles dans le dossier.
+- Les quatre cas officiels font partie de la démonstration et des tests de régression. Les métriques de généralisation, la calibration et les ablations seront calculées avec le protocole `dev` et le lot de test gelé gérés par Ayman.
 
 ## Demarrage rapide
 

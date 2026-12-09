@@ -148,3 +148,11 @@ def test_review_survives_reopening_database_and_writes_neutral_letter(tmp_path):
     decision = json.loads((review.parent / "decision.json").read_text(encoding="utf-8"))
     assert decision["decision"] == "not_covered"
     assert "fraud" not in (review.parent / "letter.md").read_text(encoding="utf-8").casefold()
+
+    pending, = output.glob("run-*/CLM-SYN-002/review-pending.json")
+    thread = json.loads(pending.read_text(encoding="utf-8"))["thread_id"]
+    assert cli.main([*args, "--resume", thread, "--review-decision", "undetermined", "--review-note", "Awaiting estimate."]) == 0
+    completed, = output.glob("run-*/CLM-SYN-002/review.json")
+    evidence = json.loads((completed.parent / "review-evidence.json").read_text(encoding="utf-8"))
+    assert evidence["fraud"] is None
+    assert any(item["attributes"].get("clause_id") == "C-03" for item in evidence["evidences"])

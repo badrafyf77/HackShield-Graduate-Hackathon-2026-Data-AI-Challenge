@@ -1,0 +1,171 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "claim": "Montant total TTC: 1850 EUR",
+      "confidence": 1.0,
+      "source_ref": "sample-claim/repair-estimate.txt",
+      "attributes": {
+        "amount_eur": 1850.0,
+        "quote": "Montant total TTC: 1850 EUR"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "claim": "Date du devis: 2026-11-18",
+      "confidence": 1.0,
+      "source_ref": "sample-claim/repair-estimate.txt",
+      "attributes": {
+        "estimate_date": "2026-11-18",
+        "quote": "Date du devis: 2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-damaged-parts",
+      "source_type": "pdf",
+      "claim": "Zone: aile avant gauche et portiere avant gauche",
+      "confidence": 1.0,
+      "source_ref": "sample-claim/repair-estimate.txt",
+      "attributes": {
+        "parts": [
+          "aile avant gauche",
+          "portiere avant gauche"
+        ],
+        "quotes": [
+          "Zone: aile avant gauche et portiere avant gauche"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "claim": "Declared incident date is 2026-11-17.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/claims.json#/0/incident/date",
+      "attributes": {
+        "incident_date": "2026-11-17"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-description",
+      "source_type": "form",
+      "claim": "Lateral impact while parking.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/claims.json#/0/incident/description",
+      "attributes": {
+        "description": "Lateral impact while parking."
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "claim": "Incident type is collision.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/claims.json#/0/incident/type",
+      "attributes": {
+        "incident_type": "collision",
+        "inferred": false
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "claim": "Declared repair amount is 1850 EUR.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/claims.json#/0/estimated_amount_eur",
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-coverage",
+      "source_type": "form",
+      "claim": "Policy coverage: collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/policies.json#/0/coverage",
+      "attributes": {
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-deductible",
+      "source_type": "form",
+      "claim": "Policy deductible is 300 EUR.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/policies.json#/0/deductible_eur",
+      "attributes": {
+        "deductible_eur": 300.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-period",
+      "source_type": "form",
+      "claim": "The policy is effective from 2026-01-01 through 2026-12-31.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/policies.json#/0",
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-image-attachment-1",
+      "source_type": "image",
+      "claim": "The image attachment is readable. Visual damage assessment is pending.",
+      "confidence": 1.0,
+      "source_ref": "sample-claim/damage-left-side.svg",
+      "attributes": {
+        "analysis": "attachment_only"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "claim": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 1.0,
+      "source_ref": "synthetic-dataset/contracts/auto-policy-synthetic.md#C-04",
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  }
+}

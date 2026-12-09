@@ -16,12 +16,13 @@ from pydantic import BaseModel, Field
 from vericlaim.agents.arbiter import BlindArbiter, citation_index
 from vericlaim.agents.consistency import VisualAudit
 from vericlaim.agents.document import EstimateExtractor, analyze_documents
-from vericlaim.agents.form import classify_incident, form_evidence, image_attachment_evidence
+from vericlaim.agents.form import classify_incident, form_evidence
+from vericlaim.agents.image_input import image_attachment_evidence
 from vericlaim.agents.letter import LetterWriter, draft_letter
 from vericlaim.intake import ClaimSubmission, NormalizedClaim, intake_error_message, normalize_claim
 from vericlaim.retrieval import ClauseIndex
-from vericlaim.review import ReviewResponse, apply_review
-from vericlaim.routing import Assessment, assess, choose_decision
+from vericlaim.review import ReviewEvidence, ReviewResponse, apply_review
+from vericlaim.routing import Assessment, assess, changed_automatic_clauses, choose_decision
 from vericlaim.schemas import AgentOutput, ClaimState, ConsistencyAssessment, Decision, ErrorState, Evidence, EvidenceStore, FraudAssessment
 
 
@@ -41,6 +42,7 @@ class PipelineState(ClaimState):
     incident_type: str = "unknown"
     assessment: Assessment | None = None
     store: EvidenceStore | None = None
+    review_evidence: ReviewEvidence | None = None
     review_response: ReviewResponse | None = None
     letter_text: str | None = None
     trace: Annotated[list[TraceEvent], add] = Field(default_factory=list)
@@ -137,7 +139,17 @@ def build_graph(
     def contract(state: PipelineState) -> Updates:
         required = [citation for citation in state.decision.citations if citation.startswith("C-")]
         query = f"{state.incident_type} {state.claim.incident.description}\n{state.decision.explanation}"
-        return {"evidences": contract_index.retrieve(query, required)}
+        clauses = contract_index.retrieve(query, required)
+        changed = changed_automatic_clauses(state.decision, clauses)
+        if changed:
+            explanation = "The cited policy wording differs from the automatic rule and requires review."
+            decision = state.decision.model_copy(update={
+                "route": "human_review", "decision": "undetermined", "confidence": 0,
+                "eligible_amount_eur": None, "citations": changed, "explanation": explanation,
+            })
+            return {"evidences": clauses, "decision": decision, "errors": [ErrorState.CITATION_INVALID],
+                    "trace_detail": explanation}
+        return {"evidences": clauses}
 
     def evidence_gate(state: PipelineState) -> Updates:
         decision = state.decision
@@ -149,6 +161,10 @@ def build_graph(
             return _reject_decision(decision, ErrorState.EXTRACTION_FAILED, "The evidence contains duplicate identifiers.")
 
         if state.fraud is None or decision.fraud_score is None:
+            if state.consistency is not None and decision.needs_human_review:
+                return {"review_evidence": ReviewEvidence(
+                    claim_id=decision.claim_id, evidences=state.evidences, consistency=state.consistency,
+                )}
             return {}
         store = EvidenceStore(
             claim_id=decision.claim_id, domain="auto", evidences=state.evidences,
@@ -169,8 +185,7 @@ def build_graph(
         if result.judgment.decision != decision.decision or result.judgment.confidence < 0.75:
             return {**_reject_decision(decision, ErrorState.NEEDS_HUMAN_REVIEW, "The arbiter did not confirm the coverage decision."),
                     "trace_attempts": result.attempts}
-        citations = list(dict.fromkeys([*decision.citations, *(ground.citation for ground in result.judgment.grounds)]))
-        return {"decision": decision.model_copy(update={"confidence": result.judgment.confidence, "citations": citations}),
+        return {"decision": decision.model_copy(update={"confidence": result.judgment.confidence}),
                 "trace_attempts": result.attempts}
 
     def review_gate(state: PipelineState) -> Updates:

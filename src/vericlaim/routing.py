@@ -9,6 +9,28 @@ from vericlaim.schemas import ConsistencyAssessment, Decision, Evidence, FraudAs
 
 FRAUD_REVIEW_THRESHOLD = 0.70
 
+# Policy rules below apply to the starter contract wording. Clause numbers
+# identify passages, and other contracts can reuse those same identifiers.
+AUTOMATIC_CLAUSE_TEXT = {
+    "C-01": "Collision damage is covered when the incident occurs between the policy effective dates "
+            "and the reported damage is consistent with the declared event.",
+    "C-02": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+    "C-05": "When a covered claim is accepted, the deductible stated in the policy is subtracted from "
+            "the eligible repair amount.",
+}
+
+
+def changed_automatic_clauses(decision: Decision, clauses: list[Evidence]) -> list[str]:
+    if decision.route != "automatic":
+        return []
+    cited = set(decision.citations)
+    return [
+        clause_id for clause in clauses
+        if isinstance(clause_id := clause.attributes.get("clause_id"), str)
+        and clause_id in cited
+        and " ".join(clause.claim.split()) != AUTOMATIC_CLAUSE_TEXT.get(clause_id)
+    ]
+
 
 @dataclass(frozen=True)
 class Assessment:
@@ -86,7 +108,8 @@ def choose_decision(
         citations = clauses
         explanation = "The risk assessment includes signals that require a reviewer to check."
         if material_contradiction:
-            citations = [*clauses, "ev-form-incident-date", "ev-pdf-estimate-date", "ev-form-declared-amount", "ev-pdf-estimate-amount"]
+            observable_facts = ("ev-form-incident-date", "ev-pdf-estimate-date", "ev-form-declared-amount", "ev-pdf-estimate-amount")
+            citations = [*clauses, *(fact for fact in observable_facts if any(fact in issue for issue in assessment.consistency.issues))]
             explanation = "The claim contains material discrepancies that require review."
         return Decision(**common, decision="undetermined", route="fraud_review", confidence=1,
                         citations=citations, explanation=explanation)
@@ -95,8 +118,10 @@ def choose_decision(
         amount = max(Decimal(0), assessment.amount - deductible)
         return Decision(**common, decision="covered", route="automatic", confidence=1,
                         eligible_amount_eur=float(amount),
-                        citations=["C-01", "C-05", "ev-form-policy-period", "ev-pdf-estimate-amount", "ev-form-policy-deductible"],
+                        citations=["C-01", "C-05", "ev-form-incident-type", "ev-form-incident-date", "ev-form-policy-period",
+                                   "ev-form-policy-coverage", "ev-pdf-estimate-amount", "ev-form-policy-deductible"],
                         explanation=f"The collision is covered. The verified estimate of {assessment.amount:g} EUR less the "
                                     f"{deductible:g} EUR deductible gives {amount:g} EUR payable.")
     return Decision(**common, decision="undetermined", route="human_review", confidence=0,
-                    citations=[], explanation="The applicable coverage could not be confirmed.")
+                    citations=["C-03", "ev-form-incident-description", "ev-form-policy-coverage"],
+                    explanation="The applicable coverage could not be confirmed from the available policy and claim information.")

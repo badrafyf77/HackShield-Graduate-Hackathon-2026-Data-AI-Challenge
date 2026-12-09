@@ -69,3 +69,29 @@ def test_unreadable_pdf_is_low_quality(tmp_path):
 
     assert output.errors == [ErrorState.LOW_QUALITY]
     assert output.evidences == []
+
+
+def test_subtotal_quote_cannot_support_a_final_repair_total(tmp_path):
+    path = tmp_path / "estimate.txt"
+    path.write_text("Subtotal: 1500 EUR\nTotal amount: 1850 EUR\nEstimate date: 2026-11-18\n", encoding="utf-8")
+    attachment = Attachment(kind="pdf", path=path, source_ref=path.name)
+    fake_lm = DummyLM([{"estimate": {
+        "amount": {"value": "1500", "quote": "Subtotal: 1500 EUR"},
+        "estimate_date": {"value": "2026-11-18", "quote": "Estimate date: 2026-11-18"},
+    }}])
+
+    output = analyze_documents([attachment], DSPyEstimateExtractor(fake_lm))
+
+    assert output.errors == [ErrorState.EXTRACTION_FAILED]
+    assert [evidence.evidence_id for evidence in output.evidences] == ["ev-pdf-estimate-date"]
+
+
+def test_conflicting_labeled_totals_withhold_amount(tmp_path):
+    path = tmp_path / "estimate.txt"
+    path.write_text("Total amount: 1850 EUR\nGrand total: 1500 EUR\nEstimate date: 2026-11-18\n", encoding="utf-8")
+    attachment = Attachment(kind="pdf", path=path, source_ref=path.name)
+
+    output = analyze_documents([attachment], extract_demo_estimate)
+
+    assert output.errors == [ErrorState.EXTRACTION_FAILED]
+    assert [evidence.evidence_id for evidence in output.evidences] == ["ev-pdf-estimate-date"]
