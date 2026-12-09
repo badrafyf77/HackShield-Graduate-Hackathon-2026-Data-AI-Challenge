@@ -2,37 +2,45 @@
 
 from pathlib import Path
 
+from pydantic import Field
+
 from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
 from PIL import Image
 
+from vericlaim.agents.svg import rasterize_svg
 from vericlaim.intake import NormalizedClaim
 from vericlaim.schemas import AgentOutput, ErrorState, Evidence
 
-SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 RASTER_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}
 
 
-def _is_readable(path: Path) -> bool:
+class ImageOutput(AgentOutput):
+    pngs: dict[int, bytes] = Field(default_factory=dict)
+    details: list[str] = Field(default_factory=list)
+
+
+def _read_image(path: Path) -> bytes | None:
     extension = path.suffix.lower()
-    try:
-        if extension == ".svg":
-            root = ElementTree.parse(path).getroot()
-            return root.tag in {"svg", f"{SVG_NAMESPACE}svg"}
-        with Image.open(path, formats=[RASTER_FORMATS[extension]]) as image:
-            image.load()
-            return True
-    except (OSError, ValueError, SyntaxError, ElementTree.ParseError, DefusedXmlException, Image.DecompressionBombError):
-        return False
+    if extension == ".svg":
+        return rasterize_svg(path.read_bytes())
+    with Image.open(path, formats=[RASTER_FORMATS[extension]]) as image:
+        image.load()
+    return None
 
 
-def image_attachment_evidence(claim: NormalizedClaim) -> AgentOutput:
+def image_attachment_evidence(claim: NormalizedClaim) -> ImageOutput:
     """Record readable attachments while the vision analyst is unavailable."""
-    output = AgentOutput()
+    output = ImageOutput()
     for index, item in enumerate(claim.attachments, start=1):
-        if item.kind != "image" or not item.path.is_file():
+        if item.kind != "image":
             continue
-        if not _is_readable(item.path):
+        try:
+            if (png := _read_image(item.path)) is not None:
+                output.pngs[index] = png
+        except (OSError, ValueError, SyntaxError, ElementTree.ParseError, DefusedXmlException,
+                Image.DecompressionBombError) as error:
+            output.details.append(f"Image {index} could not be read ({type(error).__name__}).")
             if ErrorState.LOW_QUALITY not in output.errors:
                 output.errors.append(ErrorState.LOW_QUALITY)
             # Recorded so routing can see the unusable photo from the EvidenceStore alone.

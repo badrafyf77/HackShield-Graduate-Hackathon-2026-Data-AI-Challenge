@@ -17,7 +17,7 @@ from vericlaim.agents.consistency import VisualAudit, audit_consistency, missing
 from vericlaim.agents.document import EstimateExtractor, analyze_documents
 from vericlaim.agents.form import classify_incident, form_evidence
 from vericlaim.agents.fraud import rules_fraud, score_fraud as default_score_fraud, unknown_fraud
-from vericlaim.agents.image_input import image_attachment_evidence
+from vericlaim.agents.image_input import ImageOutput, image_attachment_evidence
 from vericlaim.agents.letter import LetterWriter, draft_letter
 from vericlaim.intake import ClaimSubmission, NormalizedClaim, intake_error_message, normalize_claim
 from vericlaim.retrieval import ClauseIndex
@@ -55,6 +55,7 @@ class PipelineState(ClaimState):
     store: EvidenceStore | None = None
     review_response: ReviewResponse | None = None
     letter_text: str | None = None
+    image_pngs: dict[int, bytes] = Field(default_factory=dict)
     trace: Annotated[list[TraceEvent], add] = Field(default_factory=list)
 
 
@@ -111,7 +112,10 @@ def build_graph(
 
     def image(state: PipelineState) -> Updates:
         output = analyze_images(state.claim)
-        return {"evidences": output.evidences, "errors": output.errors}
+        updates = {"evidences": output.evidences, "errors": output.errors}
+        if isinstance(output, ImageOutput):
+            updates.update(image_pngs=output.pngs, trace_detail=" ".join(output.details) or None)
+        return updates
 
     def contract(state: PipelineState) -> Updates:
         items = {item.evidence_id: item for item in state.evidences}

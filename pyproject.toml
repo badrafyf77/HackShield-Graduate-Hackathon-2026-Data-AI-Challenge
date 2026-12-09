@@ -16,6 +16,7 @@ dependencies = [
     "pypdf>=7.3.1",
     "python-dotenv>=1.2.4",
     "rank-bm25>=0.2.2",
+    "resvg-py>=0.5.0",
 ]
 
 [dependency-groups]

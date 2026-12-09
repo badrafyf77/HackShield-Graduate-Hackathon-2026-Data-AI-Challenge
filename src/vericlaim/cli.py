@@ -35,6 +35,8 @@ DEFAULT_LLM_MODEL = "openai/gpt-6-luna"
 
 def _save_result(path: Path, state: PipelineState, *, pending_thread: str | None = None) -> None:
     path.mkdir()
+    for index, png in state.image_pngs.items():
+        (path / f"image-{index}.png").write_bytes(png)
     (path / "evidence-store.json").write_text(state.store.model_dump_json(indent=2) + "\n", encoding="utf-8")
     trace = "".join(event.model_dump_json(exclude_none=True) + "\n" for event in state.trace)
     (path / "trace.jsonl").write_text(trace, encoding="utf-8")
