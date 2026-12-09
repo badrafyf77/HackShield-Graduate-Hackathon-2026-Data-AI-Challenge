@@ -17,6 +17,18 @@ Le projet utilise Python 3.12. Renseignez les variables du fournisseur LLM dans 
 
 Les [modèles partagés](src/vericlaim/schemas.py) suivent le [contrat EvidenceStore](contracts/evidence-store.schema.json). Exécutez `uv run --locked pytest` pour vérifier leur compatibilité avec l'exemple fourni et la fusion des résultats des agents.
 
+## Démonstration hors ligne
+
+```bash
+uv run --locked vericlaim data/synthetic-dataset
+uv run --locked vericlaim data/sample-claim
+uv run --locked pytest
+```
+
+Chaque exécution crée un dossier `results/run-*/` avec `decision.json`, `trace.jsonl` et, si le score de risque est disponible et le contrat respecté, `evidence-store.json`. Le mode hors ligne lit les lignes du devis de démonstration, constate la présence des images et évalue les contradictions avec des règles Python. Le score est provisoire et ne représente pas une probabilité calibrée.
+
+Pour exercer l'extracteur DSPy avec un fournisseur déjà configuré, renseignez `LLM_MODEL` (`fournisseur/modèle`) et `LLM_API_KEY` dans `.env`, puis exécutez `uv run --locked vericlaim data/synthetic-dataset --mode api`. Ce mode envoie le texte des devis synthétiques au fournisseur. Les pièces de démonstration sont synthétiques. Le dossier `data/sample-claim` est orienté vers une revue humaine car sa police intégrée ne comporte pas de dates d'effet.
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.

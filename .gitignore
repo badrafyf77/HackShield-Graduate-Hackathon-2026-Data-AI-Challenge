@@ -8,6 +8,7 @@ __pycache__/
 .next/
 node_modules/
 data/raw/
+results/run-*/
 *.log
 participants-github.csv
 invite-results-*.csv

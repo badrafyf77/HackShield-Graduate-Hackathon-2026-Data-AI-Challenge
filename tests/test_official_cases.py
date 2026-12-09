@@ -1,0 +1,133 @@
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from dspy.utils import DummyLM
+from jsonschema import Draft202012Validator
+
+from vericlaim import cli
+from vericlaim.agents.document import DSPyEstimateExtractor, extract_demo_estimate
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+BATCH = DATA / "synthetic-dataset"
+SCHEMA = ROOT / "contracts/evidence-store.schema.json"
+
+
+def _json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _run(input_path, output, dataset_root=DATA, extra=()):
+    assert cli.main([
+        str(input_path), "--dataset-root", str(dataset_root), "--schema", str(SCHEMA),
+        "--output", str(output), *extra,
+    ]) == 0
+    return next(output.glob("run-*"))
+
+
+@pytest.fixture
+def dataset(tmp_path):
+    return shutil.copytree(DATA, tmp_path / "data")
+
+
+def test_official_cases_through_cli_with_fake_lm(tmp_path, monkeypatch):
+    estimate = DATA / "sample-claim/repair-estimate.txt"
+    expected_fields = extract_demo_estimate(estimate.read_text(encoding="utf-8"))
+    fake_lm = DummyLM([{"estimate": expected_fields.model_dump()}] * 3)
+    monkeypatch.setattr(cli, "extract_demo_estimate", DSPyEstimateExtractor(fake_lm))
+
+    run = _run(BATCH, tmp_path / "results")
+
+    validator = Draft202012Validator(_json(SCHEMA))
+    for expected in _json(BATCH / "expected-results.json"):
+        case = run / expected["claim_id"]
+        decision = _json(case / "decision.json")
+        assert decision["decision"] == expected["coverage_decision"]
+        assert decision["route"] == expected["route"]
+        assert set(expected["required_citations"]) <= set(decision["citations"])
+        trace = [json.loads(line) for line in (case / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+        assert {event["node"] for event in trace} >= {"intake", "form", "document", "image", "evidence_gate"}
+        if expected["fraud_risk"] == "unknown":
+            assert decision["fraud_score"] is None
+            assert not (case / "evidence-store.json").exists()
+        else:
+            store = _json(case / "evidence-store.json")
+            validator.validate(store)
+            evidence_ids = {item["evidence_id"] for item in store["evidences"]}
+            clause_ids = {item["attributes"]["clause_id"] for item in store["evidences"] if item["source_type"] == "contract"}
+            assert set(decision["citations"]) <= evidence_ids | clause_ids
+
+    assert _json(run / "CLM-SYN-001/decision.json")["eligible_amount_eur"] == 1550
+    fraud = _json(run / "CLM-SYN-003/decision.json")
+    assert any("predates" in signal for signal in fraud["fraud_signals"])
+    assert any("amount differs" in signal for signal in fraud["fraud_signals"])
+
+
+def test_inline_policy_and_nested_form_normalize_through_cli(tmp_path):
+    run = _run(DATA / "sample-claim", tmp_path / "results")
+    case = run / "CLM-DEMO-001"
+    assert _json(case / "decision.json")["route"] == "human_review"
+    store = _json(case / "evidence-store.json")
+    fields = {item["evidence_id"]: item for item in store["evidences"]}
+    assert fields["ev-form-declared-amount"]["attributes"]["amount_eur"] == 1850
+    assert fields["ev-form-incident-type"]["attributes"]["incident_type"] == "collision"
+    assert fields["ev-pdf-damaged-parts"]["attributes"]["parts"] == ["aile avant gauche", "portiere avant gauche"]
+
+
+def test_deleted_estimate_routes_to_review(dataset, tmp_path):
+    (dataset / "sample-claim/repair-estimate.txt").unlink()
+    run = _run(dataset / "synthetic-dataset", tmp_path / "results", dataset)
+    case = run / "CLM-SYN-001"
+    decision = _json(case / "decision.json")
+    assert decision["route"] == "human_review"
+    assert decision["fraud_score"] is None
+    assert decision["citations"] == ["C-03"]
+    assert not (case / "evidence-store.json").exists()
+
+
+@pytest.mark.parametrize("change", ["malformed_json", "out_of_domain", "outside_dataset_root"])
+def test_invalid_claims_produce_a_review_artifact(dataset, tmp_path, change):
+    source = dataset / "sample-claim/claim.json"
+    payload = _json(source)
+    if change == "out_of_domain":
+        payload["domain"] = "home"
+    elif change == "outside_dataset_root":
+        payload["attachments"][0]["path"] = "../../outside.svg"
+    source.write_text("{" if change == "malformed_json" else json.dumps(payload), encoding="utf-8")
+
+    run = _run(source, tmp_path / "results", dataset)
+    case = next(run.iterdir())
+    decision = _json(case / "decision.json")
+    assert decision["route"] == "human_review"
+    assert decision["decision"] == "undetermined"
+    intake_event = json.loads((case / "trace.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert intake_event["errors"] == ["invalid_input"]
+
+
+def test_small_amount_discrepancy_does_not_flag_claim(dataset, tmp_path):
+    source = dataset / "synthetic-dataset/claims.json"
+    first, *_ = _json(source)
+    first["estimated_amount_eur"] = 1905.5
+    source.write_text(json.dumps([first]), encoding="utf-8")
+
+    run = _run(source, tmp_path / "results", dataset)
+
+    decision = _json(run / "CLM-SYN-001/decision.json")
+    assert decision["route"] == "automatic"
+    assert decision["fraud_signals"] == []
+
+
+def test_claim_outside_policy_period_is_excluded(dataset, tmp_path):
+    source = dataset / "synthetic-dataset/claims.json"
+    first, *_ = _json(source)
+    first["incident"]["date"] = "2027-01-01"
+    source.write_text(json.dumps([first]), encoding="utf-8")
+
+    run = _run(source, tmp_path / "results", dataset)
+
+    decision = _json(run / "CLM-SYN-001/decision.json")
+    assert decision["route"] == "automatic"
+    assert decision["decision"] == "not_covered"
+    assert "ev-form-policy-period" in decision["citations"]

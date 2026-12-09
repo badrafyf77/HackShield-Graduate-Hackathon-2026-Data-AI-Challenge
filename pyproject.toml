@@ -9,10 +9,15 @@ dependencies = [
     "jsonschema",
     "langgraph",
     "pydantic>=2.12,<3",
+    "pypdf>=7.3.1",
+    "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]
 dev = ["pytest"]
+
+[project.scripts]
+vericlaim = "vericlaim.cli:main"
 
 [build-system]
 requires = ["hatchling"]
