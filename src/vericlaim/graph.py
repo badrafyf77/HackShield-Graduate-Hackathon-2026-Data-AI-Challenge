@@ -181,6 +181,7 @@ def build_graph(
         result = arbitrate_store(state.store)
         if result.judgment is None:
             return {**_reject_decision(decision, ErrorState.CITATION_INVALID, "The arbiter could not verify its citations."),
+                    "trace_detail": " ".join(("The arbiter could not verify its citations.", *result.problems)),
                     "trace_attempts": result.attempts}
         if result.judgment.decision != decision.decision or result.judgment.confidence < 0.75:
             return {**_reject_decision(decision, ErrorState.NEEDS_HUMAN_REVIEW, "The arbiter did not confirm the coverage decision."),

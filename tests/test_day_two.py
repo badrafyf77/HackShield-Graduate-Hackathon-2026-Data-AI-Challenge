@@ -73,6 +73,18 @@ def test_citation_checks_existence_support_and_completeness():
     assert any("requires both" in error for error in errors)
 
 
+def test_citation_rejects_joined_ids_and_ignores_backticks_and_spacing():
+    store = run_claim().store
+    c01, c05 = _ground(store, "C-01"), _ground(store, "C-05")
+    joined = c01.model_copy(update={"citation": "C-01; ev-form-incident-date"})
+    reformatted = c05.model_copy(update={"quote": "  " + c05.quote.replace("deductible", "`deductible`", 1) + " ",
+                                         "assertion": c05.assertion.replace(" ", "\n", 1)})
+
+    errors = citation_problems(Judgment(decision="covered", confidence=0.9, grounds=[joined, c05]), store)
+    assert any("Unknown citation 'C-01; ev-form-incident-date'" in e and "one ground per ID" in e for e in errors)
+    assert citation_problems(Judgment(decision="covered", confidence=0.9, grounds=[c01, reformatted]), store) == []
+
+
 def test_blind_arbiter_retries_and_only_passes_the_store():
     calls = []
 
@@ -121,7 +133,9 @@ def test_invalid_arbiter_output_is_bounded_and_routes_to_review():
     assert state.decision.route == "human_review"
     assert state.decision.eligible_amount_eur is None
     assert ErrorState.CITATION_INVALID in state.errors
-    assert next(event for event in state.trace if event.node == "arbitrate").attempts == 3
+    event = next(event for event in state.trace if event.node == "arbitrate")
+    assert event.attempts == 3
+    assert "requires both C-01 and C-05" in event.detail
 
 
 def test_fraud_model_hook_does_not_override_a_material_exclusion():
