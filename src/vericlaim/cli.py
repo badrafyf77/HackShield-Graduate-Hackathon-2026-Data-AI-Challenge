@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 from contextlib import ExitStack, closing
+from functools import partial
 from pathlib import Path
 from tempfile import mkdtemp
 from uuid import uuid4
@@ -19,9 +20,10 @@ from langgraph.types import Command
 from pydantic import ValidationError
 
 from vericlaim.agents.arbiter import dspy_arbiter
-from vericlaim.agents.consistency import dspy_visual_audit
 from vericlaim.agents.document import DSPyEstimateExtractor, extract_demo_estimate
+from vericlaim.agents.image_input import image_attachment_evidence
 from vericlaim.agents.letter import draft_letter, dspy_letter_writer
+from vericlaim.agents.vision import dspy_damage_describer
 from vericlaim.graph import PipelineState, TraceEvent, build_graph
 from vericlaim.intake import ClaimSubmission, NormalizedClaim, load_submissions
 from vericlaim.local_models import LocalPolicyModels
@@ -57,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--schema", type=Path, default=Path("contracts/evidence-store.schema.json"))
     parser.add_argument("--output", type=Path, default=Path("results"), help="Parent directory for run artifacts.")
     parser.add_argument("--mode", choices=("offline", "api"), default="offline", help="Document extraction backend.")
-    parser.add_argument("--llm-agents", action="store_true", help="Enable model-assisted arbitration, auditing, and letters in API mode.")
+    parser.add_argument("--llm-agents", action="store_true", help="Enable vision, model-assisted arbitration, and letters in API mode.")
     parser.add_argument("--local-models", action="store_true", help="Enable locally hosted embedding, reranking, and citation models.")
     parser.add_argument("--review-db", type=Path, help="SQLite checkpoint file for pausing and resuming reviews.")
     parser.add_argument("--resume", metavar="THREAD_ID", help="Resume an interrupted review from --review-db.")
@@ -130,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
         graph = build_graph(
             extract, index, Draft202012Validator(schema), checkpointer=checkpointer,
             arbitrate_store=dspy_arbiter(lm, support=local_models.supports if local_models else None) if use_agents else None,
-            audit_visual=dspy_visual_audit(lm) if use_agents else None,
+            analyze_images=partial(image_attachment_evidence, describe=dspy_damage_describer(lm) if use_agents else None),
             write_letter=dspy_letter_writer(lm) if use_agents else draft_letter,
         )
         args.output.mkdir(parents=True, exist_ok=True)
