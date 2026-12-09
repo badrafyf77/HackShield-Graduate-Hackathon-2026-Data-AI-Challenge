@@ -26,15 +26,16 @@ And the one rule to keep: **never open `evals/splits/test/`** (section 6).
 
 | Model | Test PR-AUC [95% CI] | ROC-AUC | Precision / recall at the review threshold |
 |---|---|---|---|
-| bridge (used in the pipeline) | **0.190** [0.145–0.245] | 0.794 | 0.16 / 0.38 |
-| full | 0.221 [0.170–0.274] | 0.812 | 0.17 / 0.52 |
+| **bridge, Optuna-tuned LightGBM (used in the pipeline, run 3)** | **0.203** [0.156–0.259] | 0.802 | 0.15 / 0.48 |
+| bridge, first LightGBM (run 2) | 0.190 [0.145–0.245] | 0.794 | 0.16 / 0.38 |
+| full (28 features, ceiling) | 0.214 [0.163–0.271] | 0.807 | 0.15 / 0.52 |
 | random | 0.060 | 0.5 | – |
 
 **What this means:** about 3× better than random, but weak, since roughly 5 in 6 flags are false alarms. So in the pipeline it is **one input to the fraud score, never the decision**. Contradiction rules (clause C-04) carry most of the weight. The report turns this into an argument: *"a high score is not proof, which is why it routes to a human."*
 
-- The exported model is in `artifacts/fraud/` as native LightGBM text plus JSON, with no pickle.
+- The exported model is in `artifacts/fraud/`: **load `fraud_model_manifest.json`**, which names the model file (`fraud_bridge_lightgbm_tuned.lgb.txt`, native LightGBM text), the calibration points and the threshold. No pickle.
 - `training/fraud_features.py` is the shared feature encoding, so training and inference encode claims the same way.
-- `training/fraud_model_selection.ipynb` compares 8 model families (logistic regression, random forest, HistGB, LightGBM, XGBoost, CatBoost, SMOTE, class weighting), Optuna tuning and an ensemble, all chosen by cross-validation only. Early result: **nothing beats LightGBM beyond noise**, so we keep the simplest model. That's a rigor point for the report.
+- `training/fraud_model_selection.ipynb` compares 8 model families (logistic regression, random forest, HistGB, LightGBM, XGBoost, CatBoost, SMOTE, class weighting), Optuna tuning and an ensemble, all chosen by cross-validation only. Result: every family lands within ±0.02 PR-AUC. **Optuna-tuned LightGBM** wins under the one-standard-error rule (CV 0.216 vs 0.202 untuned); the ensemble is no better (0.216) and more complex. SMOTE and class weighting don't help. That's a rigor point for the report.
 
 ### YOLO damage segmentation (M1): `training/yolo_train.ipynb`
 - Trained on VehiDE (Apache 2.0) on a Modal A100. Split: 10,459 train / 1,162 val / **2,324 test** (VehiDE's official Val, never trained on).
