@@ -12,15 +12,5 @@ invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
 # Datasets and model artefacts: never commit (licence + size)
-data/vehide/*
-!data/vehide/README.md
-data/vehide_yolo/
-data/fraud/
 runs/
 *.cbm
-catboost_info/
-
-# VehiDE photos contain licence plates / assessor emails burned into the image: never commit them
-results/yolo/test_examples.png
-training/yolo_train_*_2026*.ipynb
-training/executed/
