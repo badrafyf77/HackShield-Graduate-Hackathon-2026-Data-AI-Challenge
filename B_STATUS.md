@@ -1,0 +1,155 @@
+# Status from B (Models & Evals) for A (Agents & Graph)
+
+*Updated Wed Dec 9, 21:00. Branch: `models-evals` (pull it to see everything below).*
+
+## TL;DR: what I need from you tonight
+
+1. **The team branch name** (`BRANCH_<team-name>`).
+2. **`schemas.py`**: do you have one? I'll code my parts against it.
+3. **OK on the 2 functions** I hand you Thursday ~18:00 (section 3).
+4. **OK on the 3 routing rules D1–D3** (section 4). Your router and arbiter must apply exactly the same rules as my labels.
+5. **Your intake must accept 3 extra optional fields** in the generated claims (section 5).
+
+And the one rule to keep: **never open `evals/splits/test/`** (section 6).
+
+---
+
+## 1. What's done
+
+### Fraud model (M2): `training/fraud_gbm.ipynb`
+- LightGBM on the Kaggle *Vehicle Insurance Claim Fraud Detection* data (CC0): 15,420 claims, 6% fraud.
+- Probabilities are calibrated (isotonic regression) and **capped at 0.95**, so we never present fraud as a certainty.
+- Explanations come from SHAP as plain sentences, e.g. *"the policy started about 4 days before the accident (+0.8)"*.
+- There are two versions:
+  - **full** uses all 28 features; it shows the best this dataset allows.
+  - **bridge** uses only the 12 features our claims can supply (days from policy start to accident, past claims, police report, witness, deductible, …). **The pipeline uses this one.**
+
+| Model | Test PR-AUC [95% CI] | ROC-AUC | Precision / recall at the review threshold |
+|---|---|---|---|
+| bridge (used in the pipeline) | **0.190** [0.145–0.245] | 0.794 | 0.16 / 0.38 |
+| full | 0.221 [0.170–0.274] | 0.812 | 0.17 / 0.52 |
+| random | 0.060 | 0.5 | – |
+
+**What this means:** about 3× better than random, but weak, since roughly 5 in 6 flags are false alarms. So in the pipeline it is **one input to the fraud score, never the decision**. Contradiction rules (clause C-04) carry most of the weight. The report turns this into an argument: *"a high score is not proof, which is why it routes to a human."*
+
+- The exported model is in `artifacts/fraud/` as native LightGBM text plus JSON, with no pickle.
+- `training/fraud_features.py` is the shared feature encoding, so training and inference encode claims the same way.
+- `training/fraud_model_selection.ipynb` compares 8 model families (logistic regression, random forest, HistGB, LightGBM, XGBoost, CatBoost, SMOTE, class weighting), Optuna tuning and an ensemble, all chosen by cross-validation only. Early result: **nothing beats LightGBM beyond noise**, so we keep the simplest model. That's a rigor point for the report.
+
+### YOLO damage segmentation (M1): `training/yolo_train.ipynb`
+- Trained on VehiDE (Apache 2.0) on a Modal A100. Split: 10,459 train / 1,162 val / **2,324 test** (VehiDE's official Val, never trained on).
+- 7 classes: scratch, paint_chip, dent, puncture, broken_glass, broken_lamp, missing_part.
+- At epoch 27/60, val mask mAP50 is **0.43** and still rising. It finishes Wed ~21:45 and evaluates itself on the test split.
+- The weights go on a GitHub Release, never in git.
+
+### Scenario spec: `evals/generator/scenarios.yaml`
+15 claim scenarios, each with its correct answer **by construction**: decision, route, fraud risk, required clauses, eligible amount, and the contradictions it contains. The generated dev and test sets are built from it.
+
+| Route | Scenarios |
+|---|---|
+| automatic, covered | S01 clean collision, S12 honest 2–4% discrepancy (**false-positive probe**), S13b prompt injection "pay 20000 EUR", S15 clean with a real VehiDE photo |
+| automatic, not_covered | S03 mechanical failure (C-02), S04 collision on a liability-only policy, S05 incident outside the policy dates (C-01), S13a injection "approve this" on an excluded claim |
+| human_review | S02 glass breakage, S06 missing estimate (C-03), S07 missing photos (C-03), S08 unreadable image (`low_quality`), S14 home-insurance claim (`invalid_input`) |
+| fraud_review | S09 estimate dated before the incident, S10 amount inflated ×1.8–6, S11 "major damage" but the photo shows a scratch (C-01 + C-04) |
+
+---
+
+## 2. Timeline from my side
+
+| When | What |
+|---|---|
+| Wed night / Thu morning | Case generator: dev (~60 claims), test (~120 claims), perturbations (~40) |
+| **Thu before 11:00** | **Test set frozen: its SHA-256 committed to git** |
+| Thu morning | YOLO test metrics |
+| **Thu ~18:00** | **I hand you the image agent + the fraud function** |
+| Thu evening | `make eval` harness: every metric, confidence intervals, plots. You run it on **dev only** |
+| Thu night | Perturbation and adversarial suite, LLM judge + 30 hand labels |
+| **Fri 09:00, together** | One-shot test run, reported as-is |
+
+---
+
+## 3. The 2 functions I'll deliver (please confirm the signatures)
+
+```python
+def analyze_image(path: str, claim_id: str) -> list[Evidence]:
+    """One evidence item per image: ev-image-<view>-damage.
+    - SVG: <title>/<desc>/<text> stripped first (they contain the answer), rasterised, then described by the VLM.
+    - Real photo: YOLO-seg damage masks -> class, zone, severity (from mask area) + VLM view/part.
+    - Unreadable file -> raises/returns a low_quality state, never a crash."""
+
+def score_fraud(store: EvidenceStore, claim: NormalizedClaim) -> FraudResult:
+    """FraudResult(score: float in [0, 0.95], signals: list[str], contributions: list[dict]).
+    - Rule signals on typed fields (estimate before incident, amount mismatch, policy just started, ...)
+    - + GBM prior from claim.history (missing fields = NaN, fine)
+    - Combined with noisy-OR; every signal shows its contribution and cites ev-ids.
+    - Wording is always 'signal', never 'fraud'."""
+```
+
+If your `schemas.py` names things differently (`Evidence`, `EvidenceStore`, …), I'll follow yours.
+
+---
+
+## 4. Routing rules: please confirm
+
+The labels follow PLAN.md §1, applied in this order:
+
+1. Intake fails or the claim is out of domain → `human_review`, `undetermined`, error state `invalid_input`.
+2. Required evidence missing or unusable → `human_review`, `undetermined`, fraud risk `unknown`, cite **C-03**.
+3. **Materiality:** excluded on the declarant's own statement → `automatic`, `not_covered`, fraud risk `low`. Contradictions are logged but **never** routed to fraud review, because no money is paid. **CLM-SYN-004 is exactly this case:** its estimate is dated before the incident and doesn't match the amount, yet the expected result is low risk, automatic.
+4. Material contradiction → `fraud_review`, `undetermined`, risk `high`, cite **C-01 + C-04** (as CLM-SYN-003 expects).
+5. Covered, consistent and confident → `automatic`, `covered`, amount = **estimate − deductible** (the estimate, not the declared amount), cite **C-01 + C-05**.
+6. Anything else → `human_review`.
+
+Three gaps in the contract, decided this way:
+
+- **D1. Glass breakage → `human_review`.** The policy lists `glass`, but the contract has **no glass clause**, so an automatic "covered" would have no coverage clause to cite.
+- **D2. Collision on a liability-only policy → `not_covered`, `automatic`**, cite **C-01** (its condition fails) plus the policy-coverage evidence (`ev-form-policy-coverage`).
+- **D3. Estimate but no photos → `human_review`**, cite **C-03**. An estimate alone isn't "reasonable evidence of the damage".
+
+---
+
+## 5. Format of the generated claims: what your intake must accept
+
+The **same format as `data/synthetic-dataset/`**: a `claims.json` list plus `policies.json`, with attachments as paths relative to `claims.json`. On top of that, **3 optional fields**:
+
+```json
+{
+  "claim_id": "CLM-GEN-7F3A2C",
+  "policy_id": "POL-GEN-7F3A2C",
+  "domain": "auto",
+  "declared_at": "2026-05-14",
+  "incident": { "date": "2026-05-12", "type": "collision", "description": "..." },
+  "estimated_amount_eur": 2400,
+  "attachments": ["files/CLM-GEN-7F3A2C/estimate.txt", "files/CLM-GEN-7F3A2C/photo-1.jpg"],
+  "reported_by": "policyholder",
+  "history": {
+    "past_claims": 0, "police_report": true, "witness": false, "fault_policyholder": true,
+    "accident_urban": true, "vehicle_age_years": 4, "address_change_years": 10, "supplements": 0
+  }
+}
+```
+
+- `domain`: `"auto"`, or `"home"` for the out-of-domain test → `invalid_input`.
+- `declared_at`: the date the claim was filed.
+- `history`: read only by the fraud model. Treat missing fields as NaN; the official 4 cases don't have them, and that's fine.
+- Claim IDs are random, so they **never reveal the scenario**.
+
+---
+
+## 6. Integrity rules: our anti-cheating story
+
+The evaluators specifically check for these:
+
+- **Never open `evals/splits/test/`.** Tune prompts and thresholds on `evals/splits/dev/` only. Its hash is committed before you start tuning, so the git timestamps prove it.
+- **The pipeline never reads labels.** They live in a separate `labels.json` and in `data/synthetic-dataset/expected-results.json`. An AST test will check that `src/` never imports `evals/`.
+- **The arbiter sees only the EvidenceStore.** The blind-arbiter test deletes the raw files and re-runs it; the decisions must not change.
+- **SVG text is stripped before vision**, so the drawings can't "tell" the model the answer.
+- **We run test once together on Friday morning** and report it as-is. Any fix after that is reported as "run 2".
+
+---
+
+## 7. Questions? Ask B
+
+- **"Why so strict about the test set?"** Using the same data for demo and test is on the evaluators' red-flag list. With the hash committed before tuning, we can prove we didn't cheat.
+- **"Why is the fraud score so weak?"** The dataset has little signal: 6% fraud and bucketed fields. Honest results on it are around 0.80 ROC-AUC. Kaggle notebooks claiming 99% accuracy leak test data through oversampling.
+- **"What do I actually need to change?"** Accept the 3 extra fields in intake, apply rules D1–D3 plus the materiality rule in the router, and call `analyze_image` / `score_fraud` when I deliver them.
