@@ -95,7 +95,9 @@ def _visual_findings(items: dict[str, Evidence], images: list[Evidence]) -> list
         located = [(image, sides) for image in images if (sides := _sides(image))]
         if located and all(estimated.isdisjoint(sides) for _, sides in located):
             compared = [image for image, _ in located]
-            findings.append(_finding("PARTS-MISMATCH", _vision_severity(compared),
+            # Drawings make front and rear views look alike (dev: hood read as trunk at 0.96), so only photos can block.
+            photos = all(image.attributes.get("is_photograph") is True for image in compared)
+            findings.append(_finding("PARTS-MISMATCH", _vision_severity(compared) if photos else "info",
                                      "The estimated and observed damage are on different sides of the vehicle",
                                      estimate, *compared))
     return findings

@@ -91,8 +91,9 @@ def test_no_visible_damage_needs_collision_and_no_damaged_image(confidence, kind
     (["rear_bumper"], 0.9, _image(2), None),
 ])
 def test_parts_mismatch_requires_disjoint_known_sides(parts, confidence, second, severity):
-    images = [_image(confidence=confidence, parts=parts, view="rear")]
+    images = [_image(confidence=confidence, parts=parts, view="rear", is_photograph=True)]
     if second:
+        second.attributes["is_photograph"] = True
         images.append(second)
     result = _assessment(_evidence("pdf-damaged-parts", parts=["aile avant gauche", "portière avant gauche"]), *images)
     assert [(item.code, item.severity) for item in result.findings] == ([("PARTS-MISMATCH", severity)] if severity else [])
@@ -161,3 +162,10 @@ def test_arbiter_disagreement_does_not_override_rule_based_exclusion():
     event = next(event for event in state.trace if event.node == "arbitrate")
     assert event.attempts == 1
     assert "did not confirm the rule-based exclusion" in event.detail
+
+
+def test_parts_mismatch_on_a_drawing_is_logged_but_does_not_block():
+    drawing = _image(confidence=0.96, parts=["trunk"], view="rear", is_photograph=False)
+    result = _assessment(_evidence("pdf-damaged-parts", parts=["capot"]), drawing)
+    assert [(item.code, item.severity) for item in result.findings] == [("PARTS-MISMATCH", "info")]
+    assert result.status == "consistent"
