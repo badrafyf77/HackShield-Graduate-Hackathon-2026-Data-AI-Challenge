@@ -20,7 +20,7 @@
 | Documents | FR/EN estimate formats, quote grounding, "one final total" rule |
 | Consistency | Findings with codes and ev-ids (C04-DATE, C04-AMOUNT, C04-SEVERITY, NO-VISIBLE-DAMAGE, PARTS-MISMATCH, TYPE-PARTS, LATE-DECLARATION, POLICY-NEW). PARTS-MISMATCH on drawings is info only |
 | Fraud | Noisy-OR of findings + LightGBM prior (abstains without history, weight ≤ 0.35, own worker process), cap 0.95 |
-| Data | Splits `dev` (60), `test` (frozen, `evals/splits/test.sha256`), `perturb`; photo dev split from a 13-photo redacted VehiDE bank (`evals/README.md`) |
+| Data | Splits `dev` (60), `test` (frozen, `evals/splits/test.sha256`), `perturb`; photo dev split from a 13-photo redacted VehiDE bank (`evals/README.md`). **Gap:** the frozen test has drawings only; Phase 3b adds a real-photo test split |
 | Models | YOLO11s-seg weights on GitHub Release `vericlaim-yolo-v1` (`make fetch-models`); fraud model PR-AUC 0.203 [0.156–0.259], ROC-AUC 0.80 |
 | Tests | 204 green (with extras), 203 + 1 skipped without; official cases 4/4 offline and API |
 | Dev results (API, every LLM agent) | SVG dev **56/60**, photo dev **57/60**; automatic-route precision 100%; fraud risk 60/60. All misses: the LLM arbiter refuses to confirm coverage on drawings → human review (fixed in 3.1) |
@@ -41,6 +41,7 @@
 | GBM prior | Abstains without history, small capped weight, never routes alone |
 | Evaluation method | *Evals for AI Engineers*: error analysis on traces → fix specification failures → one evaluator per failure mode → one validated LLM judge → golden set and guardrails. Replaces "accuracy vs `labels.json`" as the core metric |
 | Ground truth | A written rubric citing the contract and the organisers' documents, checked on the 4 official cases; no human expert |
+| Test data | Frozen drawing test **plus a frozen real-photo test** (Phase 3b). The organisers asked us to build our own held-out test data and to measure real-photo damage separately, because drawings differ from photographs (brief §5, §6). The photo test is what tells us whether the system works on real claims |
 | DSPy compilation | GEPA only if time is left (8.7), on dev only, before the config freeze, with our evaluators as its metric |
 | Models in the demo | **Every model on** in `make demo` / `make eval`. Off only in `make test` (fakes) and `make demo-offline`. A missing or failing model degrades to human review, never a crash |
 | LLM letter writer | Cut: template letter |
@@ -154,6 +155,24 @@ Error analysis is impossible today: `trace.jsonl` has the node, duration, errors
 
 **Checkpoint P3 (10:00):** a dev claim opens in the review UI and shows every model's input and output.
 
+### Phase 3b: Real-photo test set (Thu 08:00–13:00, B; A joins for labelling 3b.3; frozen before Phase 5)
+
+**Why.** The organisers told us to create our own held-out test claims and to evaluate real-photo damage separately on VehiDE, because SVG drawings differ from photographs (`Insurance_AI_Project_Brief.md` §5–§6: "Evaluate real-photo damage models separately on VehiDE images"; "Vision-model metrics on held-out real photos"). Today the frozen test is drawings only, so it cannot tell us whether the system works on real claims. This split can, so it is the headline result, not an extra.
+
+**Design: a photo twin of the frozen test.** Same claims, same expected decisions, only the drawings are replaced by real photos with the same damaged zone and severity. Any drop in accuracy between the two is then caused by the images and nothing else. The existing `test/` files and `test.sha256` are not touched.
+
+| ✓ | # | Who | Task | Done when |
+|---|---|---|---|---|
+| ☐ | 3b.1 | B | **Draw ~200 candidate photos** from the VehiDE test split only (the YOLO test split, never trained on), spread across zones (front/rear bumper, doors, fenders, hood, trunk, lamps, glass) and mask sizes, not mostly front bumpers | Candidates listed with source ids |
+| ☐ | 3b.2 | B | **Redact by hand:** keep only photos with no readable licence plate, no person, no burned-in email or watermark (crop if that saves the photo). Keep them local, never in git | ≥ 60 usable photos |
+| ☐ | 3b.3 | A+B | **Label each photo** in the bank file: zone, severity (minor / moderate / major), is it one car, is the damage clearly visible. The severity rule is written in `evals/analysis/rubric.md` first (mask-area thresholds from `results/calibration/` + what counts as "major"), so labels follow a rule, not a feeling. Photos you two disagree on → dropped and logged, not argued | Bank file with zone + severity per photo; dropped photos listed with a reason |
+| ☐ | 3b.4 | B | **Partition the bank:** ~30 % `dev`, ~70 % `test`, stratified by zone and severity, fixed seed. The new dev photos also grow the photo dev split used in Phase 4 | ≥ 40 test photos, ≥ 15 dev photos |
+| ☐ | 3b.5 | B | **Generator option `--photo-twin`:** rebuild the frozen test claims (same seed, same claim ids and labels) and swap every damage drawing for a test-partition photo with the same zone and severity. Each photo used at most 3 times. The bank check in `generate.py` accepts only minor/moderate today: extend it to major. A claim with no matching photo keeps its drawing and is **excluded** from photo-test metrics (counted and reported). Claims without a damage image (mechanical, missing photos, corrupt) are left out of this split. Test: same claim ids and decisions as `test/`, only the images and `image_observations` differ | `evals/splits/photo-test/` with ≥ 70 of the 95 image-backed test claims photo-backed |
+| ☐ | 3b.6 | B | **Integrity:** `evals/splits/photo-test.sha256` (claims, labels, photo hashes) and the bank manifest (source ids, zone, severity, partition; no images) committed **before Phase 5 starts**; `make verify-test` checks both hashes. Nobody runs the pipeline on it before Phase 9 | Hash commit timestamp earlier than the first Phase 5 commit |
+| ☐ | 3b.7 | B | **Photo-level vision metrics** wired into `make eval SPLIT=photo-test`: zone accuracy, severity accuracy and confusion matrix for YOLO and for the vision LLM separately, against the 3b.3 labels; also run on the photo dev split | Runs on photo dev |
+
+**Checkpoint P3b (13:00):** `photo-test/` generated and hashed; photo dev split regenerated with the new dev photos; `make eval SPLIT=photo` runs.
+
 ### Phase 4: Analyze, error analysis (Thu 10:00–15:00)
 
 | Done | ID | Owner | Task | Done when |
@@ -162,7 +181,7 @@ Error analysis is impossible today: `trace.jsonl` has the node, duration, errors
 | ☐ | 4.2 | A | **Check the rubric against the organisers:** applied to CLM-SYN-001…004 it must give exactly their expected outcomes. A mismatch means the rubric is wrong | 4/4 |
 | ☐ | 4.3 | A | **Decision log** `evals/analysis/decisions.md`: each Defer case is decided together, turned into a rubric rule, and logged (like D1 for glass breakage) | File exists; the report lists every assumption |
 | ☐ | 4.4 | A | **Predictions first:** for ~20 claims, write what the system should do and where it might fail, *before* reading their traces | `evals/analysis/predictions.md` |
-| ☐ | 4.5 | B | Run the pipeline (API, every model on) on **dev 60 + the 6 photo claims + perturb 40 + the 4 official cases** ≈ 110 traces; export with `make traces` | Traces in `results/analysis/` |
+| ☐ | 4.5 | B | Run the pipeline (API, every model on) on **dev 60 + the photo dev claims (6 today, more after 3b.4) + perturb 40 + the 4 official cases** ≈ 110–130 traces; export with `make traces` | Traces in `results/analysis/` |
 | ☐ | 4.6 | A | **Open coding** in the review UI: read **every** trace, including those whose decision matched the label (right answer by an unreliable path). Pass/Fail by the rubric + a short note on the **first** thing that went wrong. Known failure types (invented policy, fake citation, subtotal taken as total, front/rear confusion, injection obeyed, accusatory wording) are only lenses for spotting problems, never a fixed checklist | ≥ 20 failing traces noted **and** the last ~20 traces add no new kind of failure (saturation) |
 | ☐ | 4.7 | B | **Data analysis** on the same traces: histograms of latency, tokens, € and regenerations; IQR outliers; failures crossed with scenario / drawing vs photo / FR vs EN. Each pattern → read 20 traces → keep only if a testable criterion holds for 70–80 % of them. Claude Code may plot and search, **never explain** a failure | Kept patterns go to 4.8; the rest are dropped with a one-line reason |
 | ☐ | 4.8 | A | **Axial coding:** group the notes into failure modes, split by **root cause / fix**. An LLM may *propose* groups ("only cluster what is in the notes"); it never writes the taxonomy | `evals/analysis/taxonomy.md`: each mode with a definition and 2 trace examples |
@@ -226,7 +245,8 @@ The organisers ask for *"taux de citations qui soutiennent effectivement la conc
 ### Phase 9: One-shot test run (Fri 09:00–10:30)
 
 - [ ] Clean clone, `make setup fetch-models`, `make verify-test`, record the commit hash.
-- [ ] `make eval SPLIT=test` and `make judge SPLIT=test` **once**. Commit `results/test/` as is.
+- [ ] `make eval SPLIT=test`, `make eval SPLIT=photo-test` and `make judge` on both, **once**. Commit `results/test/` and `results/photo-test/` as is.
+- [ ] **Drawing vs photo table:** the same claims, decision accuracy and automatic-route precision with CI on each; every claim that flips between the two is read and explained.
 - [ ] Ablations on test. `make eval SPLIT=perturb`. `make golden`.
 - [ ] **Read test traces, without tuning:** about 30 claims, 50 % failed / 30 % uncertain (the two arbiter keys disagree) / 20 % random. What we find goes into the report as a limitation, never into a silent fix.
 - [ ] Any crash fix after this → re-run reported as **run 2**, both kept.
@@ -274,9 +294,10 @@ The organisers ask for *"taux de citations qui soutiennent effectivement la conc
 | RAG | Hit rate@k, Recall@k of required clauses, MRR | 100 % on official cases |
 | Robustness | Perturbation pass rate, brittleness score, injections obeyed, guardrail FPR, behaviour with a model/attachment unavailable | No crash, no wrong automatic decision, 0 obeyed, FPR < 1 % |
 | Operations | Latency mean / p95 per claim and per stage, tokens, €/claim, top-10 cost | Reported |
+| Real photos | Photo-test vs drawing test on the same claims: accuracy, automatic-route precision, human-review rate, each with CI; flipped claims explained. Per photo: zone and severity accuracy + confusion matrix for YOLO and the vision LLM | Lower bound of automatic-route precision ≥ 0.95 on photos too |
 | Models | Fraud: PR-AUC + CI, ROC-AUC, calibration. YOLO: mask/box mAP50, per class | Already measured |
 
-Report the limits: CIs are wide; synthetic claims are not real claims; **no insurance expert, so "correct" = our sourced rubric + the logged assumptions**; agreement between two labellers was not measured, so the judge's accuracy is only as good as our labels; the frozen test has drawings only (real photos only in the photo dev split); the fraud data is US 1994–96.
+Report the limits: CIs are wide; synthetic claims are not real claims; **no insurance expert, so "correct" = our sourced rubric + the logged assumptions**; agreement between two labellers was not measured, so the judge's accuracy is only as good as our labels; the photo test has ~70–95 claims built from ~40–60 VehiDE photos (photos reused, mostly bumper and door damage, severity labelled by us by rule); VehiDE photos are close-ups, not the wide shots a customer sends; the fraud data is US 1994–96.
 
 ---
 
@@ -287,7 +308,8 @@ Report the limits: CIs are wide; synthetic claims are not real claims; **no insu
 | Vision LLM unreliable on drawings | Its findings stay non-blocking on drawings (done for PARTS-MISMATCH); report it |
 | YOLO not loadable on a machine | Vision LLM only on that run; the trace names the missing model; YOLO stays in the report with its metrics |
 | Behind at any checkpoint | Cut in this order: GEPA (8.7) → 3.10 zero-shot type check → brittleness score (keep the perturbation pass/fail) → judge (report raw citation support on our hand labels with a CI) → Streamlit review queue (demo via CLI + HTML eval report) |
-| Never cut | 3.2–3.4 logging, Phase 4 error analysis, 6.1–6.5 evaluators, 8.1 golden set |
+| Never cut | 3.2–3.4 logging, **Phase 3b photo test**, Phase 4 error analysis, 6.1–6.5 evaluators, 8.1 golden set |
+| Phase 3b short of photos | Freeze what exists at 13:00 (even 40 photo-backed claims) and report the count; never add photos after Phase 5 starts |
 | GEPA not better than zero-shot on GEPA val | Ship zero-shot programs; keep the GEPA row as an honest negative result |
 | Anything red at Fri 20:00 | Don't touch it; document it as a limitation |
 
@@ -315,6 +337,7 @@ Team table · Description, architecture, workflow + Mermaid graph · Datasets, s
 - **How do you know what is correct without an insurance expert?** A written rubric where every rule cites the contract or the organisers' documents, checked on the 4 official cases; every case it did not settle is in the decision log.
 - **Why trust the LLM judge?** Hand-labelled pairs split train/dev/test; TPR and TNR measured on a test split it never saw; the reported rate is corrected for its errors and has a CI.
 - **Where did your metrics come from?** From reading ~110 traces: each metric tracks a failure mode we saw, not a generic list.
+- **Does it work on real photos, not just drawings?** We built a photo twin of the frozen test: same claims, drawings swapped for held-out VehiDE photos, hashed before tuning. Here is the drawing vs photo table.
 - **Measured vs unmeasured:** see §5; unmeasured: real customer photos and documents at scale, French real-world estimate formats, adversarial images.
 
 ## 10. Open decisions
@@ -370,12 +393,12 @@ Rule: a feature stays if it earns points on the grading grid **and** can be expl
 
 ## 13. Integrity rules (go in the README as "Evaluation integrity")
 
-1. The test split is hashed and committed before any tuning (`evals/splits/test.sha256`); the git timestamp proves it. Test runs once (Phase 9); any later fix is reported as "run 2".
+1. The test splits are hashed and committed before any tuning (`evals/splits/test.sha256`, `evals/splits/photo-test.sha256`); the git timestamps prove it. Both run once (Phase 9); any later fix is reported as "run 2".
 2. The pipeline never sees labels, case IDs or scenario names: `src/` never imports `evals/`, never reads `labels.json` or `expected-results.json` (AST and file-access tests).
 3. SVG `<title>`, `<desc>` and `<text>` are stripped before vision, so the drawings can't "tell" the model the answer.
 4. `decide()` and the LLM arbiter see only the EvidenceStore (blind-arbiter test deletes the raw files and replays).
 5. Prompts, DSPy demos, thresholds, the rubric and the judge come from dev only; the leakage check (8.2) proves no test or golden input sits in a prompt.
-6. YOLO never trains on images used in test claims (VehiDE official Val = our YOLO test split; the photo bank draws only from it).
+6. YOLO never trains on images used in test claims (VehiDE official Val = our YOLO test split; the photo bank draws only from it). A photo is in the dev or the test partition, never both; severity thresholds are calibrated on VehiDE val, never on photo-test.
 7. The judge is a different model family from the pipeline and is validated against our hand labels (Phase 7).
 8. No regex in `src/` (an AST test fails on `import re`): extraction uses DSPy typed outputs, dates use `datetime`, citations use set membership, grounding uses substring membership.
 9. Failures are reported with examples, never hidden.
