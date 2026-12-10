@@ -29,8 +29,10 @@ class Arbitrate(dspy.Signature):
     ev-form-incident-date) or a clause ID (such as C-01). Never join several IDs
     in one citation; use one ground per ID. Copy verbatim quotes from the cited
     evidence. Use the excerpt itself as the assertion. Covered findings require
-    C-01 and C-05. Exclusions require C-01 or C-02. Cite C-04 for material
-    contradictions and C-03 when evidence is missing. Use feedback to correct
+    C-01 and C-05. Evaluate coverage exclusions first and ground them with
+    C-01 or C-02. An exclusion established by the declaration and policy
+    applies even if repair evidence is missing or inconsistent. Otherwise
+    cite C-04 for material contradictions and C-03 when evidence is missing. Use feedback to correct
     a prior validation failure.
     """
 

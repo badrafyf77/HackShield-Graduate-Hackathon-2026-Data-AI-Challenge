@@ -5,14 +5,26 @@ from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
 from typing import Literal
+from unicodedata import normalize
 
 import dspy
 from dspy.utils.exceptions import DSPyError
 
+from vericlaim.agents.parts import PART_SIDES, Part, part_from_label
 from vericlaim.schemas import ConsistencyAssessment, Evidence, Finding
 
 VisualAudit = Callable[[list[Evidence]], Finding | None]
 AMOUNT_TOLERANCE = Decimal("0.05")
+VISION_CONFIDENCE = 0.7
+LATE_DECLARATION_DAYS = 30
+NEW_POLICY_DAYS = 14
+MAJOR_DAMAGE_WORDS = {
+    "major", "majeur", "majeurs", "majeure", "majeures", "important", "importants", "importante",
+    "importantes", "severe", "severes", "grave", "graves", "extensive", "catastrophic",
+}
+TOTAL_DAMAGE_WORDS = {"damage", "loss", "perte", "degat", "degats", "dommage", "dommages"}
+VEHICLE_SIDES = {"left", "right", "front", "rear", "top"}
+VIEW_DEPENDENT_PARTS = {Part.SIDE_WINDOW, Part.MIRROR, Part.WHEEL}
 
 
 def usable_images(evidences: list[Evidence]) -> list[Evidence]:
@@ -28,27 +40,100 @@ def missing_evidence(evidences: list[Evidence]) -> bool:
     return not {"ev-pdf-estimate-amount", "ev-pdf-estimate-date"} <= ids or not usable_images(evidences) or unusable
 
 
+def _finding(code: str, severity: Literal["material", "minor", "info"], statement: str,
+             first: Evidence, *others: Evidence) -> Finding:
+    ids = [item.evidence_id for item in (first, *others)]
+    return Finding(code=code, severity=severity, message=f"{statement} ({', '.join(ids)}).", evidence_ids=ids)
+
+
+def _vision_severity(images: list[Evidence]) -> Literal["material", "minor"]:
+    return "material" if all(image.confidence >= VISION_CONFIDENCE for image in images) else "minor"
+
+
+def _declares_major_damage(description: str) -> bool:
+    plain = normalize("NFKD", description.casefold()).encode("ascii", errors="ignore").decode("ascii")
+    words = "".join(char if char.isalnum() else " " for char in plain).split()
+    for index, word in enumerate(words):
+        neighboring = set(words[max(0, index - 1):index] + words[index + 1:index + 2])
+        if {"no", "not", "pas", "sans", "aucun", "aucune"} & neighboring:
+            continue
+        if word in MAJOR_DAMAGE_WORDS or (word in {"total", "totale"} and neighboring & TOTAL_DAMAGE_WORDS):
+            return True
+    return False
+
+
+def _parts(item: Evidence) -> set[Part]:
+    values = item.attributes.get("parts")
+    return {part_from_label(value) for value in values if isinstance(value, str)} if isinstance(values, list) else set()
+
+
+def _sides(item: Evidence) -> set[str]:
+    parts = _parts(item)
+    sides = {PART_SIDES[part] for part in parts if part in PART_SIDES}
+    view = item.attributes.get("view")
+    if parts & VIEW_DEPENDENT_PARTS and isinstance(view, str) and view in VEHICLE_SIDES:
+        sides.add(view)
+    return sides
+
+
+def _visual_findings(items: dict[str, Evidence], images: list[Evidence]) -> list[Finding]:
+    if not images:
+        return []
+    findings = []
+    description = items.get("ev-form-incident-description")
+    if (description and _declares_major_damage(str(description.attributes.get("description", description.claim)))
+            and all(image.attributes.get("severity") in ("none", "minor", "moderate") for image in images)):
+        findings.append(_finding("C04-SEVERITY", "material",
+                                 "The reported major damage exceeds the severity seen in the images", description, *images))
+    incident_type = items.get("ev-form-incident-type")
+    if (incident_type and incident_type.attributes.get("incident_type") == "collision"
+            and all(image.attributes.get("damage_present") is False for image in images)):
+        findings.append(_finding("NO-VISIBLE-DAMAGE", _vision_severity(images),
+                                 "A collision was declared and the images show no visible damage", incident_type, *images))
+    estimate = items.get("ev-pdf-damaged-parts")
+    if estimate and (estimated := _sides(estimate)):
+        located = [(image, sides) for image in images if (sides := _sides(image))]
+        if located and all(estimated.isdisjoint(sides) for _, sides in located):
+            compared = [image for image, _ in located]
+            findings.append(_finding("PARTS-MISMATCH", _vision_severity(compared),
+                                     "The estimated and observed damage are on different sides of the vehicle",
+                                     estimate, *compared))
+    return findings
+
+
 def audit_consistency(evidences: list[Evidence]) -> ConsistencyAssessment:
     items = {item.evidence_id: item for item in evidences}
     findings = []
     incident, estimate_date = items.get("ev-form-incident-date"), items.get("ev-pdf-estimate-date")
-    if incident and estimate_date and (date.fromisoformat(str(estimate_date.attributes["estimate_date"]))
-                                       < date.fromisoformat(str(incident.attributes["incident_date"]))):
-        findings.append(Finding(code="C04-DATE", severity="material",
-                                message="Estimate predates the incident (ev-pdf-estimate-date, ev-form-incident-date).",
-                                evidence_ids=["ev-pdf-estimate-date", "ev-form-incident-date"]))
+    day = date.fromisoformat(str(incident.attributes["incident_date"])) if incident else None
+    if day and estimate_date and date.fromisoformat(str(estimate_date.attributes["estimate_date"])) < day:
+        findings.append(_finding("C04-DATE", "material", "Estimate predates the incident", estimate_date, incident))
     declared, estimate = items.get("ev-form-declared-amount"), items.get("ev-pdf-estimate-amount")
     if declared and estimate:
         amount = Decimal(str(estimate.attributes["amount_eur"]))
         if abs(Decimal(str(declared.attributes["amount_eur"])) - amount) > amount * AMOUNT_TOLERANCE:
-            findings.append(Finding(
-                code="C04-AMOUNT", severity="material",
-                message="Declared amount differs from the estimate by more than 5% (ev-form-declared-amount, ev-pdf-estimate-amount).",
-                evidence_ids=["ev-form-declared-amount", "ev-pdf-estimate-amount"]))
-    incident_type = items.get("ev-form-incident-type")
-    if findings:
+            findings.append(_finding("C04-AMOUNT", "material", "Declared amount differs from the estimate by more than 5%",
+                                     declared, estimate))
+
+    images = [item for item in usable_images(evidences) if item.attributes.get("analysis") == "vision"]
+    findings.extend(_visual_findings(items, images))
+    incident_type, estimate_parts = items.get("ev-form-incident-type"), items.get("ev-pdf-damaged-parts")
+    if (incident_type and estimate_parts and incident_type.attributes.get("incident_type") == "mechanical_failure"
+            and _parts(estimate_parts) - {Part.OTHER, Part.WHEEL}):
+        findings.append(_finding("TYPE-PARTS", "info", "A mechanical failure was declared and the estimate lists body parts",
+                                 incident_type, estimate_parts))
+
+    filed, period = items.get("ev-form-declared-at"), items.get("ev-form-policy-period")
+    if day and filed and (date.fromisoformat(str(filed.attributes["declared_at"])) - day).days > LATE_DECLARATION_DAYS:
+        findings.append(_finding("LATE-DECLARATION", "info", "The claim was declared more than 30 days after the incident",
+                                 filed, incident))
+    if day and period and 0 <= (day - date.fromisoformat(str(period.attributes["effective_from"]))).days <= NEW_POLICY_DAYS:
+        findings.append(_finding("POLICY-NEW", "info", "The incident occurred within 14 days of the policy start",
+                                 incident, period))
+
+    if any(item.severity == "material" for item in findings):
         status = "inconsistent"
-    elif (missing_evidence(evidences) or "ev-form-policy-period" not in items
+    elif (any(item.severity == "minor" for item in findings) or missing_evidence(evidences) or not period
           or not incident_type or incident_type.attributes.get("incident_type") == "unknown"):
         status = "ambiguous"
     else:
@@ -57,7 +142,11 @@ def audit_consistency(evidences: list[Evidence]) -> ConsistencyAssessment:
 
 
 def with_finding(assessment: ConsistencyAssessment, finding: Finding) -> ConsistencyAssessment:
-    status = "inconsistent" if assessment.status == "inconsistent" or finding.severity == "material" else "ambiguous"
+    status = assessment.status
+    if finding.severity == "material":
+        status = "inconsistent"
+    elif finding.severity == "minor" and status == "consistent":
+        status = "ambiguous"
     return ConsistencyAssessment(status=status, issues=[*assessment.issues, finding.message],
                                  findings=[*assessment.findings, finding])
 

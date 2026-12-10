@@ -81,6 +81,9 @@ def decide(store: EvidenceStore) -> Decision:
                         citations=[], confidence=0, explanation="Claim input could not be validated.")
     if excluded := exclusion(evidences):  # R3
         clause, fact, explanation = excluded
+        if store.consistency.findings:
+            codes = ", ".join(dict.fromkeys(item.code for item in store.consistency.findings))
+            explanation += f" Discrepancies were logged but not scored because the claim is excluded: {codes}."
         return make("not_covered", "automatic", [clause, fact, "ev-form-incident-date"], explanation)
     if missing_evidence(evidences):  # R2
         return make("undetermined", "human_review", ["C-03"],

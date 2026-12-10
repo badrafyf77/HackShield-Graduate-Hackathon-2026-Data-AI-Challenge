@@ -171,15 +171,20 @@ def build_graph(
         if not arbitrate_store or decision.route != "automatic":
             return {"decision": decision, "trace_detail": decision.explanation}
         result = arbitrate_store(state.store)
-        if result.judgment is None:
+        judgment = result.judgment
+        if judgment and judgment.decision == decision.decision and judgment.confidence >= 0.75:
+            return {"decision": decision.model_copy(update={"confidence": round(decision.confidence * judgment.confidence, 4)}),
+                    "trace_detail": decision.explanation, "trace_attempts": result.attempts}
+        if decision.decision == "not_covered":
+            # R3 is determined by the cited declaration and policy. The second key is required for R5.
+            return {"decision": decision, "trace_detail": "The arbiter did not confirm the rule-based exclusion. " + decision.explanation,
+                    "trace_attempts": result.attempts}
+        if judgment is None:
             reason = "The arbiter could not verify its citations."
             return {**_reject(decision.claim_id, ErrorState.CITATION_INVALID, reason),
                     "trace_detail": " ".join((reason, *result.problems)), "trace_attempts": result.attempts}
-        if result.judgment.decision != decision.decision or result.judgment.confidence < 0.75:
-            return {**_reject(decision.claim_id, ErrorState.NEEDS_HUMAN_REVIEW, "The arbiter did not confirm the coverage decision."),
-                    "trace_attempts": result.attempts}
-        return {"decision": decision.model_copy(update={"confidence": round(decision.confidence * result.judgment.confidence, 4)}),
-                "trace_detail": decision.explanation, "trace_attempts": result.attempts}
+        return {**_reject(decision.claim_id, ErrorState.NEEDS_HUMAN_REVIEW, "The arbiter did not confirm the coverage decision."),
+                "trace_attempts": result.attempts}
 
     def citation_check(state: PipelineState) -> Updates:
         decision, evidences = state.decision, state.store.evidences
