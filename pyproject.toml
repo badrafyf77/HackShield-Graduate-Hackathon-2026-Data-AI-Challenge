@@ -39,6 +39,11 @@ vision = [
 fraud = [
     "lightgbm>=4.7.0",
 ]
+# Self-hosted OpenAI-compatible LLM servers (e.g. DeepSeek on a Modal endpoint) need provider options
+# (chat_template_kwargs) that only DSPy's LiteLLM engine forwards.
+selfhosted = [
+    "litellm>=1.80",
+]
 
 [build-system]
 requires = ["hatchling"]

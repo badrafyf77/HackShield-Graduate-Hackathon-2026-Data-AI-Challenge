@@ -107,13 +107,24 @@ def main(argv: list[str] | None = None) -> int:
         key = os.environ.get(key_name, "").strip()
         if not key and configured_model and uses_openai:
             key = os.environ.get("LLM_API_KEY", "").strip()
+        # Optional self-hosted OpenAI-compatible server (e.g. DeepSeek on a Modal endpoint): chat API at
+        # LLM_API_BASE. Modal proxy auth is "Authorization: Bearer <token id>.<token secret>", i.e. the API key.
+        api_base = os.environ.get("LLM_API_BASE", "").strip()
+        # Reasoning models (e.g. DeepSeek V4.1 Flash) think before answering and can spend the whole token budget
+        # on thinking, leaving DSPy an empty answer. The chat template's "thinking" switch turns it off (measured:
+        # 2 s / ~160 tokens instead of 9 s / ~1200). Only DSPy's LiteLLM engine forwards it: install the selfhosted extra.
+        endpoint = {"api_base": api_base, "extra_body": {"chat_template_kwargs": {"thinking": False}}} if api_base else {}
+        proxy_id, proxy_secret = (os.environ.get(var, "").strip() for var in ("MODAL_PROXY_KEY", "MODAL_PROXY_SECRET"))
+        if api_base and proxy_id and proxy_secret:
+            key = f"{proxy_id}.{proxy_secret}"
         if not key:
             parser.error(f"API mode needs {key_name} in your local .env or environment.")
         try:
             lm = dspy.LM(
-                model, model_type="responses" if uses_openai else "auto",
-                api_key=key, cache=False, timeout=30, max_tokens=1024, num_retries=1,
+                model, model_type="chat" if api_base else ("responses" if uses_openai else "auto"),
+                api_key=key, cache=False, timeout=120 if api_base else 30, max_tokens=4096 if api_base else 1024, num_retries=1,
                 **({"reasoning_effort": "low"} if model.startswith("openai/gpt-6") else {}),
+                **endpoint,
             )
         except (ValueError, TypeError, ImportError):
             parser.error("The configured DSPy model is invalid or its provider adapter is unavailable.")
