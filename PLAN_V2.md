@@ -215,7 +215,7 @@ Error analysis is impossible today: `trace.jsonl` has the node, duration, errors
 | ✅ | 5.3 | A | Rerun the same traces; prevalence before/after for each fix. A fix with no measured effect is not counted as a fix | Before/after table in the changelog |
 | ✅ | 5.4 | A | Set the knobs on dev and write them with their justification in `src/vericlaim/config.py`: amount tolerance (5 %), τ_fraud, noisy-OR weights, τ_conf, vision confidence floor. Severity area thresholds are already set on VehiDE val; move them there unchanged | Each knob has a value + reason |
 
-**Checkpoint P5 (17:30):** only generalization failures remain open. ✅ 2026-12-10: 195/212 → 206/212 on dev data, official 4/4, no wrong automatic decision (`results/dev/changelog.md`). **For A to review: D7** (an exclusion the arbiter does not confirm goes to human review).
+**Checkpoint P5 (17:30):** only generalization failures remain open. ✅ 2026-12-10: 195/212 → 206/212 on dev data, official 4/4, no wrong automatic decision (`results/dev/changelog.md`). D7 confirmed by B: an exclusion the arbiter does not confirm goes to human review.
 
 ### Phase 6: Measure, one evaluator per failure mode (Thu 13:30–21:00, B; starts while A does Phase 4)
 
