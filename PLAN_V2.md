@@ -9,7 +9,7 @@
 
 ## 0. Status
 
-**Phases 1, 2, 3, 3b and 4: done** (3.10 optional, not done). Phase 3b closed on its cut line: 55 photos (17 dev, 38 test), 52 of 95 test claims photo-backed, frozen as `evals/splits/photo-test.sha256` (see `evals/README.md`).
+**Phases 1, 2, 3, 3b, 4 and 5: done** (3.10 optional, not done). Latest handover: `evals/analysis/HANDOVER_PHASE5.md`. Phase 3b closed on its cut line: 55 photos (17 dev, 38 test), 52 of 95 test claims photo-backed, frozen as `evals/splits/photo-test.sha256` (see `evals/README.md`).
 
 | Area | State |
 |---|---|
@@ -22,8 +22,8 @@
 | Fraud | Noisy-OR of findings + LightGBM prior (abstains without history, weight ≤ 0.35, own worker process), cap 0.95 |
 | Data | Splits `dev` (60), `test` (frozen, `evals/splits/test.sha256`), `perturb`; `photo-test` (frozen, `evals/splits/photo-test.sha256`, 52 photo-backed claims); real-photo bank of 55 redacted VehiDE photos (`evals/photo_bank.json`, 17 dev / 38 test) |
 | Models | YOLO11s-seg weights on GitHub Release `vericlaim-yolo-v1` (`make fetch-models`); fraud model PR-AUC 0.203 [0.156–0.259], ROC-AUC 0.80 |
-| Tests | 213 green (with extras), 211 + 1 skipped without; official cases 4/4 offline and API |
-| Dev results (API, every model on, after 3.1) | SVG dev **60/60**, photo dev **60/60**; automatic-route precision 28/28 on both; fraud risk 60/60; ≈ $0.05 per 60-claim run. Arbiter agrees with the rules on 51/60 SVG dev claims; disagreements are overridden safely by the rules key (`results/dev/changelog.md`) |
+| Tests | 219 green (with extras); official cases 4/4 offline and API |
+| Dev results (DeepSeek, every model on, after Phase 5) | dev **59/60**, photo dev **58/60**, seed 2 **57/60**, perturb 32/32 + 8/8 fixtures; no wrong automatic decision. The 6 misses are S04 exclusions sent to review by D7 (`results/dev/changelog.md`) |
 | Traces | `trace.jsonl` logs every LLM call (prompt, outputs, prompt version, served model, tokens, USD cost, latency), retrieval ranks and scores, tracebacks. `make traces SPLIT=dev` exports them; `make review` opens the review UI |
 
 **LLM now:** DeepSeek V4.1 Flash on a self-hosted Modal endpoint (`LLM_API_BASE`, thinking off, `--extra selfhosted`); official cases 4/4.

@@ -1,5 +1,7 @@
 # Phase 4 handover (Dec 10)
 
+> **Newer handover:** [Phases 3b and 5](HANDOVER_PHASE5.md). Start there. Sections 2, 4 and 5 below describe the state before Phase 5.
+
 Phase 4 (4.1 to 4.10) is done and pushed on `BRANCH_Neural-Nexus`. Ayman ran it with Claude Code. **Continue from
 task 3b.1** (real-photo test set). It must be frozen before Phase 5 starts.
 

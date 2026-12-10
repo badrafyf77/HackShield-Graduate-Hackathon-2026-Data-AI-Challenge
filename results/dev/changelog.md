@@ -34,7 +34,7 @@ How to read it:
 
 - **All five modes moved, so all five fixes count.** Fix 2 rests on 2 claims only. Fixes 4 and 5 reach 0 by construction: the code no longer allows the mode.
 - **Fix 5 costs automation.** Fix 3 already cut unconfirmed exclusions from 20 to 6. Those 6 (all S04, a liability-only policy) were refused correctly and now go to a person. Fix 5 caught no wrong refusal on dev.
-- **What is left of `arbiter-concludes-against-rules`** is mostly the arbiter answering `covered` when evidence is missing (S06, S07) or the policy is liability-only (S04), both now stated in its instructions. It is therefore a generalization failure from here on: Phase 6 evaluator.
+- **What is left of `arbiter-concludes-against-rules`** is 16 claims with a missing image or estimate, 6 with a liability-only policy (S04) and 2 glass claims (S02). In 22 of the 24 the arbiter answers `covered`. Its instructions now state all three cases. It is therefore a generalization failure from here on: Phase 6 evaluator.
 - **Limits:** one run per set and the model is not deterministic, so differences of one or two claims are noise. dev and photo dev share their claims, so the 212 are not all independent. Photo dev uses the old 13-photo bank, to match the before run.
 
 Runs, before → after:
