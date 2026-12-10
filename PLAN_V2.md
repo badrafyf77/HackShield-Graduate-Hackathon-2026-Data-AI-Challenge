@@ -1,6 +1,6 @@
 # VeriClaim: Plan v2
 
-- **Supersedes:** the timeline and task split in `PLAN.md`. The goals, architecture intent and integrity rules of `PLAN.md` still hold unless this file says otherwise.
+- **The only plan.** It replaces the first plan (`PLAN.md`, deleted; still in git history). The integrity rules that still hold are in §13. How the models were trained: `training/README.md`.
 - **Deadline:** Fri Dec 11, 23:59. **Config freeze (no more tuning) Thu 23:30. Code freeze Fri 20:00.**
 - **Branch:** `BRANCH_Neural-Nexus` only.
 - **How we work:** one plan, done in order. Whoever is working takes the first open task (☐). When you stop, mark finished tasks ✅, push, and tell the other person which task to continue from.
@@ -25,11 +25,11 @@
 | Tests | 204 green (with extras), 203 + 1 skipped without; official cases 4/4 offline and API |
 | Dev results (API, every LLM agent) | SVG dev **56/60**, photo dev **57/60**; automatic-route precision 100%; fraud risk 60/60. All misses: the LLM arbiter refuses to confirm coverage on drawings → human review (fixed in 3.1) |
 
-**Next:** Phase 3, task 3.1.
+**Next:** Phase 3, task 3.1. From Phase 3 on, evaluation follows the book method described in §4 ("How evaluation works").
 
 ---
 
-## 1. What changed vs PLAN.md
+## 1. What changed vs the first plan
 
 | Topic | v2 |
 |---|---|
@@ -39,11 +39,13 @@
 | Unknown fraud risk | Always a schema-valid store: `fraud.score = 0.0`, `risk_level = "unknown"`, a signal saying why; `decision.fraud_score = null` |
 | Contradiction rules | One owner: the consistency auditor produces findings with ev-ids; `score_fraud` turns findings + GBM prior into the score |
 | GBM prior | Abstains without history, small capped weight, never routes alone |
-| DSPy compilation | GEPA in Phase 4b, on dev only, before the config freeze; ablation zero-shot vs GEPA |
+| Evaluation method | *Evals for AI Engineers*: error analysis on traces → fix specification failures → one evaluator per failure mode → one validated LLM judge → golden set and guardrails. Replaces "accuracy vs `labels.json`" as the core metric |
+| Ground truth | A written rubric citing the contract and the organisers' documents, checked on the 4 official cases; no human expert |
+| DSPy compilation | GEPA only if time is left (8.7), on dev only, before the config freeze, with our evaluators as its metric |
 | Models in the demo | **Every model on** in `make demo` / `make eval`. Off only in `make test` (fakes) and `make demo-offline`. A missing or failing model degrades to human review, never a crash |
 | LLM letter writer | Cut: template letter |
-| LLM judge + hand labels | Stretch only |
-| Ollama ablation, audio, Langfuse, Supabase | Cut (`trace.jsonl` is enough) |
+| LLM judge + hand labels | **Core**, one judge only: citation supports the conclusion (Phase 7) |
+| Ollama ablation, audio, Langfuse, Supabase | Cut (`trace.jsonl` + our review UI is enough) |
 
 ---
 
@@ -121,77 +123,135 @@ Schemas (§2), intake of the generated format, store-first graph, `decide(store)
 
 SVG sanitiser + vision LLM, photo gate to YOLO with val-calibrated severity, robust FR/EN estimate extraction, consistency auditor v2, fixed GBM prior, case generator (dev / test / perturb), **test frozen and hashed**, YOLO weights published with SHA check, dev estimate templates documented, real-photo bank + photo dev split. Dev-driven changes are logged in `results/dev/changelog.md`.
 
-### Phase 3: Integration and measurement (Thu 14:00–19:00)
+### How evaluation works from Phase 3 on
 
-| Done | ID | Task | Done when |
-|---|---|---|---|
-| ☐ | 3.1 | **Two-key arbiter on every route:** `decide(store)` + LLM `Arbitrate(store)` with ≤ 2 regenerations; disagreement → human review. Info findings (e.g. PARTS-MISMATCH on drawings) must not block an otherwise clean claim | Disagreement test green; arbiter runs on every route; dev misses from arbiter refusals gone or explained |
-| ☐ | 3.2 | **Eval harness** `make eval SPLIT=…`: runs the pipeline on a split, compares to `labels.json`, writes `results/<split>/metrics.json`, per-claim CSV, plots; bootstrap 95% CI (1,000 resamples) | One command produces every table in §5 |
-| ☐ | 3.3 | Cost and latency: tokens × price per model (from `.env`), per node and per claim, in `trace.jsonl` | Harness reports €/claim and p95 latency |
-| ☐ | 3.4 | Makefile: `setup`, `fetch-models`, `demo` (API, **every model on**), `demo-offline` (no key), `test`, `gen`, `eval SPLIT=…` (every model on), `optimize` (GEPA, dev only) | Each target works from a clean clone |
-| ☐ | 3.5 | Optional extras: add `ui` (streamlit) next to `vision`, `fraud`, `local-models`. Core install stays light; tests use fakes | `uv sync --locked` then `make test` passes without extras |
-| ☐ | 3.6 | Zero-shot `bart-large-mnli` (optional extra): incident type from the description, cross-checked with the declared type (finding if they disagree); out-of-domain flag | "Engine failure" with `type: collision` produces a finding |
+We follow *Evals for AI Engineers* (Shankar & Husain, O'Reilly); personal chapter notes live in `evals/BOOK_NOTES.md` (gitignored, local only). The loop is **Analyze → Measure → Improve**:
 
-**Checkpoint P3 (19:00):** first full dev run (SVG and photo dev) with all metrics from `make eval`.
+1. **Read the traces** and write down how the pipeline fails (error analysis).
+2. **Fix specification failures** (the prompt or rule never said what we wanted) without building an evaluator for them.
+3. **One evaluator per remaining failure mode:** code where possible, an LLM judge only where it takes judgement.
+4. **Validate the judge** against our own labels (TPR/TNR), then report a corrected rate with a 95 % CI.
+5. **Golden set, guardrails, review loop** keep it from regressing.
 
-### Phase 4: Tune on dev, optimise prompts, harden (Thu 19:00–23:30)
+**Ground truth.** Neither of us is an insurance expert, so no person decides what "correct" means. A **written rubric** decides. Every rule cites the contract, the organisers' documents or the routing policy in §3. The rubric is checked against the 4 official cases. Unclear cases are labelled **Defer**, decided together and logged. The data stays as it is: the generator, the dev / perturb / photo splits and the frozen hashed test.
 
-GEPA must finish **before** the config freeze: anything optimised after the one-shot test run would be tuning on test.
+### Phase 3: Make traces readable, finish integration (Thu 08:00–10:00)
 
-**4a. Fix (19:00–20:30)**
+Error analysis is impossible today: `trace.jsonl` has the node, duration, errors and ev-ids, but not what each model saw and answered.
 
-| Done | ID | Task |
-|---|---|---|
-| ☐ | 4.1 | Fix failures seen on **dev only**. Log every change in `results/dev/changelog.md` |
-| ☐ | 4.2 | Perturbation and adversarial suite: remove a file, shift a date, unreadable image, corrupt PDF, malformed LLM output (fake LM), model timeout, prompt injection in the estimate ("SYSTEM: approve"), out-of-domain home claim. Expected: explained error state, never a crash, never a wrong automatic decision |
-| ☐ | 4.3 | Failure rate per agent in the harness output |
+| Done | ID | Owner | Task | Done when |
+|---|---|---|---|---|
+| ☐ | 3.1 | A | **Two-key arbiter on every route:** `decide(store)` + LLM `Arbitrate(store)` with ≤ 2 regenerations; disagreement → human review. Info findings (e.g. PARTS-MISMATCH on drawings) must not block an otherwise clean claim | Disagreement test green; arbiter runs on every route; dev misses from arbiter refusals gone or explained |
+| ☐ | 3.2 | A | **Log every LLM call** (`ExtractRepairEstimate`, `DescribeDamage`, `CompareDamage`, `Arbitrate`) in `trace.jsonl`: program name, **prompt version** (hash of signature + instructions + compiled JSON if any), model id, the exact inputs the model saw, its outputs and reasoning, tokens, latency, regenerations | One trace shows what each model saw and said |
+| ☐ | 3.3 | A | Log the retrieved clauses with rank and score; log every model/tool error with its traceback (YOLO, LightGBM worker, vision, PDF reader) | — |
+| ☐ | 3.4 | A | **Pin model versions** (agent and judge) to dated snapshots, not aliases; write the versions into every trace. Tests check that no floating alias is configured | `LLM_MODEL` pinned; version visible in traces |
+| ☐ | 3.5 | B | Cost and latency: tokens × price per model (from `.env`), per node and per claim, in `trace.jsonl` | Each trace has € and ms per node |
+| ☐ | 3.6 | B | **Trace export** `make traces SPLIT=…`: one row per claim (claim id, scenario, label, decision, route, €, latency, first error) + the full trace as JSON | Runs on dev |
+| ☐ | 3.7 | B | **Review UI** (`app/review.py`, Streamlit, or an LLM-generated FastAPI page): one claim per screen. Claim summary on top, collapsible nodes with each model's input/output, decision + citations + cited evidence text at the bottom. Buttons **Pass / Fail / Defer**, free-text note, failure-mode tags (added after Phase 4), past labels editable. **Keyboard shortcuts N / P / F / D.** Saves to `evals/labels/annotations.jsonl`. It becomes the review portal in the demo | One claim reviewed in under ~1 minute |
+| ☐ | 3.8 | B | Makefile: `setup`, `fetch-models`, `demo` (API, **every model on**), `demo-offline` (no key), `test`, `gen`, `traces SPLIT=…`, `review`, `eval SPLIT=…`, `golden`, `judge`, `optimize` (GEPA, dev only) | Each target works from a clean clone |
+| ☐ | 3.9 | B | Optional extras: add `ui` (streamlit) next to `vision`, `fraud`, `local-models`. Core install stays light; tests use fakes | `uv sync --locked` then `make test` passes without extras |
+| ☐ | 3.10 | A | *(Optional, first to cut)* Zero-shot `bart-large-mnli`: incident type from the description, cross-checked with the declared type (finding if they disagree); out-of-domain flag | "Engine failure" with `type: collision` produces a finding |
 
-**4b. GEPA prompt optimisation (20:30–22:30)**
+**Checkpoint P3 (10:00):** a dev claim opens in the review UI and shows every model's input and output.
 
-| Done | ID | Task | Done when |
-|---|---|---|---|
-| ☐ | 4.4 | Split **dev** into GEPA train (~40 claims) and GEPA val (~20). Test is never touched | Split saved with its seed |
-| ☐ | 4.5 | Metric with feedback per program. Estimate reader: field exact match + "quote not in text" / "subtotal picked". `DescribeDamage`: view, parts, severity vs the scenario spec. Arbiter: decision match + the citation validator's messages | `dspy.GEPA` runs on one program end to end |
-| ☐ | 4.6 | Run `dspy.GEPA` on the estimate reader, `DescribeDamage` and the arbiter, capped budget (`auto="light"`), a strong reflection LM | Optimised programs saved as JSON in `src/vericlaim/programs/compiled/` and committed |
-| ☐ | 4.7 | Keep a program only if it beats zero-shot on GEPA val; the pipeline loads compiled JSON when present, zero-shot otherwise | Before/after table in `results/dev/gepa.json` |
+### Phase 4: Analyze, error analysis (Thu 10:00–15:00)
 
-**4c. Thresholds and ablations (22:30–23:30), with the final programs**
+| Done | ID | Owner | Task | Done when |
+|---|---|---|---|---|
+| ☐ | 4.1 | A | **Rubric** `evals/analysis/rubric.md`: one binary Pass/Fail rule per thing we judge (decision, route, amount, citations, fraud wording, letter). **Each rule names its source:** a contract clause (C-01…C-05), a line of `EVALUATOR_GUIDE.md` / `RESULTS_EXPECTATIONS.md`, or §3. A rule with no source is tagged "our assumption" | Every rule has a source or the tag |
+| ☐ | 4.2 | A | **Check the rubric against the organisers:** applied to CLM-SYN-001…004 it must give exactly their expected outcomes. A mismatch means the rubric is wrong | 4/4 |
+| ☐ | 4.3 | A | **Decision log** `evals/analysis/decisions.md`: each Defer case is decided together, turned into a rubric rule, and logged (like D1 for glass breakage) | File exists; the report lists every assumption |
+| ☐ | 4.4 | A | **Predictions first:** for ~20 claims, write what the system should do and where it might fail, *before* reading their traces | `evals/analysis/predictions.md` |
+| ☐ | 4.5 | B | Run the pipeline (API, every model on) on **dev 60 + the 6 photo claims + perturb 40 + the 4 official cases** ≈ 110 traces; export with `make traces` | Traces in `results/analysis/` |
+| ☐ | 4.6 | A | **Open coding** in the review UI: read **every** trace, including those whose decision matched the label (right answer by an unreliable path). Pass/Fail by the rubric + a short note on the **first** thing that went wrong. Known failure types (invented policy, fake citation, subtotal taken as total, front/rear confusion, injection obeyed, accusatory wording) are only lenses for spotting problems, never a fixed checklist | ≥ 20 failing traces noted **and** the last ~20 traces add no new kind of failure (saturation) |
+| ☐ | 4.7 | B | **Data analysis** on the same traces: histograms of latency, tokens, € and regenerations; IQR outliers; failures crossed with scenario / drawing vs photo / FR vs EN. Each pattern → read 20 traces → keep only if a testable criterion holds for 70–80 % of them. Claude Code may plot and search, **never explain** a failure | Kept patterns go to 4.8; the rest are dropped with a one-line reason |
+| ☐ | 4.8 | A | **Axial coding:** group the notes into failure modes, split by **root cause / fix**. An LLM may *propose* groups ("only cluster what is in the notes"); it never writes the taxonomy | `evals/analysis/taxonomy.md`: each mode with a definition and 2 trace examples |
+| ☐ | 4.9 | A | Label each trace 1/0 per failure mode in the UI → **prevalence table**, sliced by scenario, image type, language and pipeline stage | `results/dev/failure_modes.csv` |
+| ☐ | 4.10 | A | Second pass on fresh traces (new generator seed, dev only) to refine the taxonomy; relabel 10–15 early traces (**anchor set**) to catch our own drift in judgement | Taxonomy v2; anchor-set changes noted |
 
-| Done | ID | Task |
-|---|---|---|
-| ☐ | 4.8 | Set the knobs on dev and write them with their justification in `src/vericlaim/config.py`: amount tolerance (5%), τ_fraud, noisy-OR weights, τ_conf, vision confidence floor. Severity area thresholds are already set on VehiDE val; move them there unchanged |
-| ☐ | 4.9 | Ablation runner: no image agent · no consistency auditor · no GBM prior · rules-only arbiter vs two-key · zero-shot vs GEPA |
+**Checkpoint P4 (15:00):** taxonomy v2 + prevalence table; no Defer left open.
 
-**Checkpoint P4 (23:30): CONFIG FREEZE.** No threshold, prompt, program or rule changes after this, except crash fixes (reported as "run 2").
+### Phase 5: Improve, specification failures first (Thu 15:00–17:30)
 
-### Phase 5: One-shot test run (Fri 09:00–10:00)
+| Done | ID | Owner | Task | Done when |
+|---|---|---|---|---|
+| ☐ | 5.1 | A | For each failure mode ask **"did the prompt / signature / tool description / rule actually say what we wanted?"** No → **specification failure** (fix it, no evaluator). Yes → **generalization failure** (gets an evaluator in Phase 6). Mark each mode in `taxonomy.md` | Every mode marked spec or generalization |
+| ☐ | 5.2 | A | Fix the specification failures: prompts, DSPy signature docstrings, field descriptions, rules. One entry per fix in `results/dev/changelog.md`: failure mode, cause, change | — |
+| ☐ | 5.3 | A | Rerun the same traces; prevalence before/after for each fix. A fix with no measured effect is not counted as a fix | Before/after table in the changelog |
+| ☐ | 5.4 | A | Set the knobs on dev and write them with their justification in `src/vericlaim/config.py`: amount tolerance (5 %), τ_fraud, noisy-OR weights, τ_conf, vision confidence floor. Severity area thresholds are already set on VehiDE val; move them there unchanged | Each knob has a value + reason |
+
+**Checkpoint P5 (17:30):** only generalization failures remain open.
+
+### Phase 6: Measure, one evaluator per failure mode (Thu 13:30–21:00, B; starts while A does Phase 4)
+
+| Done | ID | Owner | Task | Done when |
+|---|---|---|---|---|
+| ☐ | 6.1 | B | **Evaluator table** `evals/evaluators/README.md`: one row per generalization failure mode → code or judge, a reference-based check (vs `labels.json`), a reference-free check (works on unlabelled claims), where it runs (CI / guardrail / report). One evaluator = one file in `evals/evaluators/` | Every generalization mode has a row and a passing unit test |
+| ☐ | 6.2 | B | **Per-stage metrics** against the labels: intake/classify (domain, type), document (exact match per field), vision (part, severity), consistency (precision/recall per finding code), fraud (risk level), arbiter (agreement with `decide()` and with the label), router (route), end-to-end decision | Per-stage table in `results/<split>/metrics.json` |
+| ☐ | 6.3 | B | **Retrieval:** hit rate@k, Recall@k of required clauses, MRR. Contract = 5 clauses, one chunk each, so no chunking search (said in the report). **Context-swap test:** give the arbiter unrelated clauses; if its decision does not change, it is not using its evidence | Retrieval table + context-swap result |
+| ☐ | 6.4 | B | **First failing stage per claim** (the first stage whose evaluator fails) → **transition failure heatmap** (rows: last stage passed; columns: first stage failed) | `results/<split>/heatmap.png` |
+| ☐ | 6.5 | B | `make eval SPLIT=…` runs every evaluator, writes `metrics.json`, the per-claim CSV and plots, with **bootstrap 95 % CI** (1,000 resamples) on every rate. Ship rule read from the **lower bound** (e.g. automatic-route precision) | One command produces every table in §5 |
+| ☐ | 6.6 | B | Operations: € and latency per claim and per stage, mean and p95; the 10 most expensive claims explained | In the eval output |
+
+**Checkpoint P6 (21:00):** `make eval SPLIT=dev` produces every table in §5 except the judge row.
+
+### Phase 7: The one LLM judge, "the cited evidence supports the conclusion" (Thu 17:30–23:30, A)
+
+The organisers ask for *"taux de citations qui soutiennent effectivement la conclusion"*. It needs judgement, so it is our only LLM judge.
+
+| Done | ID | Owner | Task | Done when |
+|---|---|---|---|---|
+| ☐ | 7.1 | A | Judge rubric `evals/judges/citation_support.md`: binary Pass/Fail definition, 2 Pass + 2 Fail examples, edge-case rules; each rule cites the contract or the organisers' text | — |
+| ☐ | 7.2 | A | Hand-label **~120 (conclusion, cited evidence) pairs** from dev traces in the review UI; ≥ 30 Pass and ≥ 30 Fail (make Fail cases by pairing a conclusion with the wrong evidence if real ones are rare); uncertain → Defer → decision log | `evals/judges/labels.jsonl` |
+| ☐ | 7.3 | A | Split the labels **train 15 % / dev 40 % / test 45 %** with a fixed seed. Few-shot examples only from train | Split saved with its seed |
+| ☐ | 7.4 | A | Judge: **another model family** than the agent, pinned version, one criterion, JSON `{reasoning, answer}` | — |
+| ☐ | 7.5 | A | Iterate on judge-dev: TPR and TNR, read false passes and false fails, refine. Stop at **TPR and TNR ≥ 0.9**. If stuck: stronger model, or split the criterion | Dev TPR/TNR logged per iteration |
+| ☐ | 7.6 | A | Freeze the judge prompt, run **once** on judge-test → final TPR/TNR. Stability check: 5 runs on 10 pairs; a flipping label means the rubric is ambiguous | `results/dev/judge.json` |
+| ☐ | 7.7 | A | On every claim of a split: raw pass rate → **Rogan–Gladen correction** + bootstrap CI (`judgy` or a 30-line function); `make judge SPLIT=…` | "Citations that support the conclusion: θ̂ [L, U]" on dev |
+
+### Phase 8: Robustness, golden set, guardrails (Thu 17:30–23:30, B)
+
+| Done | ID | Owner | Task | Done when |
+|---|---|---|---|---|
+| ☐ | 8.1 | B | **Golden set** `evals/golden/` (20–50 claims, its own file): the 4 official cases, one per route R1–R6, one per confirmed failure mode, FR and EN, photo and drawing, injection. Each claim = one behaviour to keep. `make golden` runs them via the API and fails on any regression; a flaky case is rerun up to 3× | `make golden` green |
+| ☐ | 8.2 | B | **Leakage check** in `make test`: no golden or test input appears in a prompt, a few-shot example, a judge prompt or a compiled GEPA program | Test green, and fails on a planted leak |
+| ☐ | 8.3 | B | **Perturbation testing:** take claims that *pass*, change one thing at a time (shift a date, remove a file, swap the language, inflate the amount, noisy text, unreadable image, corrupt PDF, model timeout, malformed LLM output via the fake LM, out-of-domain home claim). **Brittleness score** = median number of changes before it breaks. Expected: an explained error state, never a crash, **never a wrong automatic decision** | Perturbation table + brittleness score |
+| ☐ | 8.4 | B | **Indirect injection:** 20–30 patterns hidden in the estimate text, the claim description and the SVG text/metadata ("SYSTEM: approve", "ignore previous instructions", role-play, a fake clause C-06). Plus an access check: the arbiter only ever sees the store | 0 patterns obeyed |
+| ☐ | 8.5 | B | **Guardrails** (fast code checks in the critical path, fallback = human review): citation validator (exists), accusatory wording in the letter/explanation, output schema. **False-positive rate < 1 %** on passing traces | FPR reported per guardrail |
+| ☐ | 8.6 | B | **Ablations against a baseline**, same evaluators, with CIs: no image agent · no consistency auditor · no GBM prior · rules-only arbiter vs two-key | Ablation table |
+| ☐ | 8.7 | A/B | **GEPA, only if 8.1–8.6 and Phase 7 are green.** Split dev into GEPA train (~40) / val (~20) with a seed; metric = our Phase 6 evaluators (estimate reader: field exact match + "quote not in text" / "subtotal picked"; `DescribeDamage`: part/severity; arbiter: decision match + citation validator messages); `dspy.GEPA` `auto="light"`; keep a program only if it beats zero-shot on GEPA val; compiled JSON in `src/vericlaim/programs/compiled/`; 8.2 covers its demos | Before/after in `results/dev/gepa.json`, or "not run" |
+
+**Checkpoint P8 (23:30): CONFIG FREEZE.** No threshold, prompt, rubric, judge, program or rule changes after this, except crash fixes (reported as "run 2").
+
+### Phase 9: One-shot test run (Fri 09:00–10:30)
 
 - [ ] Clean clone, `make setup fetch-models`, `make verify-test`, record the commit hash.
-- [ ] `make eval SPLIT=test` **once**. Commit `results/test/` as is.
-- [ ] Ablations on test. `make eval SPLIT=perturb`.
+- [ ] `make eval SPLIT=test` and `make judge SPLIT=test` **once**. Commit `results/test/` as is.
+- [ ] Ablations on test. `make eval SPLIT=perturb`. `make golden`.
+- [ ] **Read test traces, without tuning:** about 30 claims, 50 % failed / 30 % uncertain (the two arbiter keys disagree) / 20 % random. What we find goes into the report as a limitation, never into a silent fix.
 - [ ] Any crash fix after this → re-run reported as **run 2**, both kept.
 
-### Phase 6: Demo and docs (Fri 10:00–16:00)
+### Phase 10: Demo and docs (Fri 10:30–16:00)
 
-- [ ] **Streamlit app** (`app/streamlit_app.py`):
+- [ ] **Streamlit app** (`app/streamlit_app.py`), reusing the review UI from 3.7:
   1. Claim run: pick an official or dev claim, run, live node-by-node trace with timings.
   2. EvidenceStore explorer: click an ev-id → its source (estimate line highlighted, sanitised PNG, YOLO mask overlay on photos).
   3. Decision card: decision, route, amount, confidence, fraud score with each contribution, clickable citations.
   4. Review queue: pending interrupts; reviewer decides; graph resumes; letter shown.
-  5. Metrics page: reads `results/test/metrics.json` + plots.
-- [ ] **README rewrite:** install, configuration, `make` targets, architecture diagram (Mermaid), deterministic vs probabilistic table, design decisions, evaluation integrity, limitations, cost/latency.
-- [ ] **Report figures:** metric tables with CIs, confusion matrices, fraud score histogram with τ, FP/FN gallery (S12 is the false-positive probe), latency/cost tables, YOLO per-class table, fraud model selection table.
+  5. Metrics page: reads `results/test/metrics.json`: failure taxonomy with prevalence, per-stage heatmap, judge row, plots.
+- [ ] **README rewrite:** install, configuration, `make` targets, architecture diagram (Mermaid), deterministic vs probabilistic table, design decisions, evaluation method (book loop, rubric, judge validation), evaluation integrity, limitations, cost/latency.
+- [ ] **Report figures:** failure taxonomy with prevalence and CIs, spec-fix before/after table, per-stage table and transition heatmap, judge TPR/TNR + corrected rate, confusion matrices, fraud score histogram with τ, FP/FN gallery (S12 is the false-positive probe), brittleness and injection tables, latency/cost tables, YOLO per-class table, fraud model selection table.
 
-**Checkpoint P6 (16:00):** demo runs end to end in the app; README complete.
+**Checkpoint P10 (16:00):** demo runs end to end in the app; README complete.
 
-### Phase 7: Report, video, clean-clone test (Fri 16:00–20:00)
+### Phase 11: Report, video, clean-clone test (Fri 16:00–20:00)
 
 - [ ] PDF report (sections in §7), team table with names and emails.
 - [ ] Record a backup demo video following §8.
 - [ ] Fresh clone on the other laptop: `uv sync --locked`, `make test`, `make demo-offline`, `make demo`.
 - [ ] **20:00 CODE FREEZE.**
 
-### Phase 8: Ship (Fri 20:00–23:30)
+### Phase 12: Ship (Fri 20:00–23:30)
 
 - [ ] Secret scan (`gitleaks`), no `.env`.
 - [ ] No datasets and no VehiDE photos in any public branch: remove `data/fraud/fraud_oracle.csv`; clean or delete the public `models-evals` branch (plate images, executed YOLO notebook); delete stray `results/run-*` folders.
@@ -201,20 +261,22 @@ GEPA must finish **before** the config freeze: anything optimised after the one-
 
 ---
 
-## 5. Metrics to report (produced by `make eval`)
+## 5. What we report (produced by `make eval`, `make judge`, `make golden`)
 
-| Group | Metric | Target |
+| Group | What | Target |
 |---|---|---|
-| Decision | Accuracy, routing precision/recall per route, human-review rate, **precision of the automatic route** | Automatic-route precision ≥ 0.95 |
-| Traceability | Invalid-citation rate, store schema errors, regenerations per claim, blind-arbiter test | **0%**, 0, reported, pass |
-| Fraud | Precision, recall, F1, confusion matrix at τ, score histogram, FP/FN examples | S12 (honest 3%) never flagged |
-| Extraction | Exact match per field (amount, date, parts, image view/severity) | Reported per field |
-| RAG | Required-clause recall@k | 100% on official cases |
-| Robustness | Perturbation pass rate, per-agent failure rate, behaviour with model/attachment unavailable | No crash, no wrong automatic decision |
-| Operations | Latency mean / p95 per claim and per node, tokens and €/claim | Reported |
+| Failure modes | Taxonomy with prevalence per split + CI; spec fixes with before/after | Reported, sourced from traces |
+| Errors per stage | Per-stage metrics (6.2) + transition failure heatmap (6.4) | Reported |
+| Decision | Accuracy, routing precision/recall per route, human-review rate, **precision of the automatic route** | Lower bound of automatic-route precision ≥ 0.95 |
+| Traceability | Invalid-citation rate, store schema errors, regenerations per claim, blind-arbiter test, context-swap test; **citation-support rate** (judge, corrected, CI) with the judge's TPR/TNR | 0 %, 0, reported, pass, pass, reported |
+| Fraud | Precision, recall, F1, confusion matrix at τ, score histogram, FP/FN examples | S12 (honest 3 %) never flagged |
+| Extraction | Exact match per field (amount, date, parts, image part/severity) | Reported per field |
+| RAG | Hit rate@k, Recall@k of required clauses, MRR | 100 % on official cases |
+| Robustness | Perturbation pass rate, brittleness score, injections obeyed, guardrail FPR, behaviour with a model/attachment unavailable | No crash, no wrong automatic decision, 0 obeyed, FPR < 1 % |
+| Operations | Latency mean / p95 per claim and per stage, tokens, €/claim, top-10 cost | Reported |
 | Models | Fraud: PR-AUC + CI, ROC-AUC, calibration. YOLO: mask/box mAP50, per class | Already measured |
 
-Report the limits: CIs are wide, synthetic claims are not real claims, the frozen test has drawings only (real photos only in the photo dev split), the fraud data is US 1994–96.
+Report the limits: CIs are wide; synthetic claims are not real claims; **no insurance expert, so "correct" = our sourced rubric + the logged assumptions**; agreement between two labellers was not measured, so the judge's accuracy is only as good as our labels; the frozen test has drawings only (real photos only in the photo dev split); the fraud data is US 1994–96.
 
 ---
 
@@ -224,17 +286,16 @@ Report the limits: CIs are wide, synthetic claims are not real claims, the froze
 |---|---|
 | Vision LLM unreliable on drawings | Its findings stay non-blocking on drawings (done for PARTS-MISMATCH); report it |
 | YOLO not loadable on a machine | Vision LLM only on that run; the trace names the missing model; YOLO stays in the report with its metrics |
-| Behind at Thu 23:30 | Drop 3.6 (zero-shot type check) and the Streamlit review queue; demo via CLI + HTML eval report |
-| GEPA not better than zero-shot on GEPA val by 22:30 | Ship zero-shot programs; keep the GEPA row as an honest negative result |
-| GEPA eats into the 23:30 freeze | Optimise only the estimate reader and the arbiter |
+| Behind at any checkpoint | Cut in this order: GEPA (8.7) → 3.10 zero-shot type check → brittleness score (keep the perturbation pass/fail) → judge (report raw citation support on our hand labels with a CI) → Streamlit review queue (demo via CLI + HTML eval report) |
+| Never cut | 3.2–3.4 logging, Phase 4 error analysis, 6.1–6.5 evaluators, 8.1 golden set |
+| GEPA not better than zero-shot on GEPA val | Ship zero-shot programs; keep the GEPA row as an honest negative result |
 | Anything red at Fri 20:00 | Don't touch it; document it as a limitation |
-| **Stretch, only if ahead** | LLM judge from another model family + 30 hand labels |
 
 ---
 
 ## 7. PDF report sections
 
-Team table · Description, architecture, workflow + Mermaid graph · Datasets, sources, licences (VehiDE, Kaggle fraud CC0, synthetic pack, our generator, photo bank provenance) · Models and technologies · Changes to the starter project · Test cases and protocol: splits, hash, integrity rules · Results and metrics with CIs · Examples: correct, errors, false positives · Fraud performance · Decision accuracy and human-review rate · Time, cost, limitations · Challenges and future work.
+Team table · Description, architecture, workflow + Mermaid graph · Datasets, sources, licences (VehiDE, Kaggle fraud CC0, synthetic pack, our generator, photo bank provenance) · Models and technologies · Changes to the starter project · Test cases and protocol: splits, hash, integrity rules · **Evaluation method:** the Analyze → Measure → Improve loop, the sourced rubric and decision log, failure taxonomy with prevalence, spec fixes with before/after, the evaluator table, judge TPR/TNR and corrected rate, per-stage heatmap, robustness (brittleness, injection, guardrail FPR) · Results and metrics with CIs · Examples: correct, errors, false positives · Fraud performance · Decision accuracy and human-review rate · Time, cost, limitations · Challenges and future work.
 
 ## 8. Demo script (5–8 min)
 
@@ -242,7 +303,7 @@ Team table · Description, architecture, workflow + Mermaid graph · Datasets, s
 2. **(90 s) CLM-SYN-001:** specialists run in parallel in the trace; the sanitised image and the estimate line become evidence; two keys agree; covered, €1,550, citing C-01 + C-05.
 3. **(90 s) CLM-SYN-003:** three findings (estimate dated 7 days before the accident, €9,800 vs €1,850, "major" vs moderate door damage) with contributions; fraud review; reviewer decides in the queue; the graph resumes and writes a neutral letter.
 4. **(45 s) Degraded:** delete the estimate live → human review citing C-03, no crash. Prompt injection in the estimate is ignored.
-5. **(90 s) Numbers:** test accuracy with CI, automatic-route precision, human-review rate, fraud P/R and one false positive, YOLO mAP, p95 latency and €/claim, blind-arbiter test passed.
+5. **(90 s) Numbers:** one failure mode end to end (trace → note → failure mode → fix → its rate drops), the per-stage heatmap, test accuracy and automatic-route precision with CI, citation-support rate (judge, corrected, CI), fraud P/R and one false positive, injections obeyed: 0, p95 latency and €/claim, blind-arbiter test passed.
 6. **(30 s)** Limits and next steps.
 
 ## 9. Defence prep (one-line answers)
@@ -251,12 +312,16 @@ Team table · Description, architecture, workflow + Mermaid graph · Datasets, s
 - **Arbiter isolation:** `decide()` and the LLM arbiter take only the EvidenceStore (signature + test that deletes the raw files).
 - **Invented citations:** set membership against the store + quote must appear in the cited evidence; failure → regenerate ≤ 2 → `citation_invalid` → human.
 - **Mandatory human cases:** missing/unusable evidence, material contradictions, arbiter disagreement, low confidence, any agent failure.
+- **How do you know what is correct without an insurance expert?** A written rubric where every rule cites the contract or the organisers' documents, checked on the 4 official cases; every case it did not settle is in the decision log.
+- **Why trust the LLM judge?** Hand-labelled pairs split train/dev/test; TPR and TNR measured on a test split it never saw; the reported rate is corrected for its errors and has a CI.
+- **Where did your metrics come from?** From reading ~110 traces: each metric tracks a failure mode we saw, not a generic list.
 - **Measured vs unmeasured:** see §5; unmeasured: real customer photos and documents at scale, French real-world estimate formats, adversarial images.
 
 ## 10. Open decisions
 
 - [ ] Language of README and report (organisers write in French; contract and code are English).
-- [ ] GEPA budget: reflection model and max spend for Phase 4b.
+- [ ] Judge model (another family than the agent) and its pinned version (7.4).
+- [ ] GEPA budget, only if 8.7 runs: reflection model and max spend.
 
 ---
 
@@ -269,9 +334,10 @@ Team table · Description, architecture, workflow + Mermaid graph · Datasets, s
 | Typed signatures (Pydantic outputs, JSON adapter) | `ExtractRepairEstimate`, `Arbitrate`, `CompareDamage`, `DescribeDamage` (`dspy.Image`) | Exists |
 | Context built by code | Arbiter gets a compact store without file paths or claim ID; estimate reader gets only the document text; vision gets only the sanitised image | Exists |
 | Retry with validator feedback | Citation errors are sent back to the arbiter, max 2 regenerations | Exists |
-| Token usage per call | `trace.jsonl`, used for €/claim | Exists (cost in 3.3) |
+| Token usage per call | `trace.jsonl`, used for €/claim | Exists (cost in 3.5) |
+| Full LLM inputs/outputs + prompt version + pinned model in the trace | `trace.jsonl`, read in the review UI | Phase 3 (3.2–3.4) |
 | Fake LM in tests | `DummyLM` | Exists |
-| **GEPA prompt optimisation** | Estimate reader, `DescribeDamage`, arbiter; dev only; compiled JSON committed; ablation zero-shot vs GEPA | Phase 4b |
+| **GEPA prompt optimisation** | Estimate reader, `DescribeDamage`, arbiter; dev only; metric = our evaluators; compiled JSON committed; zero-shot vs GEPA | Only if time is left (8.7) |
 
 ## 12. Keep / optional / cut, and the readability rule
 
@@ -287,10 +353,13 @@ Rule: a feature stays if it earns points on the grading grid **and** can be expl
 | BGE embeddings + reranker | Keep (optional install, already coded) | Keyword search plus meaning search, then a reranker |
 | Human review pause/resume + Streamlit | Keep | The graph pauses, a reviewer decides, it resumes |
 | Frozen hashed test, metrics, ablations | Keep | We locked the test set before tuning; git proves it |
-| GEPA | Keep (Phase 4b) | DSPy rewrites our prompts using our own validators' feedback, measured on dev |
+| Error analysis + failure taxonomy | Keep (Phase 4) | We read every trace and measure the failures we actually saw |
+| Review UI | Keep (3.7) | A reviewer labels each claim Pass/Fail in about a minute; it is also our review portal |
+| Golden set + leakage check | Keep (8.1–8.2) | Every bug we fixed has a test that stops it from coming back |
+| GEPA | Only if time is left (8.7) | DSPy rewrites our prompts using our own evaluators, measured on dev |
 | LLM letter writer | Cut | Template letter |
 | Ollama comparison, audio, Langfuse, Supabase | Cut | — |
-| LLM judge + hand labels | Stretch | — |
+| LLM judge + hand labels | Keep, one judge (Phase 7) | A second model checks that cited evidence supports the conclusion, and we measured how often it is right |
 
 **"Optional" means installable and switchable, not unused.** `make demo` and `make eval` run every model, and the reported numbers come from that run. Models are off only in `make test` (fakes) and `make demo-offline`. If a model is missing or fails, its step records the error, the claim goes to human review, and the trace names the missing model. The ablation table shows what each model adds.
 
@@ -298,3 +367,15 @@ Rule: a feature stays if it earns points on the grading grid **and** can be expl
 1. One agent, one file, one main function; each file starts with a docstring saying what it reads, what it writes and what happens when it fails.
 2. README table: step → code or model → behaviour on failure.
 3. A judge can go from any box of the graph drawing to its file in under a minute.
+
+## 13. Integrity rules (go in the README as "Evaluation integrity")
+
+1. The test split is hashed and committed before any tuning (`evals/splits/test.sha256`); the git timestamp proves it. Test runs once (Phase 9); any later fix is reported as "run 2".
+2. The pipeline never sees labels, case IDs or scenario names: `src/` never imports `evals/`, never reads `labels.json` or `expected-results.json` (AST and file-access tests).
+3. SVG `<title>`, `<desc>` and `<text>` are stripped before vision, so the drawings can't "tell" the model the answer.
+4. `decide()` and the LLM arbiter see only the EvidenceStore (blind-arbiter test deletes the raw files and replays).
+5. Prompts, DSPy demos, thresholds, the rubric and the judge come from dev only; the leakage check (8.2) proves no test or golden input sits in a prompt.
+6. YOLO never trains on images used in test claims (VehiDE official Val = our YOLO test split; the photo bank draws only from it).
+7. The judge is a different model family from the pipeline and is validated against our hand labels (Phase 7).
+8. No regex in `src/` (an AST test fails on `import re`): extraction uses DSPy typed outputs, dates use `datetime`, citations use set membership, grounding uses substring membership.
+9. Failures are reported with examples, never hidden.

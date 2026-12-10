@@ -30,3 +30,5 @@ training/executed/
 # Reproducible evaluation payloads. Commit the frozen holdout manifest.
 /evals/splits/*
 !/evals/splits/test.sha256
+training/catboost_info/
+evals/BOOK_NOTES.md

@@ -25,7 +25,7 @@ uv run --locked vericlaim data/sample-claim
 make test
 ```
 
-Chaque exécution crée un dossier `results/run-*/` avec `decision.json`, `trace.jsonl` et, si le score de risque est disponible et le schéma respecté, `evidence-store.json`. En cas de risque inconnu, `review-evidence.json` conserve les preuves disponibles, avec `fraud: null`, pour permettre au réviseur de suivre les citations. Le mode hors ligne valide la lisibilité des images et recoupe le formulaire avec le devis. L'analyse visuelle des dommages dépend du spécialiste image.
+Chaque exécution crée un dossier `results/run-*/` avec `decision.json`, `trace.jsonl` et un `evidence-store.json` conforme au schéma, y compris quand le risque est inconnu (`fraud.score = 0.0`, `risk_level = "unknown"`, `decision.fraud_score = null`). Le mode hors ligne valide la lisibilité des images et recoupe le formulaire avec le devis. L'analyse visuelle des dommages dépend du spécialiste image.
 
 Les sorties de `CLM-SYN-001` sont disponibles dans [example-decision.json](results/example-decision.json) et [example-evidence-store.json](results/example-evidence-store.json). Le montant de 1 550 EUR provient du total vérifié de 1 850 EUR et de la franchise de 300 EUR.
 
@@ -50,8 +50,8 @@ La reprise écrit `review.json` et `letter.md` dans une nouvelle exécution. Le 
 
 - Le coordinateur, les exclusions, le calcul de franchise et les seuils de routage sont en Python. L'arbitre LLM peut confirmer ou renvoyer une proposition automatique en revue. Les citations publiées proviennent des preuves directement utilisées par les règles.
 - L'automatisation est calibrée sur les clauses du contrat synthétique fourni. Une modification de la portée d'une clause citée déclenche une revue. Le devis doit fournir un total final unique et des champs explicitement libellés en français ou en anglais.
-- Les signaux de risque actuels sont l'estimation antérieure à l'incident et l'écart de montant supérieur à 5 %. Ils alimentent un score provisoire. Une exclusion établie par le formulaire reste hors du circuit de paiement. Les contradictions observées restent visibles dans le dossier.
-- Les quatre cas officiels font partie de la démonstration et des tests de régression. Les métriques de généralisation, la calibration et les ablations seront calculées avec le protocole `dev` et le lot de test gelé gérés par Ayman.
+- Le score de risque combine (noisy-OR, plafond 0,95) les constats de cohérence codés (`C04-DATE`, `C04-AMOUNT`, `C04-SEVERITY`, …) et un a priori LightGBM de faible poids, qui s'abstient sans historique et ne route jamais seul. Une exclusion établie par le formulaire reste hors du circuit de paiement. Les contradictions observées restent visibles dans le dossier.
+- Les quatre cas officiels font partie de la démonstration et des tests de régression. Les métriques, l'analyse d'erreurs et les ablations suivent les phases 4 à 9 de [PLAN_V2.md](PLAN_V2.md) : réglage sur `dev` uniquement, lot de test gelé exécuté une seule fois.
 
 ## Demarrage rapide
 
