@@ -14,6 +14,7 @@ from pypdf.errors import PyPdfError
 
 from vericlaim.intake import Attachment
 from vericlaim.schemas import AgentOutput, ErrorState, Evidence
+from vericlaim import tracing
 
 TOTAL_LABELS = {
     "total", "total amount", "estimate total", "repair total", "total incl. tax", "total including tax",
@@ -65,8 +66,7 @@ class DSPyEstimateExtractor:
         self.predict = dspy.Predict(ExtractRepairEstimate)
 
     def __call__(self, text: str) -> EstimateExtraction:
-        with dspy.context(lm=self.lm, adapter=dspy.JSONAdapter()):
-            return self.predict(text=text).estimate
+        return tracing.call("ExtractRepairEstimate", self.predict, self.lm, text=text).estimate
 
 
 def _normalize_words(value: str) -> str:
@@ -226,6 +226,7 @@ def analyze_documents(attachments: list[Attachment], extract: EstimateExtractor)
         try:
             text = _read_text(attachment)
         except (OSError, UnicodeError, PyPdfError, ValueError):
+            tracing.record_exception("pdf reader")
             results.append(AgentOutput(errors=[ErrorState.LOW_QUALITY]))
             continue
         if not text.strip():
@@ -234,6 +235,7 @@ def analyze_documents(attachments: list[Attachment], extract: EstimateExtractor)
         try:
             results.append(_estimate_evidence(extract(text), attachment, text))
         except (DSPyError, ImportError, TimeoutError, ValidationError):
+            tracing.record_exception("estimate extraction")
             results.append(AgentOutput(errors=[ErrorState.EXTRACTION_FAILED]))
 
     complete = [result for result in results if not result.errors]

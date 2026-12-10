@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from vericlaim.agents.parts import Part
 from vericlaim.schemas import Probability
+from vericlaim import tracing
 
 View = Literal["front", "rear", "left", "right", "top", "interior", "unknown"]
 DamageSeverity = Literal["none", "minor", "moderate", "major"]
@@ -64,7 +65,6 @@ def dspy_damage_describer(lm: dspy.BaseLM) -> DamageDescriber:
     predict = dspy.Predict(DescribeDamage)
 
     def describe(image: dspy.Image) -> DamageDescription:
-        with dspy.context(lm=lm, adapter=dspy.JSONAdapter()):
-            return predict(image=image).damage
+        return tracing.call("DescribeDamage", predict, lm, image=image).damage
 
     return describe

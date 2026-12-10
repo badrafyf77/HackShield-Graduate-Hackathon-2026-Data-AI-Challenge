@@ -32,3 +32,4 @@ training/executed/
 !/evals/splits/test.sha256
 training/catboost_info/
 evals/BOOK_NOTES.md
+results/traces/

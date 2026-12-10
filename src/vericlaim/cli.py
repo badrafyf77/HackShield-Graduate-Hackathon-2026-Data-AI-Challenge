@@ -32,7 +32,13 @@ from vericlaim.review import ReviewResponse
 from vericlaim.schemas import (ConsistencyAssessment, Decision, ErrorState, Evidence, EvidenceStore, Finding,
                                FraudAssessment, FraudContribution)
 
+# Exact model id. OpenAI publishes no dated gpt-6-luna snapshot for this account (checked 2026-12-10: the dated
+# id returns model_not_found), so the served model id is written to every trace to catch a silent change.
 DEFAULT_LLM_MODEL = "openai/gpt-6-luna"
+
+
+def floating_alias(model: str) -> bool:
+    return "latest" in model.casefold() or model.casefold().endswith(("-preview", ":free"))
 
 
 def _save_result(path: Path, state: PipelineState, *, pending_thread: str | None = None) -> None:
@@ -94,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
         load_dotenv()
         configured_model = os.environ.get("LLM_MODEL", "").strip()
         model = configured_model or DEFAULT_LLM_MODEL
+        if floating_alias(model):
+            parser.error(f"LLM_MODEL {model!r} is a floating alias. Pin an exact model id.")
         uses_openai = model.startswith("openai/")
         key_name = "OPENAI_API_KEY" if uses_openai else "LLM_API_KEY"
         key = os.environ.get(key_name, "").strip()

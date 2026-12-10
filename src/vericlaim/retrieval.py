@@ -56,11 +56,13 @@ class ClauseIndex:
         self.rerank = rerank
         self.vectors = embed(self.texts) if embed and self.texts else ()
 
-    def retrieve(self, query: str, required: list[str], *, limit: int = 3) -> list[Evidence]:
+    def ranked(self, query: str, *, limit: int = 3) -> list[tuple[str, float]]:
+        """Top clause IDs with the score of the last stage that ranked them (BM25, fused rank, or reranker)."""
         if self.lexical is None:
             return []
-        scores = self.lexical.get_scores(_words(query))
-        indices = sorted(range(len(self.ids)), key=lambda index: (-scores[index], self.ids[index]))
+        lexical = self.lexical.get_scores(_words(query))
+        indices = sorted(range(len(self.ids)), key=lambda index: (-lexical[index], self.ids[index]))
+        score = {index: float(lexical[index]) for index in indices}
         if self.embed:
             query_vector, = self.embed([query])
             semantic = sorted(indices, key=lambda index: -sum(
@@ -68,10 +70,14 @@ class ClauseIndex:
             ))
             lexical_ranks = {index: rank for rank, index in enumerate(indices, start=1)}
             semantic_ranks = {index: rank for rank, index in enumerate(semantic, start=1)}
-            indices = sorted(indices, key=lambda index: -(1 / (60 + lexical_ranks[index]) + 1 / (60 + semantic_ranks[index])))
+            score = {index: 1 / (60 + lexical_ranks[index]) + 1 / (60 + semantic_ranks[index]) for index in indices}
+            indices = sorted(indices, key=lambda index: -score[index])
         if self.rerank:
             candidates = indices[:max(limit * 2, 1)]
-            scores = self.rerank(query, [self.texts[index] for index in candidates])
-            indices = [index for index, _ in sorted(zip(candidates, scores, strict=True), key=lambda item: -item[1])]
-        ids = dict.fromkeys([*required, *(self.ids[index] for index in indices[:limit])])
+            score = {index: float(value) for index, value in zip(candidates, self.rerank(query, [self.texts[index] for index in candidates]), strict=True)}
+            indices = sorted(candidates, key=lambda index: -score[index])
+        return [(self.ids[index], round(score[index], 4)) for index in indices[:limit]]
+
+    def retrieve(self, query: str, required: list[str], *, limit: int = 3) -> list[Evidence]:
+        ids = dict.fromkeys([*required, *(clause_id for clause_id, _ in self.ranked(query, limit=limit))])
         return [self.clauses[clause_id] for clause_id in ids if clause_id in self.clauses]

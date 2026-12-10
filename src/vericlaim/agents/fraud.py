@@ -2,6 +2,7 @@
 
 from vericlaim.models.fraud_prior import calibrated_prior
 from vericlaim.schemas import ConsistencyAssessment, Evidence, FraudAssessment, FraudContribution, RiskLevel
+from vericlaim import tracing
 
 FRAUD_REVIEW_THRESHOLD = 0.70
 SCORE_CAP = 0.95
@@ -40,6 +41,7 @@ def score_fraud(evidences: list[Evidence], consistency: ConsistencyAssessment) -
     try:
         prior = calibrated_prior(evidences)
     except (ImportError, OSError, ValueError, RuntimeError, KeyError, TypeError):
+        tracing.record_exception("lightgbm prior")
         return assessment.model_copy(update={
             "signals": [*assessment.signals, "The statistical risk signal was unavailable. The rule assessment was used."],
         })

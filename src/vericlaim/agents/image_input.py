@@ -14,6 +14,7 @@ from vericlaim.agents.vision import DamageDescriber, DamageDescription, DamageSe
 from vericlaim.intake import Attachment, NormalizedClaim
 from vericlaim.models import yolo
 from vericlaim.schemas import AgentOutput, ErrorState, Evidence
+from vericlaim import tracing
 
 RASTER_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}
 # Calibrated on our VehiDE val split (never the test photos): VehiDE has no severity labels, so the largest
@@ -78,6 +79,7 @@ def _run_detector(path: Path, index: int, damage: DamageDescription, output: Ima
     try:
         detections = yolo.detect_damage(path)
     except (yolo.ModelUnavailable, RuntimeError, OSError, ValueError) as error:
+        tracing.record_exception("yolo")
         output.details.append(f"Image {index} damage detector unavailable ({type(error).__name__}).")
         return {"detector": "unavailable"}
 
@@ -105,6 +107,7 @@ def image_attachment_evidence(claim: NormalizedClaim, *, describe: DamageDescrib
             png = _read_image(item.path, encode_raster=describe is not None)
         except (OSError, ValueError, SyntaxError, ElementTree.ParseError, DefusedXmlException,
                 Image.DecompressionBombError) as error:
+            tracing.record_exception("image reader")
             output.unreadable(fields, f"Image {index} could not be read ({type(error).__name__}).")
             continue
         if png is not None:
@@ -118,6 +121,7 @@ def image_attachment_evidence(claim: NormalizedClaim, *, describe: DamageDescrib
         try:
             damage = describe(dspy.Image(png))
         except Exception as error:
+            tracing.record_exception("vision")
             # Provider errors may include request data, so the trace records only the error type.
             output.unreadable(fields, f"Image {index} vision assessment failed ({type(error).__name__}).")
             continue

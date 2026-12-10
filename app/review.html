@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VeriClaim trace review</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1d1f; --muted:#6e6e73; --line:#e3e3e6; --card:#f6f6f8; --pass:#1f7a3a; --fail:#b42318; --defer:#9a6700; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161618; --fg:#ececee; --muted:#9a9aa0; --line:#2e2e33; --card:#1f1f23; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  header { position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; gap:12px; align-items:center; z-index:1; }
+  header h1 { font-size:15px; margin:0; flex:1; }
+  main { max-width:1100px; margin:0 auto; padding:16px 20px 160px; }
+  section { margin:0 0 18px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 6px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:8px 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .k { color:var(--muted); }
+  .ok { color:var(--pass); font-weight:600; } .bad { color:var(--fail); font-weight:600; }
+  details { border:1px solid var(--line); border-radius:8px; margin:6px 0; background:var(--card); }
+  details > summary { cursor:pointer; padding:7px 10px; }
+  details > div { padding:4px 12px 10px; }
+  details details { background:var(--bg); }
+  pre { white-space:pre-wrap; word-break:break-word; font:12px/1.4 ui-monospace, Menlo, monospace; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px; margin:6px 0; max-height:420px; overflow:auto; }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; border:1px solid var(--line); margin-left:6px; }
+  .err { color:var(--fail); }
+  img { max-height:220px; border:1px solid var(--line); border-radius:6px; margin-right:8px; background:#fff; }
+  table { border-collapse:collapse; font-size:13px; } td, th { border-bottom:1px solid var(--line); padding:3px 8px; text-align:left; vertical-align:top; }
+  footer { position:fixed; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--line); padding:10px 20px; }
+  footer .row { max-width:1100px; margin:0 auto; display:flex; gap:10px; align-items:flex-start; }
+  textarea { flex:1; min-height:54px; font:inherit; padding:6px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:6px; }
+  input { font:inherit; padding:6px; width:220px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:6px; }
+  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+  button.pass { border-color:var(--pass); color:var(--pass); } button.fail { border-color:var(--fail); color:var(--fail); } button.defer { border-color:var(--defer); color:var(--defer); }
+  button.active { color:#fff; } button.pass.active { background:var(--pass); } button.fail.active { background:var(--fail); } button.defer.active { background:var(--defer); }
+  .hint { color:var(--muted); font-size:12px; max-width:1100px; margin:6px auto 0; }
+</style>
+</head>
+<body>
+<header>
+  <button id="prev" title="Previous (←)">←</button>
+  <h1 id="title">Loading…</h1>
+  <span id="progress" class="k"></span>
+  <button id="next" title="Next (N or →)">→</button>
+</header>
+<main id="main"></main>
+<footer>
+  <div class="row">
+    <textarea id="note" placeholder="Note: what went wrong first, in one sentence (open coding)"></textarea>
+    <div>
+      <input id="tags" placeholder="failure-mode tags, comma separated"><br>
+      <div style="margin-top:6px; display:flex; gap:6px;">
+        <button class="pass" data-verdict="pass">Pass (P)</button>
+        <button class="fail" data-verdict="fail">Fail (F)</button>
+        <button class="defer" data-verdict="defer">Defer (D)</button>
+      </div>
+    </div>
+  </div>
+  <div class="hint">P pass · F fail · D defer (each saves and moves on) · N or → next · ← previous · Esc leaves the text box · <span id="saved"></span></div>
+</footer>
+<script>
+let claims = [], labels = {}, index = 0;
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const json = (value) => `<pre>${esc(JSON.stringify(value, null, 2))}</pre>`;
+const money = (value) => value === null || value === undefined || value === "" ? "unpriced" : `$${Number(value).toFixed(5)}`;
+const field = (key, value) => `<div><span class="k">${esc(key)}</span> ${esc(value)}</div>`;
+
+function citationIndex(store) {
+  const map = {};
+  for (const item of store?.evidences || []) {
+    map[item.evidence_id] = item;
+    if (item.source_type === "contract" && item.attributes?.clause_id) map[item.attributes.clause_id] = item;
+  }
+  return map;
+}
+
+function llmCall(call, n) {
+  const tokens = (call.usage || []).reduce((sum, u) => sum + (u?.total_tokens || 0), 0);
+  const prompt = (call.prompt || []).map((m) => `── ${m.role} ──\n` + m.content.map((c) => typeof c === "string" ? c : `[${c.type} sha256 ${c.sha256}]`).join("\n")).join("\n\n");
+  return `<details><summary><b>${esc(call.program)}</b> #${n} · ${esc(call.served_model || call.model)} · prompt ${esc(call.prompt_version)} · ${tokens} tok · ${money(call.cost_usd)} · ${call.latency_ms} ms${call.error ? ' · <span class="err">error</span>' : ""}</summary><div>
+    ${field("configured model", call.model)}${field("LM requests (incl. adapter retries)", call.lm_requests)}
+    <h2 style="margin-top:8px">Outputs</h2>${json(call.outputs)}
+    ${call.reasoning ? `<h2>Reasoning</h2><pre>${esc(call.reasoning)}</pre>` : ""}
+    <details><summary>Exact prompt the model saw</summary><div><pre>${esc(prompt)}</pre></div></details>
+    <details><summary>Raw response</summary><div><pre>${esc(call.response)}</pre></div></details>
+    ${call.error ? `<pre class="err">${esc(call.error)}</pre>` : ""}
+  </div></details>`;
+}
+
+function node(event) {
+  const calls = event.llm_calls || [], errs = event.errors || [], exc = event.exceptions || [];
+  const bits = [`${event.duration_ms} ms`];
+  if (calls.length) bits.push(`${calls.length} LLM call${calls.length > 1 ? "s" : ""}`, money(event.cost_usd));
+  if (event.attempts) bits.push(`${event.attempts} attempt${event.attempts > 1 ? "s" : ""}`);
+  const flag = errs.length || exc.length ? ` <span class="err">${esc([...errs, ...exc.map((e) => e.where)].join(", "))}</span>` : "";
+  return `<details${calls.length || exc.length ? " open" : ""}><summary><b>${esc(event.node)}</b> <span class="k">${esc(bits.join(" · "))}</span>${flag}</summary><div>
+    ${event.detail ? `<p>${esc(event.detail)}</p>` : ""}
+    ${event.evidence_ids?.length ? field("evidence", event.evidence_ids.join(", ")) : ""}
+    ${event.retrieved?.length ? `<table><tr><th>facet</th><th>rank</th><th>clause</th><th>score</th></tr>${event.retrieved.map((r) => `<tr><td>${esc(r.facet)}</td><td>${r.rank}</td><td>${esc(r.clause_id)}</td><td>${r.score}</td></tr>`).join("")}</table>` : ""}
+    ${calls.map((c, i) => llmCall(c, i + 1)).join("")}
+    ${exc.map((e) => `<h2>${esc(e.where)}</h2><pre class="err">${esc(e.traceback)}</pre>`).join("")}
+  </div></details>`;
+}
+
+function render() {
+  const r = claims[index];
+  if (!r) { $("main").innerHTML = "<p>No claims in this export.</p>"; return; }
+  const d = r.decision_json, store = r.evidence_store || {}, claim = r.claim || {}, label = r.label || {};
+  const cited = citationIndex(store);
+  const images = (r.trace.find((e) => e.node === "image")?.evidence_ids || []).map((id) => Number(id.split("-")[2]));
+  $("title").innerHTML = `${esc(r.claim_id)} <span class="badge">${esc(r.scenario_id || "no scenario")}${r.perturbation ? " · " + esc(r.perturbation) : ""}</span>`;
+  $("progress").textContent = `${index + 1} / ${claims.length} · ${Object.keys(labels).filter((id) => claims.some((c) => c.claim_id === id)).length} labelled`;
+  const verdict = (ok) => ok ? '<span class="ok">match</span>' : '<span class="bad">mismatch</span>';
+  $("main").innerHTML = `
+  <section><h2>Claim</h2><div class="card grid">
+    ${field("incident", `${claim.incident?.date ?? ""} · ${claim.incident?.type ?? ""}`)}
+    ${field("declared amount", claim.estimated_amount_eur != null ? `${claim.estimated_amount_eur} EUR` : "—")}
+    ${field("declared at", claim.declared_at ?? "—")}
+    ${field("policy", claim.policy_id ?? "—")}
+    <div style="grid-column:1/-1">${field("description", claim.incident?.description ?? "")}</div>
+    ${claim.history ? `<div style="grid-column:1/-1">${field("history", Object.entries(claim.history).map(([k, v]) => `${k}=${v}`).join(" · "))}</div>` : ""}
+  </div></section>
+  <section><h2>Outcome vs rubric label</h2><div class="card grid">
+    ${field("decision", `${d.decision} (expected ${label.decision ?? "?"})`)}
+    ${field("route", `${d.route} (expected ${label.route ?? "?"})`)}
+    ${field("fraud risk", `${r.fraud_risk} (expected ${label.fraud_risk ?? "?"})`)}
+    <div>${r.label ? verdict(r.correct) : '<span class="k">no label</span>'}</div>
+    ${field("cost", money(r.cost_usd))}${field("node time", `${r.latency_ms} ms`)}
+    ${r.first_error ? `<div style="grid-column:1/-1" class="err">${esc(r.first_error)}</div>` : ""}
+  </div></section>
+  ${images.length ? `<section><h2>Images</h2>${images.map((n) => `<img src="/image/${index}/${n}" alt="image ${n}">`).join("")}</section>` : ""}
+  <section><h2>Pipeline (${r.trace.length} nodes)</h2>${r.trace.map(node).join("")}</section>
+  <section><h2>Consistency · ${esc(store.consistency?.status)}</h2>
+    ${(store.consistency?.findings || []).map((f) => `<div class="card" style="margin-bottom:6px"><b>${esc(f.code)}</b> <span class="badge">${esc(f.severity)}</span> ${esc(f.message)}</div>`).join("") || '<span class="k">no findings</span>'}
+  </section>
+  <section><h2>Fraud · ${esc(store.fraud?.risk_level)} · score ${esc(store.fraud?.score)}</h2>
+    ${(store.fraud?.contributions || []).map((c) => `<div>${esc(c.source)} ${esc(c.weight)}: ${esc(c.signal)} <span class="k">${esc(c.evidence_ids.join(", "))}</span></div>`).join("") || (store.fraud?.signals || []).map((s) => `<div>${esc(s)}</div>`).join("") || '<span class="k">no signals</span>'}
+  </section>
+  <section><h2>Decision</h2><div class="card">
+    <div><b>${esc(d.decision)}</b> → <b>${esc(d.route)}</b> · confidence ${esc(d.confidence)}${d.eligible_amount_eur != null ? ` · ${esc(d.eligible_amount_eur)} EUR payable` : ""}</div>
+    <p>${esc(d.explanation)}</p>
+    <table><tr><th>citation</th><th>cited evidence</th></tr>
+      ${(d.citations || []).map((c) => `<tr><td>${esc(c)}</td><td>${cited[c] ? esc(cited[c].claim) + ` <span class="k">(confidence ${esc(cited[c].confidence)})</span>` : '<span class="err">not in the store</span>'}</td></tr>`).join("")}
+    </table>
+  </div></section>
+  ${r.letter ? `<section><h2>Letter</h2><pre>${esc(r.letter)}</pre></section>` : ""}`;
+  const saved = labels[r.claim_id];
+  $("note").value = saved?.note || "";
+  $("tags").value = (saved?.tags || []).join(", ");
+  document.querySelectorAll("button[data-verdict]").forEach((b) => b.classList.toggle("active", saved?.verdict === b.dataset.verdict));
+  $("saved").textContent = saved ? `saved ${saved.verdict} at ${saved.labelled_at}` : "not labelled yet";
+  window.scrollTo(0, 0);
+}
+
+function go(step) { index = Math.min(claims.length - 1, Math.max(0, index + step)); history.replaceState(null, "", `#${index}`); render(); }
+
+async function save(verdict) {
+  const r = claims[index];
+  const tags = $("tags").value.split(",").map((t) => t.trim()).filter(Boolean);
+  const response = await fetch("/api/label", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({claim_id: r.claim_id, run: r.run, verdict, note: $("note").value, tags})});
+  if (!response.ok) { $("saved").textContent = "save failed"; return; }
+  labels[r.claim_id] = await response.json();
+  if (index < claims.length - 1) go(1); else render();
+}
+
+document.querySelectorAll("button[data-verdict]").forEach((b) => b.addEventListener("click", () => save(b.dataset.verdict)));
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+document.addEventListener("keydown", (event) => {
+  const typing = ["TEXTAREA", "INPUT"].includes(document.activeElement.tagName);
+  if (event.key === "Escape") { document.activeElement.blur(); return; }
+  if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key === "p") save("pass");
+  else if (key === "f") save("fail");
+  else if (key === "d") save("defer");
+  else if (key === "n" || event.key === "ArrowRight") go(1);
+  else if (event.key === "ArrowLeft") go(-1);
+  else return;
+  event.preventDefault();
+});
+
+(async () => {
+  [claims, labels] = await Promise.all([fetch("/api/claims").then((r) => r.json()), fetch("/api/labels").then((r) => r.json())]);
+  index = Math.min(Number(location.hash.slice(1)) || 0, Math.max(0, claims.length - 1));
+  render();
+})();
+</script>
+</body>
+</html>

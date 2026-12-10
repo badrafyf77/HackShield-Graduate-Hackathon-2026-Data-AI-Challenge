@@ -6,6 +6,7 @@ import dspy
 from dspy.utils.exceptions import DSPyError
 
 from vericlaim.schemas import Decision
+from vericlaim import tracing
 
 LetterWriter = Callable[[Decision], str]
 
@@ -41,9 +42,9 @@ def dspy_letter_writer(lm: dspy.BaseLM) -> LetterWriter:
     def write(decision: Decision) -> str:
         template = draft_letter(decision)
         try:
-            with dspy.context(lm=lm, adapter=dspy.JSONAdapter()):
-                opening = predict(status=decision.decision).opening.strip()
+            opening = tracing.call("DraftLetter", predict, lm, status=decision.decision).opening.strip()
         except (DSPyError, TimeoutError):
+            tracing.record_exception("letter writer")
             return template
         allowed_openings = {"thank you for submitting your claim.", "thank you for providing your claim information."}
         if opening.casefold() not in allowed_openings:

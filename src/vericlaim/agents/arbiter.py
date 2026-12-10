@@ -8,6 +8,7 @@ from dspy.utils.exceptions import DSPyError
 from pydantic import BaseModel, Field, ValidationError
 
 from vericlaim.schemas import CoverageDecision, Evidence, EvidenceStore, Probability
+from vericlaim import tracing
 
 
 class Ground(BaseModel):
@@ -32,8 +33,10 @@ class Arbitrate(dspy.Signature):
     C-01 and C-05. Evaluate coverage exclusions first and ground them with
     C-01 or C-02. An exclusion established by the declaration and policy
     applies even if repair evidence is missing or inconsistent. Otherwise
-    cite C-04 for material contradictions and C-03 when evidence is missing. Use feedback to correct
-    a prior validation failure.
+    cite C-04 for material contradictions and C-03 when evidence is missing. Only findings with
+    severity "material" are contradictions. Findings with severity "info" are logged context for a
+    reviewer: they never block an otherwise covered, consistent claim. Use feedback to correct a
+    prior validation failure.
     """
 
     evidence_store: str = dspy.InputField()
@@ -116,6 +119,7 @@ class BlindArbiter:
                 judgment = self.predict(serialized, feedback)
                 problems = citation_problems(judgment, store, self.support)
             except (DSPyError, TimeoutError, ValidationError):
+                tracing.record_exception("arbiter")
                 problems = ["Return a valid typed judgment with quoted citations."]
             if not problems:
                 return Arbitration(judgment, attempt)
@@ -128,7 +132,6 @@ def dspy_arbiter(lm: dspy.BaseLM, *, support: SupportCheck | None = None) -> Bli
     predict = dspy.Predict(Arbitrate)
 
     def predict_judgment(evidence_store: str, feedback: str) -> Judgment:
-        with dspy.context(lm=lm, adapter=dspy.JSONAdapter()):
-            return predict(evidence_store=evidence_store, feedback=feedback).judgment
+        return tracing.call("Arbitrate", predict, lm, evidence_store=evidence_store, feedback=feedback).judgment
 
     return BlindArbiter(predict_judgment, support=support)

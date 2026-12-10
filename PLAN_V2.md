@@ -9,7 +9,7 @@
 
 ## 0. Status
 
-**Phases 1 and 2: done** (pushed, up to `456dcb2`).
+**Phases 1, 2 and 3: done** (3.10 optional, not done).
 
 | Area | State |
 |---|---|
@@ -22,10 +22,11 @@
 | Fraud | Noisy-OR of findings + LightGBM prior (abstains without history, weight ≤ 0.35, own worker process), cap 0.95 |
 | Data | Splits `dev` (60), `test` (frozen, `evals/splits/test.sha256`), `perturb`; photo dev split from a 13-photo redacted VehiDE bank (`evals/README.md`). **Gap:** the frozen test has drawings only; Phase 3b adds a real-photo test split |
 | Models | YOLO11s-seg weights on GitHub Release `vericlaim-yolo-v1` (`make fetch-models`); fraud model PR-AUC 0.203 [0.156–0.259], ROC-AUC 0.80 |
-| Tests | 204 green (with extras), 203 + 1 skipped without; official cases 4/4 offline and API |
-| Dev results (API, every LLM agent) | SVG dev **56/60**, photo dev **57/60**; automatic-route precision 100%; fraud risk 60/60. All misses: the LLM arbiter refuses to confirm coverage on drawings → human review (fixed in 3.1) |
+| Tests | 213 green (with extras), 211 + 1 skipped without; official cases 4/4 offline and API |
+| Dev results (API, every model on, after 3.1) | SVG dev **60/60**, photo dev **60/60**; automatic-route precision 28/28 on both; fraud risk 60/60; ≈ $0.05 per 60-claim run. Arbiter agrees with the rules on 51/60 SVG dev claims; disagreements are overridden safely by the rules key (`results/dev/changelog.md`) |
+| Traces | `trace.jsonl` logs every LLM call (prompt, outputs, prompt version, served model, tokens, USD cost, latency), retrieval ranks and scores, tracebacks. `make traces SPLIT=dev` exports them; `make review` opens the review UI |
 
-**Next:** Phase 3, task 3.1. From Phase 3 on, evaluation follows the book method described in §4 ("How evaluation works").
+**Next:** Phase 3b (real-photo test set) and Phase 4 (error analysis in the review UI). From Phase 3 on, evaluation follows the book method described in §4 ("How evaluation works").
 
 ---
 
@@ -142,18 +143,27 @@ Error analysis is impossible today: `trace.jsonl` has the node, duration, errors
 
 | Done | ID | Owner | Task | Done when |
 |---|---|---|---|---|
-| ☐ | 3.1 | A | **Two-key arbiter on every route:** `decide(store)` + LLM `Arbitrate(store)` with ≤ 2 regenerations; disagreement → human review. Info findings (e.g. PARTS-MISMATCH on drawings) must not block an otherwise clean claim | Disagreement test green; arbiter runs on every route; dev misses from arbiter refusals gone or explained |
-| ☐ | 3.2 | A | **Log every LLM call** (`ExtractRepairEstimate`, `DescribeDamage`, `CompareDamage`, `Arbitrate`) in `trace.jsonl`: program name, **prompt version** (hash of signature + instructions + compiled JSON if any), model id, the exact inputs the model saw, its outputs and reasoning, tokens, latency, regenerations | One trace shows what each model saw and said |
-| ☐ | 3.3 | A | Log the retrieved clauses with rank and score; log every model/tool error with its traceback (YOLO, LightGBM worker, vision, PDF reader) | — |
-| ☐ | 3.4 | A | **Pin model versions** (agent and judge) to dated snapshots, not aliases; write the versions into every trace. Tests check that no floating alias is configured | `LLM_MODEL` pinned; version visible in traces |
-| ☐ | 3.5 | B | Cost and latency: tokens × price per model (from `.env`), per node and per claim, in `trace.jsonl` | Each trace has € and ms per node |
-| ☐ | 3.6 | B | **Trace export** `make traces SPLIT=…`: one row per claim (claim id, scenario, label, decision, route, €, latency, first error) + the full trace as JSON | Runs on dev |
-| ☐ | 3.7 | B | **Review UI** (`app/review.py`, Streamlit, or an LLM-generated FastAPI page): one claim per screen. Claim summary on top, collapsible nodes with each model's input/output, decision + citations + cited evidence text at the bottom. Buttons **Pass / Fail / Defer**, free-text note, failure-mode tags (added after Phase 4), past labels editable. **Keyboard shortcuts N / P / F / D.** Saves to `evals/labels/annotations.jsonl`. It becomes the review portal in the demo | One claim reviewed in under ~1 minute |
-| ☐ | 3.8 | B | Makefile: `setup`, `fetch-models`, `demo` (API, **every model on**), `demo-offline` (no key), `test`, `gen`, `traces SPLIT=…`, `review`, `eval SPLIT=…`, `golden`, `judge`, `optimize` (GEPA, dev only) | Each target works from a clean clone |
-| ☐ | 3.9 | B | Optional extras: add `ui` (streamlit) next to `vision`, `fraud`, `local-models`. Core install stays light; tests use fakes | `uv sync --locked` then `make test` passes without extras |
+| ✅ | 3.1 | A | **Two-key arbiter on every route:** `decide(store)` + LLM `Arbitrate(store)` with ≤ 2 regenerations; disagreement → human review. Info findings (e.g. PARTS-MISMATCH on drawings) must not block an otherwise clean claim | Disagreement test green; arbiter runs on every route; dev misses from arbiter refusals gone or explained |
+| ✅ | 3.2 | A | **Log every LLM call** (`ExtractRepairEstimate`, `DescribeDamage`, `CompareDamage`, `Arbitrate`) in `trace.jsonl`: program name, **prompt version** (hash of signature + instructions + compiled JSON if any), model id, the exact inputs the model saw, its outputs and reasoning, tokens, latency, regenerations | One trace shows what each model saw and said |
+| ✅ | 3.3 | A | Log the retrieved clauses with rank and score; log every model/tool error with its traceback (YOLO, LightGBM worker, vision, PDF reader) | — |
+| ✅ | 3.4 | A | **Pin model versions** (agent and judge) to dated snapshots, not aliases; write the versions into every trace. Tests check that no floating alias is configured | `LLM_MODEL` pinned; version visible in traces |
+| ✅ | 3.5 | B | Cost and latency: tokens × price per model (from `.env`), per node and per claim, in `trace.jsonl` | Each trace has € and ms per node |
+| ✅ | 3.6 | B | **Trace export** `make traces SPLIT=…`: one row per claim (claim id, scenario, label, decision, route, €, latency, first error) + the full trace as JSON | Runs on dev |
+| ✅ | 3.7 | B | **Review UI** (`app/review.py`, Streamlit, or an LLM-generated FastAPI page): one claim per screen. Claim summary on top, collapsible nodes with each model's input/output, decision + citations + cited evidence text at the bottom. Buttons **Pass / Fail / Defer**, free-text note, failure-mode tags (added after Phase 4), past labels editable. **Keyboard shortcuts N / P / F / D.** Saves to `evals/labels/annotations.jsonl`. It becomes the review portal in the demo | One claim reviewed in under ~1 minute |
+| ✅ | 3.8 | B | Makefile: `setup`, `fetch-models`, `demo` (API, **every model on**), `demo-offline` (no key), `test`, `gen`, `traces SPLIT=…`, `review`, `eval SPLIT=…`, `golden`, `judge`, `optimize` (GEPA, dev only) | Each target works from a clean clone |
+| ✅ | 3.9 | B | Optional extras: add `ui` (streamlit) next to `vision`, `fraud`, `local-models`. Core install stays light; tests use fakes | `uv sync --locked` then `make test` passes without extras |
 | ☐ | 3.10 | A | *(Optional, first to cut)* Zero-shot `bart-large-mnli`: incident type from the description, cross-checked with the declared type (finding if they disagree); out-of-domain flag | "Engine failure" with `type: collision` produces a finding |
 
 **Checkpoint P3 (10:00):** a dev claim opens in the review UI and shows every model's input and output.
+
+**How Phase 3 was done (2026-12-10).**
+- **3.2–3.3:** `src/vericlaim/tracing.py`. Every DSPy call goes through `tracing.call`, which logs program, prompt version (hash of signature, output types and compiled state), configured and served model, the exact prompt (images as sha256), raw response, parsed outputs, tokens, cost and latency; one entry per regeneration. `tracing.record_exception` keeps the traceback wherever a model or tool error is turned into a fallback (vision, YOLO, image reader, PDF reader, estimate extraction, LightGBM prior, fraud scorer, arbiter, letter). The `contract` node logs facet, query, rank, clause and score.
+- **3.4:** no dated `gpt-6-luna` snapshot exists on our OpenAI account (the dated id returns `model_not_found`), so the exact id is pinned, aliases with `latest` / `-preview` are refused (test), and every call logs the **served** model id to catch a silent change. The judge (Phase 7) uses the same rule.
+- **3.5:** cost is DSPy's per-call estimate (tokens × the provider price list it ships), in **USD**, not € from `.env`: same formula, no hand-copied prices. Unknown price is empty, never 0.
+- **3.7:** standard-library server + one HTML page (`app/review.py`, `app/review.html`), not Streamlit: keyboard shortcuts work and nothing is installed. Keys: **P** pass, **F** fail, **D** defer (each saves and moves on), **N** / → next, ← previous.
+- **3.8:** `setup`, `fetch-models`, `demo`, `demo-offline`, `test`, `gen`, `traces SPLIT=…`, `eval SPLIT=…` (re-scores the newest traces run), `review`. `make traces` refuses the frozen test splits. `golden`, `judge`, `optimize` are added in Phases 7–8 with the code they run.
+- **3.9:** no `ui` extra needed (the UI uses the standard library). `uv sync --locked` without extras: 211 passed, 1 skipped.
+- **3.10:** not done (optional, first to cut).
 
 ### Phase 3b: Real-photo test set (Thu 08:00–13:00, B; A joins for labelling 3b.3; frozen before Phase 5)
 

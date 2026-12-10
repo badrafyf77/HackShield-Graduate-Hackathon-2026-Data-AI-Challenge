@@ -12,6 +12,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel, Field
 
+from vericlaim import tracing
 from vericlaim.agents.arbiter import BlindArbiter, citation_index
 from vericlaim.agents.consistency import VisualAudit, audit_consistency, missing_evidence, with_finding
 from vericlaim.agents.document import EstimateExtractor, analyze_documents
@@ -46,6 +47,10 @@ class TraceEvent(BaseModel):
     detail: str | None = None
     attempts: int | None = None
     usage: dict[str, Any] = Field(default_factory=dict)
+    cost_usd: float | None = None
+    llm_calls: list[dict[str, Any]] = Field(default_factory=list)
+    exceptions: list[dict[str, str]] = Field(default_factory=list)
+    retrieved: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class PipelineState(ClaimState):
@@ -66,8 +71,9 @@ FraudScorer = Callable[[list[Evidence], ConsistencyAssessment], FraudAssessment]
 def _traced(node: Callable[[PipelineState], Updates]):
     def run(state: PipelineState) -> Updates:
         start = perf_counter()
-        with track_usage() as usage:
+        with track_usage() as usage, tracing.collect() as log:
             updates = node(state)
+        costs = [call["cost_usd"] for call in log["llm_calls"]]
         event = TraceEvent(
             node=node.__name__, duration_ms=round((perf_counter() - start) * 1000, 3),
             errors=updates.get("errors", []),
@@ -75,6 +81,10 @@ def _traced(node: Callable[[PipelineState], Updates]):
             detail=updates.pop("trace_detail", None),
             attempts=updates.pop("trace_attempts", None),
             usage=usage.get_total_tokens(),
+            # None when a call has no price: unknown cost is not zero.
+            cost_usd=None if None in costs else round(sum(costs), 6),
+            llm_calls=log["llm_calls"], exceptions=log["exceptions"],
+            retrieved=updates.pop("trace_retrieved", []),
         )
         return {**updates, "trace": [event]}
     return run
@@ -123,13 +133,16 @@ def build_graph(
                            if key in items)
         facets: dict[str, list[str]] = {}
         clauses: dict[str, Evidence] = {}
+        retrieved = []
         for facet, wording in CONTRACT_FACETS.items():
             query = f"{wording}\n{context}" if facet in INCIDENT_FACETS else wording
-            for clause in contract_index.retrieve(query, [], limit=1):
+            for rank, (clause_id, score) in enumerate(contract_index.ranked(query, limit=1), start=1):
+                clause = contract_index.clauses[clause_id]
                 clauses[clause.evidence_id] = clause
                 facets.setdefault(clause.evidence_id, []).append(facet)
+                retrieved.append({"facet": facet, "query": query, "rank": rank, "clause_id": clause_id, "score": score})
         return {"evidences": [clause.model_copy(update={"attributes": {**clause.attributes, "retrieved_for": facets[key]}})
-                              for key, clause in clauses.items()]}
+                              for key, clause in clauses.items()], "trace_retrieved": retrieved}
 
     def consistency(state: PipelineState) -> Updates:
         assessment = audit_consistency(state.evidences)
@@ -148,6 +161,7 @@ def build_graph(
             try:
                 assessment = score_fraud(evidences, state.consistency)
             except (OSError, ValueError, RuntimeError, TimeoutError, ImportError):
+                tracing.record_exception("fraud scorer")
                 assessment, detail = rules_fraud(evidences, state.consistency), "Risk model unavailable. Used the rule-based assessment."
         return {"fraud": assessment, "trace_detail": detail}
 
@@ -168,10 +182,20 @@ def build_graph(
         if state.decision is not None:  # the evidence gate already rejected the store
             return {}
         decision = decide(state.store)
-        if not arbitrate_store or decision.route != "automatic":
+        if not arbitrate_store:
             return {"decision": decision, "trace_detail": decision.explanation}
+        # Second key: runs on every route so traces show where the LLM and the rules disagree.
         result = arbitrate_store(state.store)
         judgment = result.judgment
+        if decision.route != "automatic":
+            # Already routed to a person: a disagreement is logged for that reviewer, never used to automate.
+            if judgment is None:
+                note = "The arbiter could not verify its citations."
+            elif judgment.decision == decision.decision:
+                note = f"The arbiter agreed ({judgment.decision}, confidence {judgment.confidence:g})."
+            else:
+                note = f"The arbiter disagreed: it judged {judgment.decision} (confidence {judgment.confidence:g})."
+            return {"decision": decision, "trace_detail": f"{decision.explanation} {note}", "trace_attempts": result.attempts}
         if judgment and judgment.decision == decision.decision and judgment.confidence >= 0.75:
             return {"decision": decision.model_copy(update={"confidence": round(decision.confidence * judgment.confidence, 4)}),
                     "trace_detail": decision.explanation, "trace_attempts": result.attempts}

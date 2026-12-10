@@ -2,6 +2,13 @@
 
 Every change made after looking at **dev** results. The test split is frozen (`evals/splits/test.sha256`) and was never run.
 
+## 2026-12-10: two-key arbiter on every route; info findings do not block (Phase 3.1)
+
+- **Seen on dev:** the 3–4 remaining misses (S01, S12, S15) were honest claims sent to `human_review` because the LLM arbiter read a logged `info` PARTS-MISMATCH as a reason not to confirm coverage.
+- **Change (specification failure, no evaluator):** the `Arbitrate` instructions now say that only `material` findings are contradictions and `info` findings never block an otherwise covered, consistent claim. The arbiter now also runs on review routes; there its verdict is logged for the reviewer and never changes the route (only the automatic route needs both keys).
+- **Result** (`make traces SPLIT=dev`, API, every model on, run `run-_m086idh`): **60/60** decision + route, automatic precision 28/28, fraud risk 60/60, $0.047 for the split. Arbiter agrees with the rules on 51/60. Disagreements, all overridden safely by the rules key: S04 ×4 (no collision coverage; arbiter does not confirm the exclusion, claim stays `not_covered`/automatic as R3 allows) and S02 ×3, S07 ×2 (rules say review, arbiter says covered; claim stays in review). Input for Phase 4.
+- **Photo dev** (`make traces SPLIT=photo/dev`, run `run-sbva_pk6`): **60/60**, automatic precision 28/28, fraud risk 60/60, $0.044.
+
 ## 2026-12-10: PARTS-MISMATCH on drawings is informational
 
 - **Seen on dev** (60 claims, API mode with every LLM agent on): 53/60 correct; automatic-route precision 23/23. All 7 errors were honest claims (S01 ×2, S02 ×2, S12, S15 ×2) sent to `fraud_review` by a material `PARTS-MISMATCH`.

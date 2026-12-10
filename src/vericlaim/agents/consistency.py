@@ -12,6 +12,7 @@ from dspy.utils.exceptions import DSPyError
 
 from vericlaim.agents.parts import PART_SIDES, Part, part_from_label
 from vericlaim.schemas import ConsistencyAssessment, Evidence, Finding
+from vericlaim import tracing
 
 VisualAudit = Callable[[list[Evidence]], Finding | None]
 AMOUNT_TOLERANCE = Decimal("0.05")
@@ -174,9 +175,9 @@ def dspy_visual_audit(lm: dspy.BaseLM) -> VisualAudit:
         compared = [item for item in evidences if item.evidence_id in {"ev-form-incident-description", "ev-pdf-damaged-parts"}]
         observations = json.dumps([{"id": item.evidence_id, "claim": item.claim} for item in [*compared, *visual]])
         try:
-            with dspy.context(lm=lm, adapter=dspy.JSONAdapter()):
-                verdict = predict(observations=observations).verdict
+            verdict = tracing.call("CompareDamage", predict, lm, observations=observations).verdict
         except (DSPyError, TimeoutError):
+            tracing.record_exception("visual audit")
             verdict = None
         if verdict == "consistent":
             return None
