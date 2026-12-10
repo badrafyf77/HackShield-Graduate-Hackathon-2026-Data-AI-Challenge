@@ -3,7 +3,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from vericlaim.agents.document import analyze_documents, extract_demo_estimate
+import pytest
+from dspy.utils import DummyLM
+
+from vericlaim.agents.document import DSPyEstimateExtractor, analyze_documents, extract_demo_estimate
 from vericlaim.intake import load_submissions, normalize_claim
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +42,8 @@ def test_dev_and_perturb_generation_is_deterministic_and_blind(tmp_path):
     assert any(label.get("evaluation_fixture") == "estimate_timeout" for label in _read(perturb, "labels"))
 
 
-def test_all_present_dev_estimates_extract_to_generated_values(tmp_path):
+@pytest.mark.parametrize("use_dspy", [False, True], ids=["offline", "dspy-fake"])
+def test_all_present_dev_estimates_extract_to_generated_values(tmp_path, use_dspy):
     subprocess.run([sys.executable, str(GENERATOR), "dev", "--output", str(tmp_path)], check=True, capture_output=True)
     dev = tmp_path / "dev"
     labels = {label["claim_id"]: label for label in _read(dev, "labels")}
@@ -49,7 +53,12 @@ def test_all_present_dev_estimates_extract_to_generated_values(tmp_path):
         if "estimate" not in label or label.get("error_state") == "invalid_input":
             continue
         claim = normalize_claim(submission)
-        result = analyze_documents(claim.attachments, extract_demo_estimate)
+        extractor = extract_demo_estimate
+        if use_dspy:
+            (attachment,) = [item for item in claim.attachments if item.kind == "pdf"]
+            fields = extract_demo_estimate(attachment.path.read_text(encoding="utf-8"))
+            extractor = DSPyEstimateExtractor(DummyLM([{"estimate": fields.model_dump()}]))
+        result = analyze_documents(claim.attachments, extractor)
         assert result.errors == []
         facts = {item.evidence_id: item.attributes for item in result.evidences}
         expected = label["estimate"]
