@@ -1,4 +1,4 @@
-.PHONY: demo test gen freeze-test verify-test
+.PHONY: demo test gen freeze-test verify-test fetch-models
 
 demo:
 	uv run --locked vericlaim data/synthetic-dataset
@@ -15,3 +15,6 @@ freeze-test:
 
 verify-test:
 	uv run --locked python evals/generator/freeze.py verify
+
+fetch-models:
+	uv run --locked python scripts/fetch_models.py
