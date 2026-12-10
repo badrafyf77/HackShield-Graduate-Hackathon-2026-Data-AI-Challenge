@@ -2933,6 +2933,7 @@ vision = [
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
@@ -2957,7 +2958,10 @@ requires-dist = [
 provides-extras = ["local-models", "vision", "fraud"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest" }]
+dev = [
+    { name = "pytest" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
+]
 
 [[package]]
 name = "websockets"

@@ -26,3 +26,7 @@ data/vehide_yolo/
 results/yolo/test_examples.png
 training/yolo_train_*_2026*.ipynb
 training/executed/
+
+# Reproducible evaluation payloads. Commit the frozen holdout manifest.
+/evals/splits/*
+!/evals/splits/test.sha256

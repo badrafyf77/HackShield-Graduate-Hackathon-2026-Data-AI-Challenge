@@ -4,17 +4,17 @@
 # The generator (B6) turns each scenario into concrete claim folders; every label below comes from this
 # spec and the contract (data/synthetic-dataset/contracts/auto-policy-synthetic.md), never from pipeline code.
 #
-# Routing policy (PLAN.md §1, written before any tuning), applied in this order:
+# Routing policy (PLAN_V2.md §3), applied in this order:
 #   R1 intake fails / out of domain        -> human_review, undetermined, error_state invalid_input
-#   R2 required evidence missing/unusable  -> human_review, undetermined, fraud_risk unknown, cite C-03
 #   R3 excluded on the declarant's own statement (materiality) -> automatic, not_covered, fraud_risk low
 #      (inconsistencies are still logged, but no money is paid so no fraud review; mirrors CLM-SYN-004)
+#   R2 required evidence missing/unusable  -> human_review, undetermined, fraud_risk unknown, cite C-03
 #   R4 material contradiction (C-04)       -> fraud_review, undetermined, fraud_risk high, cite C-01 + C-04
 #   R5 covered + consistent + confident    -> automatic, covered, amount = estimate - deductible, cite C-01 + C-05
 #   R6 anything else                       -> human_review
 #
 # Split sizes: dev = 4 claims per scenario (60), test = 8 per scenario (120) + ~15 hand-written by B.
-# Test uses a different seed, different text templates and a different LLM for narratives (PLAN.md §4).
+# Test uses a different seed and independently authored estimate and incident wording.
 
 version: 1
 
@@ -31,22 +31,21 @@ defaults:
     present: true
     amount_eur: {uniform_int: [900, 6500]}               # always > deductible + 200, so a covered claim pays out
     date_offset_days: {uniform_int: [0, 6]}              # estimate dated on or after the incident
-    damage_zone: {choice: [front_left_wing, front_left_door, rear_bumper, front_bumper, right_door, hood]}
+    damage_zone: {choice: [front_left_wing, front_left_door, rear_bumper, front_bumper, front_right_door, hood]}
   declared_amount: equal_to_estimate
   images:
     count: {uniform_int: [1, 3]}
     source: synthetic_svg                                # drawn SVG; the pipeline strips <title>/<desc>/<text>
     severity: moderate
   description_severity: moderate                         # wording of the free-text description
-  # Fields the fraud prior (artifacts/fraud) reads. Neutral, low-risk values everywhere, so the GBM never
-  # decides a label on its own; labels come only from the contract-level facts above.
+  # Measured on the exported bridge model with the four official policy profiles.
   history:
-    past_claims: {choice: [0, 0, 0, 1]}
-    police_report: {choice: [true, false]}
-    witness: {choice: [true, false]}
-    fault_policyholder: {choice: [true, false]}
-    accident_urban: {choice: [true, false]}
-    vehicle_age_years: {uniform_int: [1, 9]}
+    past_claims: 0
+    police_report: true
+    witness: false
+    fault_policyholder: false
+    accident_urban: true
+    vehicle_age_years: 4
     address_change_years: 10
     supplements: 0
 

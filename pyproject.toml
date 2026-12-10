@@ -20,7 +20,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "pytest",
+    "pyyaml>=6.0.4",
+]
 
 [project.scripts]
 vericlaim = "vericlaim.cli:main"
