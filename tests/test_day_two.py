@@ -170,3 +170,22 @@ def test_review_survives_reopening_database_and_writes_neutral_letter(tmp_path):
     evidence = json.loads((completed.parent / "evidence-store.json").read_text(encoding="utf-8"))
     assert evidence["fraud"]["risk_level"] == "unknown"
     assert any(item["attributes"].get("clause_id") == "C-03" for item in evidence["evidences"])
+
+
+def test_arbiter_is_not_run_on_a_claim_intake_rejected(tmp_path):
+    # taxonomy: arbiter-on-rejected-claim. R1 takes no coverage decision, so there is nothing to judge.
+    shutil.copytree(BATCH, tmp_path / "synthetic-dataset")
+    claims_path = tmp_path / "synthetic-dataset/claims.json"
+    claims = json.loads(claims_path.read_text(encoding="utf-8"))
+    claims_path.write_text(json.dumps([{**claims[0], "domain": "home"}]), encoding="utf-8")
+    submission = load_submissions(tmp_path / "synthetic-dataset", tmp_path)[0]
+
+    def never(store, feedback):
+        raise AssertionError("The arbiter was called on an invalid claim.")
+
+    schema = Draft202012Validator(json.loads(SCHEMA.read_text(encoding="utf-8")))
+    graph = build_graph(extract_demo_estimate, contract_index(), schema, arbitrate_store=BlindArbiter(never))
+    state = PipelineState.model_validate(graph.invoke({"submission": submission}))
+
+    assert state.decision.route == "human_review" and state.decision.citations == []
+    assert ErrorState.INVALID_INPUT in state.errors

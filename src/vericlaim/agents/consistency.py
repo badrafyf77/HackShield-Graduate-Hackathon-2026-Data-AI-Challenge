@@ -11,12 +11,11 @@ import dspy
 from dspy.utils.exceptions import DSPyError
 
 from vericlaim.agents.parts import PART_SIDES, Part, part_from_label
+from vericlaim.config import AMOUNT_TOLERANCE, VISION_CONFIDENCE
 from vericlaim.schemas import ConsistencyAssessment, Evidence, Finding
 from vericlaim import tracing
 
 VisualAudit = Callable[[list[Evidence]], Finding | None]
-AMOUNT_TOLERANCE = Decimal("0.05")
-VISION_CONFIDENCE = 0.7
 LATE_DECLARATION_DAYS = 30
 NEW_POLICY_DAYS = 14
 MAJOR_DAMAGE_WORDS = {

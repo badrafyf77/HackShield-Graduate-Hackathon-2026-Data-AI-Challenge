@@ -65,5 +65,11 @@ fix it in 5.2, no evaluator. **Yes → generalization failure**: it gets an eval
 | `vision-wrong-part` | **Generalization** | `DescribeDamage` defines the vehicle's own left/right, front by hood/grille, front door first, the left-facing default for plain profiles: what we want is said | Phase 6 evaluator: part accuracy vs `image_observations` (drawings and photos separately) |
 | `vision-wrong-severity` | **Generalization** | The signature defines none / minor / moderate / major. Photo labels come from mask-area thresholds the model cannot see, so part of this is label definition; it is still stated | Phase 6 evaluator: severity accuracy + confusion matrix (also task 3b.7 on photos) |
 
+**After 5.2–5.3 (2026-12-10):** all five specification modes are fixed; before/after counts are in
+`results/dev/changelog.md`. `arbiter-concludes-against-rules` fell from 115 to 24 of 212 claims. Its instructions now
+state the rules it still breaks, so **what remains is a generalization failure** and gets a Phase 6 evaluator, with
+`arbiter-citations-invalid`, `vision-wrong-part` and `vision-wrong-severity`. `exclusion-without-second-key` was
+settled by D7.
+
 **Order rule (§13.1):** 5.2–5.4 change prompts, rules and thresholds, i.e. tuning. They start only after the photo test
 (Phase 3b) is hashed and committed: done in deeb5da (`evals/splits/photo-test.sha256`), so 5.2 may start.

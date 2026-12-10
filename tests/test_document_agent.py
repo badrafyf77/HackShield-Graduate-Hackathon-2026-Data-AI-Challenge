@@ -155,3 +155,37 @@ def test_dspy_cannot_choose_between_conflicting_final_totals(tmp_path):
 
     assert output.errors == [ErrorState.EXTRACTION_FAILED]
     assert [item.evidence_id for item in output.evidences] == ["ev-pdf-estimate-date"]
+
+
+def test_quotes_read_back_with_a_normal_space_are_grounded_on_the_no_break_space_line(tmp_path):
+    # taxonomy: estimate-quote-not-verbatim. The estimate uses U+00A0 as thousands separator; the model returns U+0020.
+    path = tmp_path / "estimate.txt"
+    path.write_text("Total amount: 2\u00a0450,00 EUR\nEstimate date: 2026-11-18\nDamage location: front bumper\n", encoding="utf-8")
+    attachment = Attachment(kind="pdf", path=path, source_ref=path.name)
+    fake_lm = DummyLM([{"estimate": {
+        "amount": {"value": "2 450,00", "quote": "Total amount: 2 450,00 EUR"},
+        "estimate_date": {"value": "2026-11-18", "quote": "Estimate date: 2026-11-18"},
+        "damaged_parts": [{"value": "front bumper", "quote": "Damage location: front bumper"}],
+    }}])
+
+    output = analyze_documents([attachment], DSPyEstimateExtractor(fake_lm))
+
+    assert output.errors == []
+    evidence = {item.evidence_id: item for item in output.evidences}
+    assert evidence["ev-pdf-estimate-amount"].attributes["amount_eur"] == 2450.0
+    assert evidence["ev-pdf-estimate-amount"].claim == "Total amount: 2\u00a0450,00 EUR"  # the source line, verbatim
+    assert evidence["ev-pdf-damaged-parts"].attributes["parts"] == ["front bumper"]
+
+
+def test_a_changed_word_is_still_not_grounded(tmp_path):
+    path = tmp_path / "estimate.txt"
+    path.write_text("Total amount: 2\u00a0450,00 EUR\nEstimate date: 2026-11-18\n", encoding="utf-8")
+    attachment = Attachment(kind="pdf", path=path, source_ref=path.name)
+    fake_lm = DummyLM([{"estimate": {
+        "amount": {"value": "2 450,00", "quote": "Total: 2 450,00 EUR"},
+        "estimate_date": {"value": "2026-11-18", "quote": "Estimate date: 2026-11-18"},
+    }}])
+
+    output = analyze_documents([attachment], DSPyEstimateExtractor(fake_lm))
+
+    assert output.errors == [ErrorState.EXTRACTION_FAILED]

@@ -52,8 +52,10 @@ class ExtractRepairEstimate(dspy.Signature):
     TTC, Amount due and Total incl. VAT. Use only the final total in EUR,
     including its original decimal and thousands separators. Skip subtotals,
     pre-tax totals (HT), and tax lines. Copy the estimate date in its original
-    format, including French or English month names. Recognize parts under
-    Zone, Pièces, or Parts and copy each named part individually.
+    format, including French or English month names. Recognize damaged parts
+    under any of these labels: Damage location, Damaged parts, Parts, Zone,
+    Zones, Pièces, Pièces endommagées or Zones endommagées. Copy each named
+    part individually, with that labeled line as its quote.
     """
 
     text: str = dspy.InputField()
@@ -114,13 +116,25 @@ def _read_text(attachment: Attachment) -> str:
         return "\n".join(page.extract_text() or "" for page in PdfReader(stream).pages)
 
 
+def _plain(text: str) -> str:
+    # A no-break space (U+00A0, U+202F) read back as a normal space is not a change of wording: same rule as the arbiter.
+    return " ".join(text.split())
+
+
+def _source_line(field: QuotedValue, lines_by_plain: dict[str, str]) -> QuotedValue:
+    """Replace the model's quote by the source line it copies, compared after whitespace normalisation."""
+    line = lines_by_plain.get(_plain(field.quote))
+    return field.model_copy(update={"quote": line}) if line is not None else field
+
+
 def _grounded(field: QuotedValue, source_lines: set[str], labels: set[str]) -> bool:
     if not field.value.strip() or field.quote not in source_lines:
         return False
     label, value = _label_and_value(field.quote)
     if label not in labels:
         return False
-    pieces = value.split(field.value)
+    value, wanted = _plain(value), _plain(field.value)
+    pieces = value.split(wanted)
     for before, after in zip(pieces, pieces[1:]):
         if not before[-1:].isalnum() and not after[:1].isalnum():
             return True
@@ -182,6 +196,12 @@ def _document_totals(source_lines: set[str]) -> set[float]:
 def _estimate_evidence(extraction: EstimateExtraction, attachment: Attachment, text: str) -> AgentOutput:
     output = AgentOutput()
     source_lines = set(text.splitlines())
+    lines_by_plain = {_plain(line): line for line in source_lines}
+    extraction = EstimateExtraction(
+        amount=extraction.amount and _source_line(extraction.amount, lines_by_plain),
+        estimate_date=extraction.estimate_date and _source_line(extraction.estimate_date, lines_by_plain),
+        damaged_parts=[_source_line(part, lines_by_plain) for part in extraction.damaged_parts],
+    )
     valid_fields: dict[str, tuple[str | float, str]] = {}
     if extraction.amount and _grounded(extraction.amount, source_lines, TOTAL_LABELS):
         try:

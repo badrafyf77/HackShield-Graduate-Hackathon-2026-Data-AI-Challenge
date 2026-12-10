@@ -20,6 +20,7 @@ from vericlaim.agents.form import classify_incident, form_evidence
 from vericlaim.agents.fraud import rules_fraud, score_fraud as default_score_fraud, unknown_fraud
 from vericlaim.agents.image_input import ImageOutput, image_attachment_evidence
 from vericlaim.agents.letter import LetterWriter, draft_letter
+from vericlaim.config import CONFIDENCE_THRESHOLD
 from vericlaim.intake import ClaimSubmission, NormalizedClaim, intake_error_message, normalize_claim
 from vericlaim.retrieval import ClauseIndex
 from vericlaim.review import ReviewResponse, apply_review
@@ -184,6 +185,9 @@ def build_graph(
         decision = decide(state.store)
         if not arbitrate_store:
             return {"decision": decision, "trace_detail": decision.explanation}
+        if not any(item.evidence_id == "ev-form-incident-date" for item in state.store.evidences):
+            # R1: no coverage decision is taken on an invalid claim, so there is nothing for a second key to judge.
+            return {"decision": decision, "trace_detail": f"{decision.explanation} The arbiter was not run (R1)."}
         # Second key: runs on every route so traces show where the LLM and the rules disagree.
         result = arbitrate_store(state.store)
         judgment = result.judgment
@@ -196,13 +200,14 @@ def build_graph(
             else:
                 note = f"The arbiter disagreed: it judged {judgment.decision} (confidence {judgment.confidence:g})."
             return {"decision": decision, "trace_detail": f"{decision.explanation} {note}", "trace_attempts": result.attempts}
-        if judgment and judgment.decision == decision.decision and judgment.confidence >= 0.75:
+        if judgment and judgment.decision == decision.decision and judgment.confidence >= CONFIDENCE_THRESHOLD:
             return {"decision": decision.model_copy(update={"confidence": round(decision.confidence * judgment.confidence, 4)}),
                     "trace_detail": decision.explanation, "trace_attempts": result.attempts}
-        if decision.decision == "not_covered":
-            # R3 is determined by the cited declaration and policy. The second key is required for R5.
-            return {"decision": decision, "trace_detail": "The arbiter did not confirm the rule-based exclusion. " + decision.explanation,
-                    "trace_attempts": result.attempts}
+        if decision.decision == "not_covered" and judgment is not None:
+            # D7: an automatic refusal needs both keys too (PLAN_V2 §1, disagreement -> human review).
+            reason = "The arbiter did not confirm the rule-based exclusion."
+            return {**_reject(decision.claim_id, ErrorState.NEEDS_HUMAN_REVIEW, reason),
+                    "trace_detail": f"{reason} {decision.explanation}", "trace_attempts": result.attempts}
         if judgment is None:
             reason = "The arbiter could not verify its citations."
             return {**_reject(decision.claim_id, ErrorState.CITATION_INVALID, reason),

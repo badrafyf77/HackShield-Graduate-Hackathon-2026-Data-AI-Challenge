@@ -151,14 +151,13 @@ def test_adding_an_info_finding_preserves_status():
 
 
 
-def test_arbiter_disagreement_does_not_override_rule_based_exclusion():
+def test_arbiter_disagreement_on_an_exclusion_sends_the_claim_to_review():
     def disagree(serialized, _feedback):
         store = EvidenceStore.model_validate_json(serialized)
         return Judgment(decision="undetermined", confidence=0.9, grounds=[_ground(store, "C-04")])
 
     state = run_claim(position=3, arbitrate_store=BlindArbiter(disagree))
-    assert (state.decision.decision, state.decision.route) == ("not_covered", "automatic")
-    assert "TYPE-PARTS" in state.decision.explanation
+    assert (state.decision.decision, state.decision.route) == ("undetermined", "human_review")
     event = next(event for event in state.trace if event.node == "arbitrate")
     assert event.attempts == 1
     assert "did not confirm the rule-based exclusion" in event.detail

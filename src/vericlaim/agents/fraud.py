@@ -1,14 +1,9 @@
 """Combine audited findings and a capped statistical risk signal."""
 
+from vericlaim.config import FINDING_WEIGHTS, FRAUD_REVIEW_THRESHOLD, PRIOR_WEIGHT_CAP, SCORE_CAP
 from vericlaim.models.fraud_prior import calibrated_prior
 from vericlaim.schemas import ConsistencyAssessment, Evidence, FraudAssessment, FraudContribution, RiskLevel
 from vericlaim import tracing
-
-FRAUD_REVIEW_THRESHOLD = 0.70
-SCORE_CAP = 0.95
-PRIOR_WEIGHT_CAP = 0.35
-# Provisional rule weights, to be set on dev (Phase 4).
-FINDING_WEIGHTS = {"material": 0.6, "minor": 0.15}
 
 
 def noisy_or(contributions: list[FraudContribution]) -> float:

@@ -5,10 +5,9 @@ from decimal import Decimal
 
 from vericlaim.agents.arbiter import citation_index
 from vericlaim.agents.consistency import missing_evidence
-from vericlaim.agents.fraud import FRAUD_REVIEW_THRESHOLD
+from vericlaim.config import CONFIDENCE_THRESHOLD, FRAUD_REVIEW_THRESHOLD
 from vericlaim.schemas import Decision, Evidence, EvidenceStore
 
-CONFIDENCE_THRESHOLD = 0.75
 COLLISION_COVERAGE = {"collision_damage", "dommages collision"}
 
 # Policy rules below apply to the starter contract wording. Clause numbers

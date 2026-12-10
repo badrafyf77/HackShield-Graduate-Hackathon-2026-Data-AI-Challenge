@@ -35,8 +35,21 @@ class Arbitrate(dspy.Signature):
     applies even if repair evidence is missing or inconsistent. Otherwise
     cite C-04 for material contradictions and C-03 when evidence is missing. Only findings with
     severity "material" are contradictions. Findings with severity "info" are logged context for a
-    reviewer: they never block an otherwise covered, consistent claim. Use feedback to correct a
-    prior validation failure.
+    reviewer: they never block an otherwise covered, consistent claim.
+
+    Which decision to return, checked in this order:
+    1. The policy lacks the coverage for the incident type (for example no collision_damage for a
+       collision), the incident date is outside the policy period, or the incident type is
+       excluded (for example mechanical failure): not_covered, citing C-01 or C-02.
+    2. Damage evidence is missing or unusable (no image, no estimate, or an estimate whose amount or
+       date could not be verified): undetermined, citing C-03. Never covered or not_covered.
+    3. A material contradiction, or a fraud risk that needs review: undetermined, citing C-04.
+       Never not_covered: a contradiction is a reason to check, not a reason to refuse.
+    4. The incident type has no coverage clause in the contract (for example glass breakage):
+       undetermined.
+    5. Otherwise a collision with consistent evidence and a verified estimate: covered, citing
+       C-01 and C-05.
+    Use feedback to correct a prior validation failure.
     """
 
     evidence_store: str = dspy.InputField()
