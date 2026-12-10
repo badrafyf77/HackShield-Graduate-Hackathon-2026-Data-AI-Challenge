@@ -1,0 +1,882 @@
+[
+ {
+  "source_id": "vehide-val-02012020_083643image180641",
+  "file": "02012020_083643image180641.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "major",
+  "largest_area": 0.32229,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-02012020_122951image948882",
+  "file": "02012020_122951image948882.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   60,
+   801,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_left_door",
+  "severity": "moderate",
+  "largest_area": 0.0721,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-02012020_135936image322755",
+  "file": "02012020_135936image322755.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "side_window",
+  "severity": "moderate",
+  "largest_area": 0.17562,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-02012020_155819image242803",
+  "file": "02012020_155819image242803.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": true,
+  "zone": "front_left_wing",
+  "severity": "moderate",
+  "largest_area": 0.05994,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-03012020_092545image181685",
+  "file": "03012020_092545image181685.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.0659,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-03012020_094337image169947",
+  "file": "03012020_094337image169947.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.0068,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-03012020_100047image130662",
+  "file": "03012020_100047image130662.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.0039,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-04032020_100015image50222",
+  "file": "04032020_100015image50222.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.02353,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-06022020_102526image39353",
+  "file": "06022020_102526image39353.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "moderate",
+  "largest_area": 0.09643,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-07012020_161731image470912",
+  "file": "07012020_161731image470912.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_left_wing",
+  "severity": "moderate",
+  "largest_area": 0.0818,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-08012020_084520image391147",
+  "file": "08012020_084520image391147.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "hood",
+  "severity": "moderate",
+  "largest_area": 0.09753,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-08012020_092009image338692",
+  "file": "08012020_092009image338692.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.183,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-08012020_101943image449961",
+  "file": "08012020_101943image449961.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   61,
+   1066,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_right_door",
+  "severity": "moderate",
+  "largest_area": 0.11394,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-08012020_142739image90915",
+  "file": "08012020_142739image90915.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "front_right_door",
+  "severity": "minor",
+  "largest_area": 0.012,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-08012020_143206image725957",
+  "file": "08012020_143206image725957.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.10057,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-09102020_163337image393663",
+  "file": "09102020_163337image393663.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   61,
+   1066,
+   600
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "minor",
+  "largest_area": 0.00762,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-10012020_081810image832610",
+  "file": "10012020_081810image832610.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.00513,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-10012020_084654image908337",
+  "file": "10012020_084654image908337.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "hood",
+  "severity": "major",
+  "largest_area": 0.35451,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-10012020_091207image384695",
+  "file": "10012020_091207image384695.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.01981,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-10012020_110123image186584",
+  "file": "10012020_110123image186584.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "minor",
+  "largest_area": 0.03471,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-12102020_100954image849774",
+  "file": "12102020_100954image849774.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.02015,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-12102020_121156image335076",
+  "file": "12102020_121156image335076.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_left_wing",
+  "severity": "minor",
+  "largest_area": 0.02918,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-13012020_081029image940553",
+  "file": "13012020_081029image940553.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   615,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.07386,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-13012020_084215image438425",
+  "file": "13012020_084215image438425.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.00375,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-13012020_092915image913032",
+  "file": "13012020_092915image913032.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.08658,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-13012020_163720image415857",
+  "file": "13012020_163720image415857.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.13278,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-13102020_092448image271313",
+  "file": "13102020_092448image271313.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "windscreen",
+  "severity": "minor",
+  "largest_area": 0.01052,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-14012020_093712image37162",
+  "file": "14012020_093712image37162.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   771
+  ],
+  "flipped": false,
+  "zone": "rear_window",
+  "severity": "moderate",
+  "largest_area": 0.16011,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-14102020_110945image868653",
+  "file": "14102020_110945image868653.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.0464,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-15012020_091543image748202",
+  "file": "15012020_091543image748202.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "minor",
+  "largest_area": 0.02379,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-15102020_151627image978517",
+  "file": "15102020_151627image978517.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.1525,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-15122020_102551image291067",
+  "file": "15122020_102551image291067.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "side_window",
+  "severity": "moderate",
+  "largest_area": 0.1886,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-16012020_143809image265847",
+  "file": "16012020_143809image265847.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_left_door",
+  "severity": "moderate",
+  "largest_area": 0.08109,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-16072020_151823image663427",
+  "file": "16072020_151823image663427.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "moderate",
+  "largest_area": 0.21627,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-17012020_091601image108845",
+  "file": "17012020_091601image108845.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.10557,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-17012020_094716image358010",
+  "file": "17012020_094716image358010.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "hood",
+  "severity": "moderate",
+  "largest_area": 0.05879,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-19102020_105139image796193",
+  "file": "19102020_105139image796193.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "hood",
+  "severity": "moderate",
+  "largest_area": 0.08395,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-20012020_090913image103461",
+  "file": "20012020_090913image103461.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "moderate",
+  "largest_area": 0.17557,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-20012020_094119image264706",
+  "file": "20012020_094119image264706.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.0793,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-20012020_104750image78991",
+  "file": "20012020_104750image78991.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   1066,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.07885,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-20012020_150402image728999",
+  "file": "20012020_150402image728999.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   260,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "front_left_wing",
+  "severity": "moderate",
+  "largest_area": 0.05525,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-20012020_152249image343559",
+  "file": "20012020_152249image343559.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.09914,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-20102020_090951image696365",
+  "file": "20102020_090951image696365.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "rear_window",
+  "severity": "major",
+  "largest_area": 0.86027,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-21012020_104903image172712",
+  "file": "21012020_104903image172712.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_left_wing",
+  "severity": "moderate",
+  "largest_area": 0.08824,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-21102020_085723image552338",
+  "file": "21102020_085723image552338.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "major",
+  "largest_area": 0.278,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-22122020_151052image964902",
+  "file": "22122020_151052image964902.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.1969,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-24102020_085209image49908",
+  "file": "24102020_085209image49908.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.25377,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-28122020_100425image816438",
+  "file": "28122020_100425image816438.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.1658,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-30012020_141014image596212",
+  "file": "30012020_141014image596212.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   61,
+   1066,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.24058,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-30112020_115436image233229",
+  "file": "30112020_115436image233229.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.05624,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-30112020_115449image662246",
+  "file": "30112020_115449image662246.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "moderate",
+  "largest_area": 0.11665,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-31012020_095231image347014",
+  "file": "31012020_095231image347014.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   60,
+   800,
+   600
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.00272,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-31012020_102308image638819",
+  "file": "31012020_102308image638819.jpg",
+  "drawn": "bank of 2026-12-10 (seed 20261210)",
+  "crop": [
+   0,
+   151,
+   2016,
+   1512
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.0095,
+  "partition": "dev"
+ },
+ {
+  "source_id": "vehide-val-31012020_134335image662324",
+  "file": "31012020_134335image662324.jpg",
+  "drawn": "batch 2 (seed 20261212, moderate first)",
+  "crop": [
+   0,
+   122,
+   1632,
+   1224
+  ],
+  "flipped": false,
+  "zone": "rear_bumper",
+  "severity": "moderate",
+  "largest_area": 0.06791,
+  "partition": "test"
+ },
+ {
+  "source_id": "vehide-val-8951_8_36_25_0210AE3A",
+  "file": "8951_8_36_25_0210AE3A.jpg",
+  "drawn": "batch 1 (seed 20261211)",
+  "crop": [
+   0,
+   86,
+   650,
+   500
+  ],
+  "flipped": false,
+  "zone": "front_bumper",
+  "severity": "minor",
+  "largest_area": 0.00242,
+  "partition": "test"
+ }
+]

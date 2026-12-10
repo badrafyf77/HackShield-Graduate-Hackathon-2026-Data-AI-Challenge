@@ -84,11 +84,13 @@ def _run_detector(path: Path, index: int, damage: DamageDescription, output: Ima
         return {"detector": "unavailable"}
 
     severity = _mask_severity(detections)
+    vision_severity = damage.severity  # kept in the trace so the two models can be scored separately
     if detections:
         damage.damage_present = True
         damage.severity = severity
     return {
         "detector": "segmentation",
+        "vision_severity": vision_severity,
         "detector_severity": severity,
         "detections": [
             {"class": item.damage_class, "confidence": item.confidence, "area_ratio": item.area_ratio}

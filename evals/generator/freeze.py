@@ -25,19 +25,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("freeze", "verify"))
     parser.add_argument("--splits", type=Path, default=DEFAULT)
+    parser.add_argument("--split", choices=("test", "photo-test"),
+                        help="Freeze or verify one holdout. Without it, verify checks every holdout that has a manifest.")
     args = parser.parse_args()
-    path = args.splits / "test.sha256"
-    try:
-        actual = manifest(args.splits / "test")
-        if args.operation == "freeze" and not path.exists():
-            with path.open("xb") as file:
-                file.write(actual)
-        if path.read_bytes() != actual:
-            raise ValueError("The frozen holdout differs from the committed manifest.")
-    except (OSError, ValueError) as error:
-        parser.exit(1, f"{error}\n")
-    print(f"Frozen holdout verified: {len(actual.splitlines())} files")
-    print(f"Manifest SHA-256: {sha256(actual).hexdigest()}")
+    if args.operation == "freeze" and not args.split:
+        parser.error("freeze needs --split.")
+    names = [args.split] if args.split else [
+        name for name in ("test", "photo-test") if name == "test" or (args.splits / f"{name}.sha256").exists()]
+    for name in names:
+        path = args.splits / f"{name}.sha256"
+        try:
+            actual = manifest(args.splits / name)
+            if args.operation == "freeze" and not path.exists():
+                with path.open("xb") as file:
+                    file.write(actual)
+            if path.read_bytes() != actual:
+                raise ValueError(f"The frozen {name} split differs from the committed manifest.")
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"{error}\n")
+        print(f"Frozen {name} verified: {len(actual.splitlines())} files")
+        print(f"Manifest SHA-256: {sha256(actual).hexdigest()}")
 
 
 if __name__ == "__main__":

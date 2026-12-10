@@ -1,0 +1,2 @@
+# Hash manifests are compared byte for byte: never convert their line endings.
+*.sha256 text eol=lf

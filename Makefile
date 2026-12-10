@@ -46,6 +46,7 @@ traces:
 eval:
 	@test -d $(TRACES) || { echo "No traces for $(SPLIT). Run make traces SPLIT=$(SPLIT)." >&2; exit 1; }
 	uv run --locked python evals/traces.py $$(ls -td $(TRACES)/run-* | head -1) evals/splits/$(SPLIT)
+	@case "$(SPLIT)" in photo*) uv run --locked python evals/vision_metrics.py $$(ls -td $(TRACES)/run-* | head -1) evals/splits/$(SPLIT);; esac
 
 # Opens the newest export (or EXPORT=path/to/traces.jsonl) at http://127.0.0.1:8501.
 review:

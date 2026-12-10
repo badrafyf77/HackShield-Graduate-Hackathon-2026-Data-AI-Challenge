@@ -83,3 +83,36 @@ Sources, short names:
 - The rubric is checked against the organisers first (task 4.2): on CLM-SYN-001 … 004 it must give exactly their
   expected outcomes. If it does not, the **rubric** is wrong, not the case.
 - Unclear cases are **Defer**: decided together, turned into a rule here and logged in `decisions.md` (task 4.3).
+
+## 7. Photo labels (Phase 3b.3)
+
+Written before the photos were labelled, so a label follows a rule, not a feeling.
+
+**Severity** comes from the VehiDE ground-truth polygons, never from our models:
+
+| Severity | Rule |
+|---|---|
+| `minor` | largest annotated polygon < **0.0498** of the photo area |
+| `moderate` | 0.0498 ≤ largest polygon < **0.2718** |
+| `major` | largest polygon ≥ 0.2718 |
+
+- The cut points are `p40_moderate` and `p80_major` in `results/calibration/severity_thresholds.json`
+  (our VehiDE val split, not the test split; 40/40/20). Using the same cut points as the photo path means a photo
+  label and the pipeline measure severity on one scale.
+- "Photo area" is the image after the black letterbox padding is removed, before the top 10 % overlay band is cut.
+  A photo later cropped to hide a plate keeps the severity computed on the uncropped area.
+- "Major" therefore means "a large damaged area in view", not "structural": VehiDE has no severity labels, and
+  inventing a structural judgement per photo would be the feeling this rule replaces.
+
+**Zone** is set by eye: the panel that holds the largest annotated polygon, from the generator's panel list
+(`evals/generator/illustrations.py`). Left and right are the car's own sides (the driver's view): seen from the
+side, a car whose front points to the viewer's left shows its left side. A photo is **dropped**, not argued, when:
+the damage spans two panels, the panel is not in the list (rear doors, trunk lid, lamps, wheels, pillars), the
+side cannot be told, the vehicle is a truck or bus, or the damage is not clearly visible.
+
+**Mirroring.** A photo of a right-side door or wing may be flipped left to right to stand for the left-side panel
+(and the reverse). The flipped photo genuinely shows that panel; the manifest records `flipped: true`.
+
+**Redaction** (kept photos only): no readable licence plate (also not handwritten on the car), no person or body
+part, no burned-in phone number, e-mail, name or watermark. A photo may be cropped if the crop removes the problem
+and keeps the damage; every kept photo is re-checked at full size after the crop.

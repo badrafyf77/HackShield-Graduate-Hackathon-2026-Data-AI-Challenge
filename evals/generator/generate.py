@@ -6,6 +6,7 @@ import shutil
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
+from collections import Counter
 from random import Random
 from tempfile import TemporaryDirectory
 
@@ -65,7 +66,7 @@ def _photo_bank(path):
     for row in rows:
         source = (path.parent / row["file"]).resolve()
         if (row["vehide_split"] != "test" or row["redacted"] is not True or row["partition"] not in {"dev", "test"}
-                or row["zone"] not in PANELS or row["severity"] not in {"minor", "moderate"}
+                or row["zone"] not in PANELS or row["severity"] not in {"minor", "moderate", "major"}
                 or row["source_id"] in seen or not source.is_relative_to(path.parent)
                 or source.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"} or not source.is_file()):
             raise ValueError("Photo bank entries require distinct, locally redacted VehiDE test photos and valid metadata.")
@@ -79,7 +80,8 @@ def _photos(images, photo_bank, split, rng):
         return []
     candidates = [
         item for item in photo_bank
-        if item["partition"] == split and (images["severity"] == "from_mask_area" or item["severity"] == images["severity"])
+        if item["partition"] == split and item["severity"] == images["severity"]
+        or item["partition"] == split and images["severity"] == "from_mask_area" and item["severity"] != "major"
     ]
     if not candidates:
         return []
@@ -246,6 +248,83 @@ def _generate(work, split, photos):
     )
 
 
+PHOTO_TWIN_SEED = 392034
+MAX_PHOTO_USES = 3
+
+
+def _photo_twin(work, photos):
+    """Rebuild the frozen drawing test, prove it is byte-identical to the committed manifest, then swap every
+    damage drawing for a test-partition photo with the same zone and severity (PLAN_V2 3b.5). Claim ids, records
+    and decisions stay the same; only the images and image_observations change."""
+    from freeze import manifest
+
+    rebuild = work.parent / "rebuild"
+    rebuild.mkdir()
+    _generate(rebuild, "test", [])
+    if manifest(rebuild) != (ROOT / "evals/splits/test.sha256").read_bytes():
+        raise ValueError("The rebuilt test split differs from evals/splits/test.sha256.")
+    claims, policies, labels = (json.loads((rebuild / name).read_text(encoding="utf-8"))
+                                for name in ("claims.json", "policies.json", "labels.json"))
+    pool = [photo for photo in photos if photo["partition"] == "test"]
+    uses = {photo["source_id"]: 0 for photo in pool}
+    rng = Random(PHOTO_TWIN_SEED)
+
+    def damage_of(label):
+        return [index for index, image in enumerate(label["image_observations"])
+                if image["source"] == "synthetic_svg" and image.get("severity") not in (None, "none")]
+
+    def stratum(label):
+        first = label["image_observations"][damage_of(label)[0]]
+        return first["part"], first["severity"]
+
+    # Share each (zone, severity) stratum's photo budget (MAX_PHOTO_USES per photo) across its claims: a claim
+    # gets at most its fair share of distinct photos, at least one (decisions.md D6).
+    claims_per = Counter(stratum(label) for label in labels if damage_of(label))
+    photos_per = Counter((photo["zone"], photo["severity"]) for photo in pool)
+    cap = {key: max(1, min(photos_per[key], MAX_PHOTO_USES * photos_per[key] // claims_per[key])) for key in claims_per}
+    kept, counts = [], Counter()
+    for claim, policy, label in zip(claims, policies, labels, strict=True):
+        observations = label["image_observations"]
+        damage = damage_of(label)
+        if not damage:
+            counts["left out: no damage image"] += 1
+            continue
+        zone, severity = stratum(label)
+        matching = [photo for photo in pool if photo["zone"] == zone and photo["severity"] == severity
+                    and uses[photo["source_id"]] < MAX_PHOTO_USES]
+        if not matching:
+            label["photo_twin"] = "excluded: no matching photo"
+        else:
+            rng.shuffle(matching)
+            matching.sort(key=lambda photo: uses[photo["source_id"]])
+            chosen = matching[:min(len(damage), cap[zone, severity])]
+            for index, photo in zip(damage, chosen):
+                drawing = rebuild / claim["attachments"][index]
+                image = drawing.with_suffix(photo["path"].suffix.lower())
+                drawing.unlink()
+                shutil.copyfile(photo["path"], image)
+                claim["attachments"][index] = image.relative_to(rebuild).as_posix()
+                observations[index] = {"source": "vehide_test_photo", "source_id": photo["source_id"],
+                                       "part": zone, "severity": severity}
+                uses[photo["source_id"]] += 1
+            dropped = damage[len(chosen):]
+            for index in dropped:
+                (rebuild / claim["attachments"][index]).unlink()
+            claim["attachments"] = [path for index, path in enumerate(claim["attachments"]) if index not in dropped]
+            label["image_observations"] = [image for index, image in enumerate(observations) if index not in dropped]
+            label["photo_twin"] = "photo"
+            if dropped:
+                label["photo_twin_drawings_dropped"] = len(dropped)
+                counts["photo, fewer images"] += 1
+        counts[label["photo_twin"]] += 1
+        kept.append((claim, policy, label))
+        shutil.copytree(rebuild / "files" / claim["claim_id"], work / "files" / claim["claim_id"])
+    for name, column in zip(("claims.json", "policies.json", "labels.json"), zip(*kept, strict=True), strict=True):
+        _json(work / name, list(column))
+    counts["photos used"] = sum(1 for count in uses.values() if count)
+    return counts
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("splits", nargs="+", choices=tuple(SEEDS))
@@ -253,8 +332,25 @@ def main():
     parser.add_argument("--photo-bank", type=Path)
     parser.add_argument("--dev-seed", type=int,
                         help="Fresh dev claims for a second error-analysis pass (PLAN_V2 4.10). Dev only, into a new --output.")
+    parser.add_argument("--photo-twin", action="store_true",
+                        help="Write <output>/photo-test: the frozen test claims with real test-partition photos (PLAN_V2 3b.5).")
     args = parser.parse_args()
     output = args.output.resolve()
+    if args.photo_twin:
+        if args.splits != ["test"] or args.photo_bank is None:
+            parser.error("--photo-twin needs the test split and --photo-bank.")
+        target = output / "photo-test"
+        if target.exists():
+            parser.error("photo-test already exists. Use the freeze verifier or generate in a clean directory.")
+        output.mkdir(parents=True, exist_ok=True)
+        # Copied, not renamed: on Windows a scanner holding a fresh photo makes renaming the folder fail.
+        with TemporaryDirectory(prefix=".photo-test-", dir=output, ignore_cleanup_errors=True) as staging:
+            built = Path(staging) / "photo-test"
+            built.mkdir()
+            counts = _photo_twin(built, _photo_bank(args.photo_bank.resolve()))
+            shutil.copytree(built, target)
+        print("photo-test:", ", ".join(f"{key} {value}" for key, value in counts.items()))
+        return
     if args.dev_seed is not None:
         if set(args.splits) != {"dev"}:
             parser.error("--dev-seed only applies to the dev split.")

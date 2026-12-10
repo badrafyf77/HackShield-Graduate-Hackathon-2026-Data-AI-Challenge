@@ -9,7 +9,7 @@
 
 ## 0. Status
 
-**Phases 1, 2, 3 and 4: done** (3.10 optional, not done). Phase 3b still open.
+**Phases 1, 2, 3, 3b and 4: done** (3.10 optional, not done). Phase 3b closed on its cut line: 55 photos (17 dev, 38 test), 52 of 95 test claims photo-backed, frozen as `evals/splits/photo-test.sha256` (see `evals/README.md`).
 
 | Area | State |
 |---|---|
@@ -20,7 +20,7 @@
 | Documents | FR/EN estimate formats, quote grounding, "one final total" rule |
 | Consistency | Findings with codes and ev-ids (C04-DATE, C04-AMOUNT, C04-SEVERITY, NO-VISIBLE-DAMAGE, PARTS-MISMATCH, TYPE-PARTS, LATE-DECLARATION, POLICY-NEW). PARTS-MISMATCH on drawings is info only |
 | Fraud | Noisy-OR of findings + LightGBM prior (abstains without history, weight ≤ 0.35, own worker process), cap 0.95 |
-| Data | Splits `dev` (60), `test` (frozen, `evals/splits/test.sha256`), `perturb`; photo dev split from a 13-photo redacted VehiDE bank (`evals/README.md`). **Gap:** the frozen test has drawings only; Phase 3b adds a real-photo test split |
+| Data | Splits `dev` (60), `test` (frozen, `evals/splits/test.sha256`), `perturb`; `photo-test` (frozen, `evals/splits/photo-test.sha256`, 52 photo-backed claims); real-photo bank of 55 redacted VehiDE photos (`evals/photo_bank.json`, 17 dev / 38 test) |
 | Models | YOLO11s-seg weights on GitHub Release `vericlaim-yolo-v1` (`make fetch-models`); fraud model PR-AUC 0.203 [0.156–0.259], ROC-AUC 0.80 |
 | Tests | 213 green (with extras), 211 + 1 skipped without; official cases 4/4 offline and API |
 | Dev results (API, every model on, after 3.1) | SVG dev **60/60**, photo dev **60/60**; automatic-route precision 28/28 on both; fraud risk 60/60; ≈ $0.05 per 60-claim run. Arbiter agrees with the rules on 51/60 SVG dev claims; disagreements are overridden safely by the rules key (`results/dev/changelog.md`) |
@@ -28,7 +28,7 @@
 
 **LLM now:** DeepSeek V4.1 Flash on a self-hosted Modal endpoint (`LLM_API_BASE`, thinking off, `--extra selfhosted`); official cases 4/4.
 
-**Next:** Phase 3b (real-photo test set, must be frozen before Phase 5), then Phase 5 from `evals/analysis/taxonomy.md`. From Phase 3 on, evaluation follows the book method described in §4 ("How evaluation works").
+**Next:** Phase 5 from `evals/analysis/taxonomy.md` (5.1 done). From Phase 3 on, evaluation follows the book method described in §4 ("How evaluation works").
 
 ---
 
@@ -175,15 +175,17 @@ Error analysis is impossible today: `trace.jsonl` has the node, duration, errors
 
 | ✓ | # | Who | Task | Done when |
 |---|---|---|---|---|
-| ☐ | 3b.1 | B | **Draw ~200 candidate photos** from the VehiDE test split only (the YOLO test split, never trained on), spread across zones (front/rear bumper, doors, fenders, hood, trunk, lamps, glass) and mask sizes, not mostly front bumpers | Candidates listed with source ids |
-| ☐ | 3b.2 | B | **Redact by hand:** keep only photos with no readable licence plate, no person, no burned-in email or watermark (crop if that saves the photo). Keep them local, never in git | ≥ 60 usable photos |
-| ☐ | 3b.3 | A+B | **Label each photo** in the bank file: zone, severity (minor / moderate / major), is it one car, is the damage clearly visible. The severity rule is written in `evals/analysis/rubric.md` first (mask-area thresholds from `results/calibration/` + what counts as "major"), so labels follow a rule, not a feeling. Photos you two disagree on → dropped and logged, not argued | Bank file with zone + severity per photo; dropped photos listed with a reason |
-| ☐ | 3b.4 | B | **Partition the bank:** ~30 % `dev`, ~70 % `test`, stratified by zone and severity, fixed seed. The new dev photos also grow the photo dev split used in Phase 4 | ≥ 40 test photos, ≥ 15 dev photos |
-| ☐ | 3b.5 | B | **Generator option `--photo-twin`:** rebuild the frozen test claims (same seed, same claim ids and labels) and swap every damage drawing for a test-partition photo with the same zone and severity. Each photo used at most 3 times. The bank check in `generate.py` accepts only minor/moderate today: extend it to major. A claim with no matching photo keeps its drawing and is **excluded** from photo-test metrics (counted and reported). Claims without a damage image (mechanical, missing photos, corrupt) are left out of this split. Test: same claim ids and decisions as `test/`, only the images and `image_observations` differ | `evals/splits/photo-test/` with ≥ 70 of the 95 image-backed test claims photo-backed |
-| ☐ | 3b.6 | B | **Integrity:** `evals/splits/photo-test.sha256` (claims, labels, photo hashes) and the bank manifest (source ids, zone, severity, partition; no images) committed **before Phase 5 starts**; `make verify-test` checks both hashes. Nobody runs the pipeline on it before Phase 9 | Hash commit timestamp earlier than the first Phase 5 commit |
-| ☐ | 3b.7 | B | **Photo-level vision metrics** wired into `make eval SPLIT=photo-test`: zone accuracy, severity accuracy and confusion matrix for YOLO and for the vision LLM separately, against the 3b.3 labels; also run on the photo dev split | Runs on photo dev |
+| ✅ | 3b.1 | B | **Draw ~200 candidate photos** from the VehiDE test split only (the YOLO test split, never trained on), spread across zones (front/rear bumper, doors, fenders, hood, trunk, lamps, glass) and mask sizes, not mostly front bumpers | Candidates listed with source ids |
+| ✅ cut | 3b.2 | B | **Redact by hand:** keep only photos with no readable licence plate, no person, no burned-in email or watermark (crop if that saves the photo). Keep them local, never in git | ≥ 60 usable photos |
+| ✅ | 3b.3 | A+B | **Label each photo** in the bank file: zone, severity (minor / moderate / major), is it one car, is the damage clearly visible. The severity rule is written in `evals/analysis/rubric.md` first (mask-area thresholds from `results/calibration/` + what counts as "major"), so labels follow a rule, not a feeling. Photos you two disagree on → dropped and logged, not argued | Bank file with zone + severity per photo; dropped photos listed with a reason |
+| ✅ cut | 3b.4 | B | **Partition the bank:** ~30 % `dev`, ~70 % `test`, stratified by zone and severity, fixed seed. The new dev photos also grow the photo dev split used in Phase 4 | ≥ 40 test photos, ≥ 15 dev photos |
+| ✅ cut | 3b.5 | B | **Generator option `--photo-twin`:** rebuild the frozen test claims (same seed, same claim ids and labels) and swap every damage drawing for a test-partition photo with the same zone and severity. Each photo used at most 3 times. The bank check in `generate.py` accepts only minor/moderate today: extend it to major. A claim with no matching photo keeps its drawing and is **excluded** from photo-test metrics (counted and reported). Claims without a damage image (mechanical, missing photos, corrupt) are left out of this split. Test: same claim ids and decisions as `test/`, only the images and `image_observations` differ | `evals/splits/photo-test/` with ≥ 70 of the 95 image-backed test claims photo-backed |
+| ✅ | 3b.6 | B | **Integrity:** `evals/splits/photo-test.sha256` (claims, labels, photo hashes) and the bank manifest (source ids, zone, severity, partition; no images) committed **before Phase 5 starts**; `make verify-test` checks both hashes. Nobody runs the pipeline on it before Phase 9 | Hash commit timestamp earlier than the first Phase 5 commit |
+| ✅ | 3b.7 | B | **Photo-level vision metrics** wired into `make eval SPLIT=photo-test`: zone accuracy, severity accuracy and confusion matrix for YOLO and for the vision LLM separately, against the 3b.3 labels; also run on the photo dev split | Runs on photo dev |
 
 **Checkpoint P3b (13:00):** `photo-test/` generated and hashed; photo dev split regenerated with the new dev photos; `make eval SPLIT=photo` runs.
+
+**P3b reached on the cut line** ("✅ cut" = done, target not met, frozen as is): 55 usable photos (target 60), 38 test (40), 17 dev (15), 52 of 95 claims photo-backed (70). Doors, wings and hood are rare in VehiDE once plates, people and overlays are removed. Labels by B (with Claude Code) on the written rule, rubric.md §7: **A to review** the zone labels in `evals/photo_bank.json`. Photo budget rule: decisions.md D6.
 
 ### Phase 4: Analyze, error analysis (Thu 10:00–15:00)
 
