@@ -1,4 +1,6 @@
 import math
+import sys
+from importlib.util import find_spec
 
 import pytest
 
@@ -95,3 +97,13 @@ def test_missing_optional_model_falls_back_to_rules(monkeypatch):
     assert result.risk_level == "high"
     assert all(item.source == "rule" for item in result.contributions)
     assert "signal was unavailable" in result.signals[-1]
+
+
+@pytest.mark.skipif(find_spec("lightgbm") is None, reason="needs the fraud extra")
+def test_real_prior_never_loads_lightgbm_into_the_pipeline_process():
+    """LightGBM next to torch aborts the process on macOS (OMP Error #15), so it must stay in its worker."""
+    store = _store(0)
+    history = _form("claim-history", past_claims=2, police_report=False, fault_policyholder=True, vehicle_age_years=7)
+    result = score_fraud([*store.evidences, history], CLEAN)
+    assert 0 <= result.score <= 0.95
+    assert "lightgbm" not in sys.modules

@@ -1,8 +1,10 @@
 """Encode claim evidence for the calibrated LightGBM bridge model."""
 
 import json
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from functools import lru_cache
+from multiprocessing import get_context
 from pathlib import Path
 from typing import NamedTuple
 
@@ -77,17 +79,49 @@ def _features(items: dict[str, Evidence]) -> tuple[dict[str, float], list[str]]:
     return features, list(dict.fromkeys(sources))
 
 
+# LightGBM and torch (YOLO) each ship their own libomp; once both start in one process on macOS it aborts
+# (OMP Error #15). LightGBM therefore runs in a single spawned worker and never loads in the pipeline process.
+WORKER_TIMEOUT_S = 120
+
+
 @lru_cache(maxsize=1)
-def _load_prior():
+def _worker() -> ProcessPoolExecutor:
+    return ProcessPoolExecutor(max_workers=1, mp_context=get_context("spawn"))
+
+
+@lru_cache(maxsize=None)
+def _booster(file: str):
     from lightgbm import Booster
 
+    return Booster(model_file=file)
+
+
+def _booster_signature(file: str) -> tuple[list[str], list]:
+    model = _booster(file)
+    return model.feature_name(), model.pandas_categorical
+
+
+def _booster_predict(file: str, rows: list[list[float]], num_threads: int) -> list[float]:
+    return _booster(file).predict(np.array(rows), num_threads=num_threads).tolist()
+
+
+class _IsolatedBooster:
+    def __init__(self, file: str):
+        self.file = file
+
+    def predict(self, row: np.ndarray, *, num_threads: int) -> list[float]:
+        return _worker().submit(_booster_predict, self.file, row.tolist(), num_threads).result(timeout=WORKER_TIMEOUT_S)
+
+
+@lru_cache(maxsize=1)
+def _load_prior():
     manifest = json.loads((ARTIFACTS / "fraud_model_manifest.json").read_text(encoding="utf-8"))
     features = manifest["features"]
-    models = [Booster(model_file=str(ARTIFACTS / member["file"])) for member in manifest["members"]]
-    if not models or any(model.feature_name() != features or model.pandas_categorical != [list(POLICY_LEVELS)]
-                         for model in models):
+    files = [str(ARTIFACTS / member["file"]) for member in manifest["members"]]
+    signatures = [_worker().submit(_booster_signature, file).result(timeout=WORKER_TIMEOUT_S) for file in files]
+    if not files or any(names != features or categorical != [list(POLICY_LEVELS)] for names, categorical in signatures):
         raise ValueError("The statistical risk model does not match the bridge feature encoding.")
-    return manifest, models
+    return manifest, [_IsolatedBooster(file) for file in files]
 
 
 def calibrated_prior(evidences: list[Evidence]) -> Prior | None:
