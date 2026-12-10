@@ -100,7 +100,7 @@ def test_photo_detector_receives_original_and_reports_largest_mask(tmp_path, mon
     def detect(path):
         assert path == photo
         return [
-            yolo.Detection(damage_class="dent", confidence=0.89, area_ratio=0.12, bbox=(1, 2, 40, 45)),
+            yolo.Detection(damage_class="dent", confidence=0.89, area_ratio=0.3, bbox=(1, 2, 40, 45)),
             yolo.Detection(damage_class="scratch", confidence=0.8, area_ratio=0.001, bbox=(1, 2, 4, 5)),
         ]
 
@@ -108,7 +108,7 @@ def test_photo_detector_receives_original_and_reports_largest_mask(tmp_path, mon
     state = run_claim(analyze_images=analyze)
     (evidence,) = [ev for ev in state.store.evidences if ev.source_type == "image"]
     assert evidence.attributes["detections"] == [
-        {"class": "dent", "confidence": 0.89, "area_ratio": 0.12},
+        {"class": "dent", "confidence": 0.89, "area_ratio": 0.3},
         {"class": "scratch", "confidence": 0.8, "area_ratio": 0.001},
     ]
     assert evidence.attributes["detector_severity"] == evidence.attributes["severity"] == "major"

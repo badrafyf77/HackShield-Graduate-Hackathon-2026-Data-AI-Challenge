@@ -16,9 +16,10 @@ from vericlaim.models import yolo
 from vericlaim.schemas import AgentOutput, ErrorState, Evidence
 
 RASTER_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}
-# shortcut: Phase 4 sets the mask severity thresholds on dev data.
-MODERATE_MASK_AREA = 0.02
-MAJOR_MASK_AREA = 0.10
+# Calibrated on our VehiDE val split (never the test photos): VehiDE has no severity labels, so the largest
+# detected mask area is split 40/40/20 into minor/moderate/major (p40 = 0.05, p80 = 0.27, 230 photos).
+MODERATE_MASK_AREA = 0.05
+MAJOR_MASK_AREA = 0.27
 
 
 class ImageOutput(AgentOutput):

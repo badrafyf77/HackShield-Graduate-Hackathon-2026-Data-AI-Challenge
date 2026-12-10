@@ -16,3 +16,18 @@ uv run --locked --extra fraud vericlaim evals/splits/dev \
   --contract data/synthetic-dataset/contracts/auto-policy-synthetic.md \
   --output /tmp/vericlaim-dev
 ```
+
+## Photo bank used on 2026-12-10
+
+`data/vehide/photo_bank/` (gitignored) holds 13 photos, all `partition: dev`. Built like this:
+
+1. **Split membership.** The official VehiDE annotation files (`0Train_via_annos.json`, `0Val_via_annos.json`, from a public GitHub copy) give the official Val file, which is our YOLO **test** split (2,324 photos, never trained on).
+2. **Source.** The Hugging Face copy `thejashr/vehiDE_processed` (`archive.zip`), read with HTTP range requests, so only the chosen files were downloaded. 80 test photos drawn with `random.Random(20261210)`.
+3. **Redaction, checked by eye on every kept photo.** The copy claims plates are blurred, but several are not, and the overlays name the inspector. So: remove the letterbox padding, cut the top 10 % overlay band, and keep only photos with **no licence plate and no person** in view.
+4. **Labels by hand**, from the visible panel: zone (9 front bumper, 1 rear bumper, 1 front-left wing, 1 front-left door, 1 front-right door); severity minor (4) or moderate (9), judged by eye and independent of the detector, which agrees on 8/13.
+
+```bash
+uv run --locked python evals/generator/generate.py dev --output evals/splits/photo --photo-bank data/vehide/photo_bank/bank.json
+```
+
+This gives 60 dev claims, 6 of them with real photos (S15 ×4, S11 ×2), 10 images in total. The frozen test split is unchanged.

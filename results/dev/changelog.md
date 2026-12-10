@@ -14,3 +14,12 @@ Every change made after looking at **dev** results. The test split is frozen (`e
 
 - **Seen:** with the `vision` and `fraud` extras installed, a LightGBM prediction followed by a torch import aborts the process (`OMP: Error #15`, two libomp copies). A run with every model on would die on the first photo claim after a claim with history.
 - **Change:** the LightGBM prior runs in one spawned worker process (`models/fraud_prior.py`); the pipeline process never imports `lightgbm`. Same predictions (0.35 on the interface-test history before and after). No routing or threshold change.
+
+## 2026-12-10: real VehiDE photos, calibrated mask severity
+
+- **Change:** mask-area severity thresholds are now 0.05 (moderate) and 0.27 (major), down from the placeholders 0.02 and 0.10. They come from our VehiDE **val** split (`results/calibration/severity_thresholds.json`), not dev and not test.
+- **Photo bank:** 13 redacted VehiDE test-split photos; `evals/README.md` explains how they were chosen and redacted. Generated photo dev split (`evals/splits/photo/dev`): 60 claims, 6 of them with real photos.
+- **Run** (API mode, every LLM agent, `vision` and `fraud` extras together):
+  - 57/60 correct, automatic precision 25/25, fraud risk 60/60, no crash;
+  - 6/6 photo claims right: both S11 photo claims caught by C04-SEVERITY, all 4 S15 automatic;
+  - the 3 errors are the known arbiter refusals on drawings (S01 ×2, S12), all sent to human review.
