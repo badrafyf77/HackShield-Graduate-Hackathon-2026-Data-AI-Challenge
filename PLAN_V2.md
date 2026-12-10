@@ -210,7 +210,7 @@ Error analysis is impossible today: `trace.jsonl` has the node, duration, errors
 
 | Done | ID | Owner | Task | Done when |
 |---|---|---|---|---|
-| ☐ | 5.1 | A | For each failure mode ask **"did the prompt / signature / tool description / rule actually say what we wanted?"** No → **specification failure** (fix it, no evaluator). Yes → **generalization failure** (gets an evaluator in Phase 6). Mark each mode in `taxonomy.md` | Every mode marked spec or generalization |
+| ✅ | 5.1 | A | For each failure mode ask **"did the prompt / signature / tool description / rule actually say what we wanted?"** No → **specification failure** (fix it, no evaluator). Yes → **generalization failure** (gets an evaluator in Phase 6). Mark each mode in `taxonomy.md` | Every mode marked spec or generalization |
 | ☐ | 5.2 | A | Fix the specification failures: prompts, DSPy signature docstrings, field descriptions, rules. One entry per fix in `results/dev/changelog.md`: failure mode, cause, change | — |
 | ☐ | 5.3 | A | Rerun the same traces; prevalence before/after for each fix. A fix with no measured effect is not counted as a fix | Before/after table in the changelog |
 | ☐ | 5.4 | A | Set the knobs on dev and write them with their justification in `src/vericlaim/config.py`: amount tolerance (5 %), τ_fraud, noisy-OR weights, τ_conf, vision confidence floor. Severity area thresholds are already set on VehiDE val; move them there unchanged | Each knob has a value + reason |

@@ -48,3 +48,22 @@ intended perturbations above. 13 traces fail the rubric; 123 have at least one p
   exclusion". Drift in our first-pass reading, not in the pipeline.
 - **v2 change:** `arbiter-concludes-against-rules` is now read from the raw judgments (definition above). Applied to all
   220 traces: 14 first-pass labels gained this tag, none lost a tag. Labels carry `"taxonomy": "v2"`.
+
+## Specification or generalization? (task 5.1)
+
+Question for each mode: did the prompt / signature / rule actually say what we wanted? **No → specification failure**:
+fix it in 5.2, no evaluator. **Yes → generalization failure**: it gets an evaluator in Phase 6.
+
+| Mode | Verdict | What the spec says (or does not say) | 5.2 fix (specification only) |
+|---|---|---|---|
+| `estimate-quote-not-verbatim` | **Specification** (our grounding rule) | `ExtractRepairEstimate` asks for verbatim quotes, but our document grounding (`_grounded`, exact line membership) counts a no-break space vs a normal space as a different quote. The arbiter's own check (`arbiter._plain`) already says whitespace is "not a change of wording"; the document check never said so | Compare quotes and source lines after whitespace normalisation (same rule as `arbiter._plain`), and parse amounts with any space as thousands separator |
+| `type-parts-missed` | **Specification** (signature); root cause is in **document**, not consistency | The estimates say `Damage location:`. `PART_LABELS` accepts it, but the signature only names "Zone, Pièces, or Parts", and the model returned no parts at all, so TYPE-PARTS had nothing to compare | Name every label of `PART_LABELS` in the signature (Damage location, Damaged parts, Zones endommagées, …) |
+| `arbiter-concludes-against-rules` | **Specification** | `Arbitrate` says which clause to *cite* for missing evidence (C-03) and contradictions (C-04), but never which *decision* to return; nothing covers an incident type with no clause (glass, D1) or a policy without `collision_damage` (D2) | State §3 in the docstring: missing/unusable evidence → undetermined + C-03; material contradiction → undetermined + C-04; no clause for the incident type → undetermined; policy lacks the coverage or incident outside the dates → not_covered + C-01 |
+| `arbiter-on-rejected-claim` | **Specification** (graph rule) | `arbitrate` runs "on every route so traces show disagreements", but §3 R1 takes no decision on a rejected claim, so there is nothing to judge | Skip the arbiter when intake set `invalid_input` (log "not run: R1") |
+| `exclusion-without-second-key` | **Specification** (code vs plan) | Plan §1: both keys must agree **to automate**. `graph.py` requires the second key only for `covered` ("R3 is determined by the cited declaration and policy") | Decide in 5.2 after the arbiter fix is measured: follow §1 (disagreement → human_review) unless it breaks CLM-SYN-004; log as D7 (D6 is the photo-twin budget) |
+| `arbiter-citations-invalid` | **Generalization** (mostly) | The signature already says one ID per ground, verbatim quotes, the excerpt as the assertion. Feedback messages over dev + photo dev + seed 2: 21 "unknown citation / one ground per ID", 17 "quote does not support the assertion", 56 schema-order reminders: rules the spec states. 27 "an exclusion requires C-01 or C-02" come from `arbiter-concludes-against-rules` and should fall with its fix | None now; Phase 6 evaluator = the existing citation validator (attempts per claim, share failing after 3). Re-measure after 5.2 |
+| `vision-wrong-part` | **Generalization** | `DescribeDamage` defines the vehicle's own left/right, front by hood/grille, front door first, the left-facing default for plain profiles: what we want is said | Phase 6 evaluator: part accuracy vs `image_observations` (drawings and photos separately) |
+| `vision-wrong-severity` | **Generalization** | The signature defines none / minor / moderate / major. Photo labels come from mask-area thresholds the model cannot see, so part of this is label definition; it is still stated | Phase 6 evaluator: severity accuracy + confusion matrix (also task 3b.7 on photos) |
+
+**Order rule (§13.1):** 5.2–5.4 change prompts, rules and thresholds, i.e. tuning. They start only after the photo test
+(Phase 3b) is hashed and committed: done in deeb5da (`evals/splits/photo-test.sha256`), so 5.2 may start.
