@@ -1,9 +1,10 @@
 """Extract and ground repair estimate fields in TXT and PDF attachments."""
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from math import isfinite
 from typing import Protocol
+from unicodedata import combining, normalize
 
 import dspy
 from dspy.utils.exceptions import DSPyError
@@ -16,10 +17,14 @@ from vericlaim.schemas import AgentOutput, ErrorState, Evidence
 
 TOTAL_LABELS = {
     "total", "total amount", "estimate total", "repair total", "total incl. tax", "total including tax",
-    "grand total", "montant total", "total ttc", "montant total ttc", "total du devis",
+    "grand total", "montant total", "total ttc", "montant total ttc", "total du devis", "amount due",
+    "total incl vat", "total including vat",
 }
-DATE_LABELS = {"date", "estimate date", "quote date", "date issued", "date du devis", "date d'émission"}
-PART_LABELS = {"zone", "damaged parts", "pièces endommagées", "zones endommagées", "damage location"}
+DATE_LABELS = {"date", "estimate date", "quote date", "date issued", "date du devis", "date d'emission"}
+PART_LABELS = {"zone", "zones", "parts", "pieces", "damaged parts", "pieces endommagees", "zones endommagees",
+               "damage location"}
+FRENCH_MONTHS = "janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre".split()
+ENGLISH_MONTHS = "january february march april may june july august september october november december".split()
 
 
 class QuotedValue(BaseModel):
@@ -42,8 +47,12 @@ class ExtractRepairEstimate(dspy.Signature):
 
     Copy each value and its supporting quote verbatim from the text. Use the
     full labeled source line for each quote. Return null for absent fields.
-    Use the final total in EUR and copy only its numeric text. Skip subtotals
-    and tax lines. Use the estimate issue date in ISO format when present.
+    Recognize French and English labels, including Montant total TTC, Total
+    TTC, Amount due and Total incl. VAT. Use only the final total in EUR,
+    including its original decimal and thousands separators. Skip subtotals,
+    pre-tax totals (HT), and tax lines. Copy the estimate date in its original
+    format, including French or English month names. Recognize parts under
+    Zone, Pièces, or Parts and copy each named part individually.
     """
 
     text: str = dspy.InputField()
@@ -60,10 +69,14 @@ class DSPyEstimateExtractor:
             return self.predict(text=text).estimate
 
 
+def _normalize_words(value: str) -> str:
+    return "".join(char for char in normalize("NFKD", value.casefold()) if not combining(char))
+
+
 def _label_and_value(line: str) -> tuple[str, str]:
     label, separator, value = line.partition(":")
-    normalized = " ".join(label.casefold().replace("’", "'").split())
-    return normalized, value.strip() if separator else ""
+    normalized = _normalize_words(label).replace("’", "'").replace(".", "")
+    return " ".join(normalized.split()), value.strip() if separator else ""
 
 
 def _without_euros(value: str) -> str:
@@ -87,7 +100,7 @@ def extract_demo_estimate(text: str) -> EstimateExtraction:
         elif label in DATE_LABELS:
             extraction.estimate_date = QuotedValue(value=value, quote=line)
         elif label in PART_LABELS:
-            parts = value.replace(" and ", ",").replace(" et ", ",").split(",")
+            parts = value.replace(" and ", ",").replace(" et ", ",").replace(";", ",").split(",")
             extraction.damaged_parts.extend(
                 QuotedValue(value=part.strip(), quote=line) for part in parts if part.strip()
             )
@@ -141,6 +154,19 @@ def _parse_amount(value: str) -> float:
     return amount
 
 
+def _parse_date(value: str) -> date:
+    if "/" in value:
+        return datetime.strptime(value, "%d/%m/%Y").date()
+    parts = _normalize_words(value).replace(",", "").split()
+    if len(parts) == 3:
+        first, second, year = parts
+        if first in ENGLISH_MONTHS:
+            return date(int(year), ENGLISH_MONTHS.index(first) + 1, int(second))
+        if second in FRENCH_MONTHS:
+            return date(int(year), FRENCH_MONTHS.index(second) + 1, int(first))
+    return date.fromisoformat(value)
+
+
 def _document_totals(source_lines: set[str]) -> set[float]:
     totals = set()
     for line in source_lines:
@@ -159,7 +185,7 @@ def _estimate_evidence(extraction: EstimateExtraction, attachment: Attachment, t
     valid_fields: dict[str, tuple[str | float, str]] = {}
     if extraction.amount and _grounded(extraction.amount, source_lines, TOTAL_LABELS):
         try:
-            amount = _parse_amount(extraction.amount.value)
+            amount = _parse_amount(_without_euros(extraction.amount.value))
             total = _parse_amount(_without_euros(_label_and_value(extraction.amount.quote)[1]))
             if amount == total and _document_totals(source_lines) == {total}:
                 valid_fields["amount"] = (amount, extraction.amount.quote)
@@ -167,8 +193,8 @@ def _estimate_evidence(extraction: EstimateExtraction, attachment: Attachment, t
             pass
     if extraction.estimate_date and _grounded(extraction.estimate_date, source_lines, DATE_LABELS):
         try:
-            issue_date = date.fromisoformat(extraction.estimate_date.value)
-            if issue_date == date.fromisoformat(_label_and_value(extraction.estimate_date.quote)[1]):
+            issue_date = _parse_date(extraction.estimate_date.value)
+            if issue_date == _parse_date(_label_and_value(extraction.estimate_date.quote)[1]):
                 valid_fields["date"] = (issue_date.isoformat(), extraction.estimate_date.quote)
         except ValueError:
             pass

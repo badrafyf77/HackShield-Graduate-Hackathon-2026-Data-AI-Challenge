@@ -95,3 +95,63 @@ def test_conflicting_labeled_totals_withhold_amount(tmp_path):
 
     assert output.errors == [ErrorState.EXTRACTION_FAILED]
     assert [evidence.evidence_id for evidence in output.evidences] == ["ev-pdf-estimate-date"]
+
+
+@pytest.mark.parametrize("use_model", [False, True], ids=["offline", "dspy"])
+@pytest.mark.parametrize(("total", "date_line", "parts"), [
+    ("Montant total TTC: 1850 EUR", "Date du devis: 2026-11-18", "Zone: capot"),
+    ("Total TTC: 1 850,00 €", "Date: 18/11/2026", "Pieces: capot"),
+    ("Total: 1\u00a0850,00 €", "Date: 18 novembre 2026", "Pièces: capot"),
+    ("Amount due: 1\u202f850,00 €", "Estimate date: November 18, 2026", "Parts: capot"),
+    ("Total incl. VAT: 1,850.00 EUR", "Estimate date: 2026-11-18", "Damaged parts: capot"),
+    ("Total incl. VAT: EUR 1850", "Quote date: 18/11/2026", "Damage location: capot"),
+])
+def test_estimate_formats_preserve_verbatim_quotes(tmp_path, total, date_line, parts, use_model):
+    path = tmp_path / "estimate.txt"
+    path.write_text("\n".join(["Total HT: 1500 EUR", "Subtotal: 1500 EUR", total, date_line, parts]), encoding="utf-8")
+    attachment = Attachment(kind="pdf", path=path, source_ref=path.name)
+    extract = extract_demo_estimate
+    if use_model:
+        extract = DSPyEstimateExtractor(DummyLM([{"estimate": {
+            "amount": {"value": total.split(": ", 1)[1], "quote": total},
+            "estimate_date": {"value": date_line.split(": ", 1)[1], "quote": date_line},
+            "damaged_parts": [{"value": "capot", "quote": parts}],
+        }}]))
+
+    output = analyze_documents([attachment], extract)
+
+    assert output.errors == []
+    amount, issue_date, damaged = output.evidences
+    assert amount.attributes == {"amount_eur": 1850, "quote": total}
+    assert issue_date.attributes == {"estimate_date": "2026-11-18", "quote": date_line}
+    assert damaged.attributes == {"parts": ["capot"], "quotes": [parts]}
+
+
+@pytest.mark.parametrize(("month", "number"), [
+    ("janvier", 1), ("février", 2), ("mars", 3), ("avril", 4), ("mai", 5), ("juin", 6),
+    ("juillet", 7), ("août", 8), ("septembre", 9), ("octobre", 10), ("novembre", 11), ("décembre", 12),
+])
+def test_estimate_accepts_all_french_months(tmp_path, month, number):
+    path = tmp_path / "estimate.txt"
+    path.write_text(f"Total TTC: 1850 EUR\nDate du devis: 18 {month} 2026\n", encoding="utf-8")
+    attachment = Attachment(kind="pdf", path=path, source_ref=path.name)
+
+    output = analyze_documents([attachment], extract_demo_estimate)
+
+    assert output.errors == []
+    assert output.evidences[1].attributes["estimate_date"] == f"2026-{number:02d}-18"
+
+
+def test_dspy_cannot_choose_between_conflicting_final_totals(tmp_path):
+    path = tmp_path / "estimate.txt"
+    path.write_text("Amount due: EUR 1850\nTotal incl. VAT: 1500 EUR\nDate: 18/11/2026\n")
+    attachment = Attachment(kind="pdf", path=path, source_ref=path.name)
+    extract = DSPyEstimateExtractor(DummyLM([{"estimate": {
+        "amount": {"value": "1850", "quote": "Amount due: EUR 1850"},
+        "estimate_date": {"value": "18/11/2026", "quote": "Date: 18/11/2026"},
+    }}]))
+
+    output = analyze_documents([attachment], extract)
+
+    assert output.errors == [ErrorState.EXTRACTION_FAILED]
+    assert [item.evidence_id for item in output.evidences] == ["ev-pdf-estimate-date"]
