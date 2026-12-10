@@ -29,6 +29,10 @@ vericlaim = "vericlaim.cli:main"
 local-models = [
     "sentence-transformers>=6.3.0",
 ]
+vision = [
+    "numpy<2.4",
+    "ultralytics==8.3.40",
+]
 
 [build-system]
 requires = ["hatchling"]
