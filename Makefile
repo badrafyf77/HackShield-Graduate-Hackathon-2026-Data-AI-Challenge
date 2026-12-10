@@ -1,4 +1,4 @@
-.PHONY: demo test gen
+.PHONY: demo test gen freeze-test verify-test
 
 demo:
 	uv run --locked vericlaim data/synthetic-dataset
@@ -8,3 +8,10 @@ test:
 
 gen:
 	uv run --locked python evals/generator/generate.py dev perturb
+
+freeze-test:
+	@if [ ! -d evals/splits/test ]; then uv run --locked python evals/generator/generate.py test; fi
+	uv run --locked python evals/generator/freeze.py freeze
+
+verify-test:
+	uv run --locked python evals/generator/freeze.py verify
