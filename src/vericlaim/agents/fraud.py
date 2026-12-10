@@ -1,9 +1,11 @@
-"""Risk scoring over audited findings. B replaces `score_fraud` (adds the GBM prior); the graph does not change."""
+"""Combine audited findings and a capped statistical risk signal."""
 
+from vericlaim.models.fraud_prior import calibrated_prior
 from vericlaim.schemas import ConsistencyAssessment, Evidence, FraudAssessment, FraudContribution, RiskLevel
 
 FRAUD_REVIEW_THRESHOLD = 0.70
 SCORE_CAP = 0.95
+PRIOR_WEIGHT_CAP = 0.35
 # Provisional rule weights, to be set on dev (Phase 4).
 FINDING_WEIGHTS = {"material": 0.6, "minor": 0.15}
 
@@ -34,13 +36,23 @@ def rules_fraud(evidences: list[Evidence], consistency: ConsistencyAssessment) -
 
 
 def score_fraud(evidences: list[Evidence], consistency: ConsistencyAssessment) -> FraudAssessment:
-    """Noisy-OR over material findings (rule) and the GBM prior (model, only if ev-form-claim-history exists).
-    Contributions listed; score capped at 0.95. Raises nothing: on model error, returns the rules-only
-    assessment and adds a signal saying the prior was unavailable.
-
-    Stub: rules only until B wires the GBM prior.
-    """
-    return rules_fraud(evidences, consistency)
+    assessment = rules_fraud(evidences, consistency)
+    try:
+        prior = calibrated_prior(evidences)
+    except (ImportError, OSError, ValueError, RuntimeError, KeyError, TypeError):
+        return assessment.model_copy(update={
+            "signals": [*assessment.signals, "The statistical risk signal was unavailable. The rule assessment was used."],
+        })
+    if prior is None or prior.probability < prior.threshold:
+        return assessment
+    contribution = FraudContribution(
+        signal="Claim history and policy features raised the statistical risk signal.",
+        weight=min(PRIOR_WEIGHT_CAP, prior.probability), source="model", evidence_ids=prior.evidence_ids,
+    )
+    contributions = [*assessment.contributions, contribution]
+    score = noisy_or(contributions)
+    return FraudAssessment(score=score, signals=[item.signal for item in contributions],
+                           risk_level=risk_level(score, consistency), contributions=contributions)
 
 
 def unknown_fraud(reason: str) -> FraudAssessment:
