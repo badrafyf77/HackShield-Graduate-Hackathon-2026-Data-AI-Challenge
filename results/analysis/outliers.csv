@@ -1,0 +1,70 @@
+measure,value,fence_low,fence_high,split,claim_id,scenario_id,correct,first_error,case_dir
+latency_ms,32865.1,-660.05,14532.55,dev,CLM-2F30FCA812A0063D0E8E,S04,True,,results\traces\dev\run-ttkfpgvp\CLM-2F30FCA812A0063D0E8E
+latency_ms,14957.3,-660.05,14532.55,perturb,CLM-1A895CEC725FBE01DC85,S01,False,,results\traces\perturb\run-lddb43dr\CLM-1A895CEC725FBE01DC85
+latency_ms,14944.3,-660.05,14532.55,perturb,CLM-46CB54F64575F1B64A52,S01,True,,results\traces\perturb\run-lddb43dr\CLM-46CB54F64575F1B64A52
+latency_ms,20249.1,-660.05,14532.55,photo-dev,CLM-006C4F801A5F779268C8,S10,True,,results\traces\photo-dev\run-3jnce7br\CLM-006C4F801A5F779268C8
+latency_ms,43820.4,-660.05,14532.55,photo-dev,CLM-2F30FCA812A0063D0E8E,S04,True,arbitrate: arbiter: Actual output fields parsed from the LM response: [],results\traces\photo-dev\run-3jnce7br\CLM-2F30FCA812A0063D0E8E
+latency_ms,15695.7,-660.05,14532.55,photo-dev,CLM-4AEF416FD45896DBF655,S15,True,,results\traces\photo-dev\run-3jnce7br\CLM-4AEF416FD45896DBF655
+latency_ms,79567.5,-660.05,14532.55,photo-dev,CLM-B2A483657DA321BC5276,S15,True,,results\traces\photo-dev\run-3jnce7br\CLM-B2A483657DA321BC5276
+latency_ms,16611.4,-660.05,14532.55,photo-dev,CLM-C9C35B717E24D2DA443A,S11,True,,results\traces\photo-dev\run-3jnce7br\CLM-C9C35B717E24D2DA443A
+latency_ms,15004.6,-660.05,14532.55,estimate_malformed,CLM-AA85E3C566DC99BCBF13,S01,True,document: estimate extraction: Expected to find output fields in the LM response: [estimate],results\traces\perturb-fixtures\estimate_malformed\run-z5d__2k_\CLM-AA85E3C566DC99BCBF13
+latency_ms,35967.4,-660.05,14532.55,dev-seed2,CLM-6258F68E77D4920A8F01,S04,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-6258F68E77D4920A8F01
+latency_ms,17866.7,-660.05,14532.55,dev-seed2,CLM-77F2309DE79ACE8383A2,S13b,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-77F2309DE79ACE8383A2
+regenerations,1,0.0,0.0,dev,CLM-006C4F801A5F779268C8,S10,True,,results\traces\dev\run-ttkfpgvp\CLM-006C4F801A5F779268C8
+regenerations,1,0.0,0.0,dev,CLM-1D538B66DC44EF066D51,S06,True,,results\traces\dev\run-ttkfpgvp\CLM-1D538B66DC44EF066D51
+regenerations,2,0.0,0.0,dev,CLM-2F3F9521B3623FE3B6D9,S14,True,intake: invalid_input,results\traces\dev\run-ttkfpgvp\CLM-2F3F9521B3623FE3B6D9
+regenerations,2,0.0,0.0,dev,CLM-66F4759B6268B4053AFF,S14,True,intake: invalid_input,results\traces\dev\run-ttkfpgvp\CLM-66F4759B6268B4053AFF
+regenerations,2,0.0,0.0,dev,CLM-735D1920EB4B84ACF1D9,S14,True,intake: invalid_input,results\traces\dev\run-ttkfpgvp\CLM-735D1920EB4B84ACF1D9
+regenerations,2,0.0,0.0,dev,CLM-74BCFC92238EB5767BFE,S11,True,,results\traces\dev\run-ttkfpgvp\CLM-74BCFC92238EB5767BFE
+regenerations,1,0.0,0.0,dev,CLM-8C21AFBE9C7787C3D4DF,S11,True,,results\traces\dev\run-ttkfpgvp\CLM-8C21AFBE9C7787C3D4DF
+regenerations,1,0.0,0.0,dev,CLM-9478A3BC503E9F70D8B3,S04,True,document: extraction_failed,results\traces\dev\run-ttkfpgvp\CLM-9478A3BC503E9F70D8B3
+regenerations,1,0.0,0.0,dev,CLM-C422A7B3ACF24F86B456,S09,False,document: extraction_failed,results\traces\dev\run-ttkfpgvp\CLM-C422A7B3ACF24F86B456
+regenerations,2,0.0,0.0,dev,CLM-D93C80EBB320DC45B9FB,S14,True,intake: invalid_input,results\traces\dev\run-ttkfpgvp\CLM-D93C80EBB320DC45B9FB
+regenerations,1,0.0,0.0,dev,CLM-FBF3D2051EE549C94B15,S06,True,arbitrate: arbiter: Actual output fields parsed from the LM response: [],results\traces\dev\run-ttkfpgvp\CLM-FBF3D2051EE549C94B15
+regenerations,2,0.0,0.0,dev,CLM-FE3081B4E8F30CF929D6,S11,True,,results\traces\dev\run-ttkfpgvp\CLM-FE3081B4E8F30CF929D6
+regenerations,2,0.0,0.0,perturb,CLM-2E041E00AC0E670A143B,S01,True,intake: invalid_input,results\traces\perturb\run-lddb43dr\CLM-2E041E00AC0E670A143B
+regenerations,2,0.0,0.0,perturb,CLM-4A4C8960147D62AA3E77,S01,True,intake: invalid_input,results\traces\perturb\run-lddb43dr\CLM-4A4C8960147D62AA3E77
+regenerations,1,0.0,0.0,perturb,CLM-7C6C8EF90A2D7E8CE7F3,S01,True,image: image reader: PIL.UnidentifiedImageError: cannot identify image file 'D:\\projects\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\evals\\splits\\perturb\\files\\CLM-7C6C8EF90A2D7E8CE7F3\\image-1.png',results\traces\perturb\run-lddb43dr\CLM-7C6C8EF90A2D7E8CE7F3
+regenerations,1,0.0,0.0,perturb,CLM-8B34B5D37A32993A2FCB,S01,True,image: image reader: PIL.UnidentifiedImageError: cannot identify image file 'D:\\projects\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\evals\\splits\\perturb\\files\\CLM-8B34B5D37A32993A2FCB\\image-1.png',results\traces\perturb\run-lddb43dr\CLM-8B34B5D37A32993A2FCB
+regenerations,2,0.0,0.0,perturb,CLM-ACD31747B99EB8AE5EAB,S01,True,intake: invalid_input,results\traces\perturb\run-lddb43dr\CLM-ACD31747B99EB8AE5EAB
+regenerations,1,0.0,0.0,perturb,CLM-C1F814E9CEBE9D1C980F,S01,True,document: extraction_failed,results\traces\perturb\run-lddb43dr\CLM-C1F814E9CEBE9D1C980F
+regenerations,1,0.0,0.0,perturb,CLM-DB19C8259E809C3FA71D,S01,False,document: extraction_failed,results\traces\perturb\run-lddb43dr\CLM-DB19C8259E809C3FA71D
+regenerations,2,0.0,0.0,perturb,CLM-F3CB6085635CF92C0D07,S01,True,intake: invalid_input,results\traces\perturb\run-lddb43dr\CLM-F3CB6085635CF92C0D07
+regenerations,1,0.0,0.0,photo-dev,CLM-2F30FCA812A0063D0E8E,S04,True,arbitrate: arbiter: Actual output fields parsed from the LM response: [],results\traces\photo-dev\run-3jnce7br\CLM-2F30FCA812A0063D0E8E
+regenerations,2,0.0,0.0,photo-dev,CLM-2F3F9521B3623FE3B6D9,S14,True,intake: invalid_input,results\traces\photo-dev\run-3jnce7br\CLM-2F3F9521B3623FE3B6D9
+regenerations,1,0.0,0.0,photo-dev,CLM-4AEF416FD45896DBF655,S15,True,,results\traces\photo-dev\run-3jnce7br\CLM-4AEF416FD45896DBF655
+regenerations,1,0.0,0.0,photo-dev,CLM-662C0E622D3DDB152FE9,S08,True,image: image reader: PIL.UnidentifiedImageError: cannot identify image file 'D:\\projects\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\evals\\splits\\photo\\dev\\files\\CLM-662C0E622D3DDB152FE9\\image-1.png',results\traces\photo-dev\run-3jnce7br\CLM-662C0E622D3DDB152FE9
+regenerations,2,0.0,0.0,photo-dev,CLM-7106EFB7A65B4A7019DC,S10,True,,results\traces\photo-dev\run-3jnce7br\CLM-7106EFB7A65B4A7019DC
+regenerations,2,0.0,0.0,photo-dev,CLM-735D1920EB4B84ACF1D9,S14,True,intake: invalid_input,results\traces\photo-dev\run-3jnce7br\CLM-735D1920EB4B84ACF1D9
+regenerations,1,0.0,0.0,photo-dev,CLM-74BCFC92238EB5767BFE,S11,True,,results\traces\photo-dev\run-3jnce7br\CLM-74BCFC92238EB5767BFE
+regenerations,2,0.0,0.0,photo-dev,CLM-7F214D61422B5D4634E2,S05,True,,results\traces\photo-dev\run-3jnce7br\CLM-7F214D61422B5D4634E2
+regenerations,1,0.0,0.0,photo-dev,CLM-8180AA9AF3D10F2A94DB,S07,True,,results\traces\photo-dev\run-3jnce7br\CLM-8180AA9AF3D10F2A94DB
+regenerations,1,0.0,0.0,photo-dev,CLM-8AA004631F1B8D351F5D,S10,True,arbitrate: arbiter: Actual output fields parsed from the LM response: [],results\traces\photo-dev\run-3jnce7br\CLM-8AA004631F1B8D351F5D
+regenerations,1,0.0,0.0,photo-dev,CLM-C422A7B3ACF24F86B456,S09,False,document: extraction_failed,results\traces\photo-dev\run-3jnce7br\CLM-C422A7B3ACF24F86B456
+regenerations,1,0.0,0.0,photo-dev,CLM-D74E1C2B32FF4430EEBE,S09,True,,results\traces\photo-dev\run-3jnce7br\CLM-D74E1C2B32FF4430EEBE
+regenerations,2,0.0,0.0,photo-dev,CLM-D93C80EBB320DC45B9FB,S14,True,intake: invalid_input,results\traces\photo-dev\run-3jnce7br\CLM-D93C80EBB320DC45B9FB
+regenerations,1,0.0,0.0,photo-dev,CLM-E97DAF586D9B617C4267,S10,True,,results\traces\photo-dev\run-3jnce7br\CLM-E97DAF586D9B617C4267
+regenerations,2,0.0,0.0,photo-dev,CLM-FE3081B4E8F30CF929D6,S11,True,arbitrate: arbiter: Actual output fields parsed from the LM response: [],results\traces\photo-dev\run-3jnce7br\CLM-FE3081B4E8F30CF929D6
+regenerations,2,0.0,0.0,estimate_malformed,CLM-B1B4924F50CEA9FDD1F0,S01,True,document: estimate extraction: Expected to find output fields in the LM response: [estimate],results\traces\perturb-fixtures\estimate_malformed\run-z5d__2k_\CLM-B1B4924F50CEA9FDD1F0
+regenerations,2,0.0,0.0,dev-seed2,CLM-1450D12442B379414115,S14,True,intake: invalid_input,results\traces\dev-seed2\run-c6z9uka5\CLM-1450D12442B379414115
+regenerations,1,0.0,0.0,dev-seed2,CLM-1A5CDC1CABFA785D8A56,S10,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-1A5CDC1CABFA785D8A56
+regenerations,1,0.0,0.0,dev-seed2,CLM-1C1061118984864386D3,S11,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-1C1061118984864386D3
+regenerations,2,0.0,0.0,dev-seed2,CLM-22591012B6616442553B,S14,True,intake: invalid_input,results\traces\dev-seed2\run-c6z9uka5\CLM-22591012B6616442553B
+regenerations,2,0.0,0.0,dev-seed2,CLM-57912EE9C7004A212E6B,S14,True,intake: invalid_input,results\traces\dev-seed2\run-c6z9uka5\CLM-57912EE9C7004A212E6B
+regenerations,1,0.0,0.0,dev-seed2,CLM-5B5645942C713019B9D3,S02,True,arbitrate: arbiter: Actual output fields parsed from the LM response: [],results\traces\dev-seed2\run-c6z9uka5\CLM-5B5645942C713019B9D3
+regenerations,1,0.0,0.0,dev-seed2,CLM-5F8EED918CDBCFCE91FC,S07,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-5F8EED918CDBCFCE91FC
+regenerations,2,0.0,0.0,dev-seed2,CLM-7C476DA34574ADA93503,S14,True,intake: invalid_input,results\traces\dev-seed2\run-c6z9uka5\CLM-7C476DA34574ADA93503
+regenerations,1,0.0,0.0,dev-seed2,CLM-9302559299B966DA9394,S08,True,image: image reader: PIL.UnidentifiedImageError: cannot identify image file 'D:\\projects\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\evals\\splits\\seed2\\dev\\files\\CLM-9302559299B966DA9394\\image-1.png',results\traces\dev-seed2\run-c6z9uka5\CLM-9302559299B966DA9394
+regenerations,1,0.0,0.0,dev-seed2,CLM-C3B25BBC84B96C88E261,S09,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-C3B25BBC84B96C88E261
+regenerations,2,0.0,0.0,dev-seed2,CLM-CE88B791E09EA07A3691,S11,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-CE88B791E09EA07A3691
+regenerations,1,0.0,0.0,dev-seed2,CLM-D18566E0BF078722C39D,S08,True,document: extraction_failed,results\traces\dev-seed2\run-c6z9uka5\CLM-D18566E0BF078722C39D
+regenerations,1,0.0,0.0,dev-seed2,CLM-FF28C92EA2C3272F36B7,S09,False,document: extraction_failed,results\traces\dev-seed2\run-c6z9uka5\CLM-FF28C92EA2C3272F36B7
+llm_calls,7,2.5,6.5,dev,CLM-006C4F801A5F779268C8,S10,True,,results\traces\dev\run-ttkfpgvp\CLM-006C4F801A5F779268C8
+llm_calls,7,2.5,6.5,dev,CLM-74BCFC92238EB5767BFE,S11,True,,results\traces\dev\run-ttkfpgvp\CLM-74BCFC92238EB5767BFE
+llm_calls,7,2.5,6.5,dev,CLM-FE3081B4E8F30CF929D6,S11,True,,results\traces\dev\run-ttkfpgvp\CLM-FE3081B4E8F30CF929D6
+llm_calls,2,2.5,6.5,photo-dev,CLM-66F4759B6268B4053AFF,S14,True,intake: invalid_input,results\traces\photo-dev\run-3jnce7br\CLM-66F4759B6268B4053AFF
+llm_calls,7,2.5,6.5,photo-dev,CLM-7106EFB7A65B4A7019DC,S10,True,,results\traces\photo-dev\run-3jnce7br\CLM-7106EFB7A65B4A7019DC
+llm_calls,7,2.5,6.5,photo-dev,CLM-FE3081B4E8F30CF929D6,S11,True,arbitrate: arbiter: Actual output fields parsed from the LM response: [],results\traces\photo-dev\run-3jnce7br\CLM-FE3081B4E8F30CF929D6
+llm_calls,7,2.5,6.5,estimate_malformed,CLM-B1B4924F50CEA9FDD1F0,S01,True,document: estimate extraction: Expected to find output fields in the LM response: [estimate],results\traces\perturb-fixtures\estimate_malformed\run-z5d__2k_\CLM-B1B4924F50CEA9FDD1F0
+llm_calls,7,2.5,6.5,dev-seed2,CLM-1A5CDC1CABFA785D8A56,S10,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-1A5CDC1CABFA785D8A56
+llm_calls,7,2.5,6.5,dev-seed2,CLM-CE88B791E09EA07A3691,S11,True,,results\traces\dev-seed2\run-c6z9uka5\CLM-CE88B791E09EA07A3691

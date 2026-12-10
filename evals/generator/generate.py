@@ -251,8 +251,16 @@ def main():
     parser.add_argument("splits", nargs="+", choices=tuple(SEEDS))
     parser.add_argument("--output", type=Path, default=ROOT / "evals/splits")
     parser.add_argument("--photo-bank", type=Path)
+    parser.add_argument("--dev-seed", type=int,
+                        help="Fresh dev claims for a second error-analysis pass (PLAN_V2 4.10). Dev only, into a new --output.")
     args = parser.parse_args()
     output = args.output.resolve()
+    if args.dev_seed is not None:
+        if set(args.splits) != {"dev"}:
+            parser.error("--dev-seed only applies to the dev split.")
+        if output == (ROOT / "evals/splits").resolve():
+            parser.error("--dev-seed needs its own --output, so the analysed dev split is never overwritten.")
+        SEEDS["dev"] = args.dev_seed
     photos = _photo_bank(args.photo_bank.resolve() if args.photo_bank else None)
     if "test" in args.splits and (output / "test").exists():
         parser.error("The test directory already exists. Use the freeze verifier or generate in a clean directory.")

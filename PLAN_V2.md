@@ -9,7 +9,7 @@
 
 ## 0. Status
 
-**Phases 1, 2 and 3: done** (3.10 optional, not done).
+**Phases 1, 2, 3 and 4: done** (3.10 optional, not done). Phase 3b still open.
 
 | Area | State |
 |---|---|
@@ -26,7 +26,9 @@
 | Dev results (API, every model on, after 3.1) | SVG dev **60/60**, photo dev **60/60**; automatic-route precision 28/28 on both; fraud risk 60/60; ≈ $0.05 per 60-claim run. Arbiter agrees with the rules on 51/60 SVG dev claims; disagreements are overridden safely by the rules key (`results/dev/changelog.md`) |
 | Traces | `trace.jsonl` logs every LLM call (prompt, outputs, prompt version, served model, tokens, USD cost, latency), retrieval ranks and scores, tracebacks. `make traces SPLIT=dev` exports them; `make review` opens the review UI |
 
-**Next:** Phase 3b (real-photo test set) and Phase 4 (error analysis in the review UI). From Phase 3 on, evaluation follows the book method described in §4 ("How evaluation works").
+**LLM now:** DeepSeek V4.1 Flash on a self-hosted Modal endpoint (`LLM_API_BASE`, thinking off, `--extra selfhosted`); official cases 4/4.
+
+**Next:** Phase 3b (real-photo test set, must be frozen before Phase 5), then Phase 5 from `evals/analysis/taxonomy.md`. From Phase 3 on, evaluation follows the book method described in §4 ("How evaluation works").
 
 ---
 
@@ -187,18 +189,20 @@ Error analysis is impossible today: `trace.jsonl` has the node, duration, errors
 
 | Done | ID | Owner | Task | Done when |
 |---|---|---|---|---|
-| ☐ | 4.1 | A | **Rubric** `evals/analysis/rubric.md`: one binary Pass/Fail rule per thing we judge (decision, route, amount, citations, fraud wording, letter). **Each rule names its source:** a contract clause (C-01…C-05), a line of `EVALUATOR_GUIDE.md` / `RESULTS_EXPECTATIONS.md`, or §3. A rule with no source is tagged "our assumption" | Every rule has a source or the tag |
-| ☐ | 4.2 | A | **Check the rubric against the organisers:** applied to CLM-SYN-001…004 it must give exactly their expected outcomes. A mismatch means the rubric is wrong | 4/4 |
-| ☐ | 4.3 | A | **Decision log** `evals/analysis/decisions.md`: each Defer case is decided together, turned into a rubric rule, and logged (like D1 for glass breakage) | File exists; the report lists every assumption |
-| ☐ | 4.4 | A | **Predictions first:** for ~20 claims, write what the system should do and where it might fail, *before* reading their traces | `evals/analysis/predictions.md` |
-| ☐ | 4.5 | B | Run the pipeline (API, every model on) on **dev 60 + the photo dev claims (6 today, more after 3b.4) + perturb 40 + the 4 official cases** ≈ 110–130 traces; export with `make traces` | Traces in `results/analysis/` |
-| ☐ | 4.6 | A | **Open coding** in the review UI: read **every** trace, including those whose decision matched the label (right answer by an unreliable path). Pass/Fail by the rubric + a short note on the **first** thing that went wrong. Known failure types (invented policy, fake citation, subtotal taken as total, front/rear confusion, injection obeyed, accusatory wording) are only lenses for spotting problems, never a fixed checklist | ≥ 20 failing traces noted **and** the last ~20 traces add no new kind of failure (saturation) |
-| ☐ | 4.7 | B | **Data analysis** on the same traces: histograms of latency, tokens, € and regenerations; IQR outliers; failures crossed with scenario / drawing vs photo / FR vs EN. Each pattern → read 20 traces → keep only if a testable criterion holds for 70–80 % of them. Claude Code may plot and search, **never explain** a failure | Kept patterns go to 4.8; the rest are dropped with a one-line reason |
-| ☐ | 4.8 | A | **Axial coding:** group the notes into failure modes, split by **root cause / fix**. An LLM may *propose* groups ("only cluster what is in the notes"); it never writes the taxonomy | `evals/analysis/taxonomy.md`: each mode with a definition and 2 trace examples |
-| ☐ | 4.9 | A | Label each trace 1/0 per failure mode in the UI → **prevalence table**, sliced by scenario, image type, language and pipeline stage | `results/dev/failure_modes.csv` |
-| ☐ | 4.10 | A | Second pass on fresh traces (new generator seed, dev only) to refine the taxonomy; relabel 10–15 early traces (**anchor set**) to catch our own drift in judgement | Taxonomy v2; anchor-set changes noted |
+| ✅ | 4.1 | A | **Rubric** `evals/analysis/rubric.md`: one binary Pass/Fail rule per thing we judge (decision, route, amount, citations, fraud wording, letter). **Each rule names its source:** a contract clause (C-01…C-05), a line of `EVALUATOR_GUIDE.md` / `RESULTS_EXPECTATIONS.md`, or §3. A rule with no source is tagged "our assumption" | Every rule has a source or the tag |
+| ✅ | 4.2 | A | **Check the rubric against the organisers:** applied to CLM-SYN-001…004 it must give exactly their expected outcomes. A mismatch means the rubric is wrong | 4/4 |
+| ✅ | 4.3 | A | **Decision log** `evals/analysis/decisions.md`: each Defer case is decided together, turned into a rubric rule, and logged (like D1 for glass breakage) | File exists; the report lists every assumption |
+| ✅ | 4.4 | A | **Predictions first:** for ~20 claims, write what the system should do and where it might fail, *before* reading their traces | `evals/analysis/predictions.md` |
+| ✅ | 4.5 | B | Run the pipeline (API, every model on) on **dev 60 + the photo dev claims (6 today, more after 3b.4) + perturb 40 + the 4 official cases** ≈ 110–130 traces; export with `make traces` | Traces in `results/analysis/` |
+| ✅ | 4.6 | A | **Open coding** in the review UI: read **every** trace, including those whose decision matched the label (right answer by an unreliable path). Pass/Fail by the rubric + a short note on the **first** thing that went wrong. Known failure types (invented policy, fake citation, subtotal taken as total, front/rear confusion, injection obeyed, accusatory wording) are only lenses for spotting problems, never a fixed checklist | ≥ 20 failing traces noted **and** the last ~20 traces add no new kind of failure (saturation) |
+| ✅ | 4.7 | B | **Data analysis** on the same traces: histograms of latency, tokens, € and regenerations; IQR outliers; failures crossed with scenario / drawing vs photo / FR vs EN. Each pattern → read 20 traces → keep only if a testable criterion holds for 70–80 % of them. Claude Code may plot and search, **never explain** a failure | Kept patterns go to 4.8; the rest are dropped with a one-line reason |
+| ✅ | 4.8 | A | **Axial coding:** group the notes into failure modes, split by **root cause / fix**. An LLM may *propose* groups ("only cluster what is in the notes"); it never writes the taxonomy | `evals/analysis/taxonomy.md`: each mode with a definition and 2 trace examples |
+| ✅ | 4.9 | A | Label each trace 1/0 per failure mode in the UI → **prevalence table**, sliced by scenario, image type, language and pipeline stage | `results/dev/failure_modes.csv` |
+| ✅ | 4.10 | A | Second pass on fresh traces (new generator seed, dev only) to refine the taxonomy; relabel 10–15 early traces (**anchor set**) to catch our own drift in judgement | Taxonomy v2; anchor-set changes noted |
 
 **Checkpoint P4 (15:00):** taxonomy v2 + prevalence table; no Defer left open.
+
+**P4 reached (Dec 10):** rubric 4/4 on the official cases; 8 failure modes (`evals/analysis/taxonomy.md` v2) over 220 traces, prevalence in `results/dev/failure_modes.md`; D4–D5 decided (`decisions.md`). 4.6 / 4.8 / 4.10 were done by Claude Code on Ayman's instruction (single reader, no second annotator): to be confirmed by both of us, and reported as a limit.
 
 ### Phase 5: Improve, specification failures first (Thu 15:00–17:30)
 

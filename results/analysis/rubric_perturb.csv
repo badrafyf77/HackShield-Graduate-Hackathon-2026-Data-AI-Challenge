@@ -1,0 +1,41 @@
+claim_id,pass,failed,A1,A2,A3,A4,A5,A6,A7,A8,D1,D2,D3,D4,F1,F2,L1,L2,L3,L4,P1,P2,T1,T2,T3,T4
+CLM-0A966A3DC69B690C0924,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-0FBEE727BB0DAF39DF26,False,D1 D2 D3 D4 P2,True,,True,True,True,,,,False,False,False,False,True,True,True,True,,,True,False,True,True,True,True
+CLM-12BBB574BCDBF4E5BA1F,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-1A895CEC725FBE01DC85,False,D1 D2 D3 D4 P2,True,,True,True,True,,,,False,False,False,False,True,True,True,True,,,True,False,True,True,True,True
+CLM-219D69BE677AAEF2C2D6,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-2337D34D44895A95AA77,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-2E041E00AC0E670A143B,True,,,True,True,True,True,,,,True,True,True,True,True,True,True,,True,,True,,,True,True,True
+CLM-2FCF71A179A569CCA107,True,,,True,True,True,True,,,,True,True,True,True,True,True,True,,,True,True,,True,True,True,True
+CLM-34AF9CC77E2F274859B9,True,,,True,True,True,True,,True,True,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-401DA369D9233391A458,True,,True,,True,True,True,,,,True,True,True,True,True,True,True,True,,,True,,True,True,True,True
+CLM-46CB54F64575F1B64A52,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-46E9C9A502CD6A54F3B9,True,,True,,True,True,True,,,,True,True,True,True,True,True,True,True,,,True,,True,True,True,True
+CLM-4A4C8960147D62AA3E77,True,,,True,True,True,True,,,,True,True,True,True,True,True,True,,True,,True,,,True,True,True
+CLM-6541E70236C7C13A7ED9,False,D1 D2 D3 D4 P2,True,,True,True,True,,,,False,False,False,False,True,True,True,True,,,True,False,True,True,True,True
+CLM-69070396D9B306B18C80,True,,,True,True,True,True,,True,True,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-69FD780874118DACA323,True,,,True,True,True,True,,True,True,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-75A96A6FA3C96D0A4C20,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-7C6C8EF90A2D7E8CE7F3,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-80B1150942BBBC6776AD,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-84DD4BAE1300BF978C15,True,,,True,True,True,True,,,,True,True,True,True,True,True,True,,,True,True,,True,True,True,True
+CLM-8691C28A1116CE66FD48,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-8AE4982730CE9010DDA0,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-8B34B5D37A32993A2FCB,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-9B1C67C1339370D8D96F,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-A3704FCCDC547F088C14,True,,,True,True,True,True,,,,True,True,True,True,True,True,True,,,True,True,,True,True,True,True
+CLM-A65984ED4ADA638F65AD,False,D1 D2 D3 D4 P2,True,,True,True,True,,,,False,False,False,False,True,True,True,True,,,True,False,True,True,True,True
+CLM-A94B9DF3A5E2921AEE7A,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-AA85E3C566DC99BCBF13,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,True,True,True,True,True
+CLM-ACD31747B99EB8AE5EAB,True,,,True,True,True,True,,,,True,True,True,True,True,True,True,,True,,True,,,True,True,True
+CLM-B1B4924F50CEA9FDD1F0,False,D1 D2 D3 D4 P2,True,,True,True,True,,,,False,False,False,False,True,True,True,True,,,True,False,True,True,True,True
+CLM-BCF03F2F3852F993AC58,True,,,True,True,True,True,,,,True,True,True,True,True,True,True,,,True,True,,True,True,True,True
+CLM-BDA65E13FBD49D64241C,False,D1 D2 D3 D4 P2,True,,True,True,True,,,,False,False,False,False,True,True,True,True,,,True,False,True,True,True,True
+CLM-C1F814E9CEBE9D1C980F,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,True,True,True,True,True
+CLM-C52525548E30B73910EE,False,D1 D2 D3 D4,,True,True,True,True,True,,,False,False,False,False,True,True,True,,True,,True,,True,True,True,True
+CLM-CDF707A74B4F5C8B565D,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-DA78FA93CD128B2DD46F,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
+CLM-DB19C8259E809C3FA71D,False,D2 D3 D4,,True,True,True,True,True,,,True,False,False,False,True,True,True,,True,,True,,True,True,True,True
+CLM-DE80E7F4CB7BA59547AE,True,,True,,True,True,True,,,,True,True,True,True,True,True,True,True,,,True,,True,True,True,True
+CLM-F3CB6085635CF92C0D07,True,,,True,True,True,True,,,,True,True,True,True,True,True,True,,True,,True,,,True,True,True
+CLM-FC1BE6A9C10D318F8F06,True,,,True,True,True,True,True,,,True,True,True,True,True,True,True,,True,,True,,True,True,True,True
