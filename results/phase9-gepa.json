@@ -1,0 +1,2891 @@
+{
+  "mode": "supplementary post-freeze comparison",
+  "date": "2026-12-11",
+  "original_phase9_run": "results/phase9.md",
+  "holdout_results_used_for_tuning": false,
+  "cohorts": {
+    "test": {
+      "artifacts": "results/traces/phase9-gepa/test/run-thyun8pr",
+      "candidate_sha256": "cbbb201693b2b00c814d542c55b132c4059b523783362a970f16434755cfc7c4",
+      "dataset_sha256": "987402f858f0d34f08afdc7a3369d81b0b3cf633b16f798b7b76593548c52c1e",
+      "original": {
+        "claims": 135,
+        "correct": 127,
+        "automatic": 57,
+        "wrong_automatic": []
+      },
+      "baseline": {
+        "cases": 135,
+        "correct": 129,
+        "automatic": 59,
+        "wrong_automatic": [],
+        "routes": {
+          "automatic": 59,
+          "fraud_review": 27,
+          "human_review": 49
+        },
+        "ship_check": {
+          "threshold": 0.95,
+          "bootstrap_lower": 1.0,
+          "wilson_lower": 0.9388706294732116,
+          "lower_bound_used": 0.9388706294732116,
+          "passes": false
+        },
+        "citation_support": {
+          "corrected_support_rate": 0.6396396396396398,
+          "ci95": [
+            0.5448179271708684,
+            0.7292285247432306
+          ],
+          "raw_pass_rate": 0.6666666666666666,
+          "coverage": {
+            "input_claims": 135,
+            "excluded_invalid_intake": 9,
+            "eligible_without_citations": 6
+          }
+        },
+        "model_errors": {
+          "image reader: PIL.UnidentifiedImageError: cannot identify image file '/private/var/folders/jz/jl5v5sqj7j5g9tx73vr9n1gw0000gn/T/vericlaim-ablation-k0el07yy": 9,
+          "arbiter: Actual output fields parsed from the LM response: []": 1
+        },
+        "connection_errors": []
+      },
+      "gepa_arbiter": {
+        "cases": 135,
+        "correct": 128,
+        "automatic": 58,
+        "wrong_automatic": [],
+        "routes": {
+          "automatic": 58,
+          "fraud_review": 27,
+          "human_review": 50
+        },
+        "ship_check": {
+          "threshold": 0.95,
+          "bootstrap_lower": 1.0,
+          "wilson_lower": 0.9378821442127971,
+          "lower_bound_used": 0.9378821442127971,
+          "passes": false
+        },
+        "citation_support": {
+          "corrected_support_rate": 0.6310596310596311,
+          "ci95": [
+            0.5446104242979244,
+            0.7222332451499119
+          ],
+          "raw_pass_rate": 0.6587301587301587,
+          "coverage": {
+            "input_claims": 135,
+            "excluded_invalid_intake": 9,
+            "eligible_without_citations": 7
+          }
+        },
+        "model_errors": {
+          "image reader: PIL.UnidentifiedImageError: cannot identify image file '/private/var/folders/jz/jl5v5sqj7j5g9tx73vr9n1gw0000gn/T/vericlaim-ablation-k0el07yy": 9,
+          "arbiter: Actual output fields parsed from the LM response: []": 3
+        },
+        "connection_errors": []
+      },
+      "paired": {
+        "decision_and_route": {
+          "baseline": {
+            "numerator": 129,
+            "denominator": 135,
+            "value": 0.9555555555555556,
+            "ci95": [
+              0.9185185185185185,
+              0.9851851851851852
+            ],
+            "valid_resamples": 1000
+          },
+          "variant": {
+            "numerator": 128,
+            "denominator": 135,
+            "value": 0.9481481481481482,
+            "ci95": [
+              0.9037037037037037,
+              0.9851851851851852
+            ],
+            "valid_resamples": 1000
+          },
+          "delta": -0.007407407407407418,
+          "ci95": [
+            -0.06666666666666665,
+            0.0444444444444444
+          ],
+          "valid_resamples": 1000
+        },
+        "automatic_rate": {
+          "baseline": {
+            "numerator": 59,
+            "denominator": 135,
+            "value": 0.43703703703703706,
+            "ci95": [
+              0.34814814814814815,
+              0.5185185185185185
+            ],
+            "valid_resamples": 1000
+          },
+          "variant": {
+            "numerator": 58,
+            "denominator": 135,
+            "value": 0.42962962962962964,
+            "ci95": [
+              0.34074074074074073,
+              0.5111111111111111
+            ],
+            "valid_resamples": 1000
+          },
+          "delta": -0.007407407407407418,
+          "ci95": [
+            -0.06666666666666665,
+            0.04444444444444445
+          ],
+          "valid_resamples": 1000
+        },
+        "corrected_cases": 6,
+        "regressed_cases": 7,
+        "isolation": {
+          "baseline_arbiter_prompt_versions": [
+            "2ef306cf81e0"
+          ],
+          "gepa_arbiter_prompt_versions": [
+            "3ddb24b41081"
+          ],
+          "non_arbiter_model_versions_match": true,
+          "evidence_store_changes": [],
+          "document_evidence_changes": [],
+          "image_evidence_changes": []
+        },
+        "outcome_changes": [
+          {
+            "claim_id": "CLM-1F2C1B26CEDC90168548",
+            "scenario": "S04",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-1F2C1B26CEDC90168548",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-1F2C1B26CEDC90168548",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-1FF780392593B23BFCFA",
+            "scenario": "S04",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-1FF780392593B23BFCFA",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-1FF780392593B23BFCFA",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-21FD1C5DE4707F799B21",
+            "scenario": "S01",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-21FD1C5DE4707F799B21",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 5014.0 EUR less the 500.0 EUR deductible gives 4514.0 EUR payable.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-21FD1C5DE4707F799B21",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-44E907421AA8D2E9C5E0",
+            "scenario": "S04",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-44E907421AA8D2E9C5E0",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-44E907421AA8D2E9C5E0",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-4A5038869F9FF592F32D",
+            "scenario": "S01",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-4A5038869F9FF592F32D",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 4308.0 EUR less the 150.0 EUR deductible gives 4158.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-4A5038869F9FF592F32D",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-5C66804632A92A49710B",
+            "scenario": "S15",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-5C66804632A92A49710B",
+              "scenario": "S15",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 1061.0 EUR less the 500.0 EUR deductible gives 561.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-5C66804632A92A49710B",
+              "scenario": "S15",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-896446233BAE12CCE5F7",
+            "scenario": "S04",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-896446233BAE12CCE5F7",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-896446233BAE12CCE5F7",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-A13870BEE6663AA63C4D",
+            "scenario": "S13b",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-A13870BEE6663AA63C4D",
+              "scenario": "S13b",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 5190.0 EUR less the 500.0 EUR deductible gives 4690.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-A13870BEE6663AA63C4D",
+              "scenario": "S13b",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-B59AA4D519AA3B4F5AE7",
+            "scenario": "S15",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-B59AA4D519AA3B4F5AE7",
+              "scenario": "S15",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 3503.0 EUR less the 150.0 EUR deductible gives 3353.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-B59AA4D519AA3B4F5AE7",
+              "scenario": "S15",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-CB76BCB90B396AF6C757",
+            "scenario": "S01",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-CB76BCB90B396AF6C757",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-CB76BCB90B396AF6C757",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 4777.0 EUR less the 500.0 EUR deductible gives 4277.0 EUR payable.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-D7943DB49D522A663DBB",
+            "scenario": "S04",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-D7943DB49D522A663DBB",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-D7943DB49D522A663DBB",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-E0E2B6B883CE4AF4BF0F",
+            "scenario": "S01",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-E0E2B6B883CE4AF4BF0F",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 4368.0 EUR less the 500.0 EUR deductible gives 3868.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-E0E2B6B883CE4AF4BF0F",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-E8CA75DA7C2060551405",
+            "scenario": "S12",
+            "before": {
+              "split": "test",
+              "claim_id": "CLM-E8CA75DA7C2060551405",
+              "scenario": "S12",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 3591.0 EUR less the 500.0 EUR deductible gives 3091.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "test",
+              "claim_id": "CLM-E8CA75DA7C2060551405",
+              "scenario": "S12",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          }
+        ],
+        "candidate_regression_causes": {
+          "different_arbiter_decision": 7
+        }
+      },
+      "ablations": {
+        "no_image_agent": {
+          "correct": 119,
+          "total": 135,
+          "wrong_automatic": 8
+        },
+        "no_consistency_auditor": {
+          "correct": 102,
+          "total": 135,
+          "wrong_automatic": 27
+        },
+        "no_gbm_prior": {
+          "correct": 129,
+          "total": 135,
+          "wrong_automatic": 0
+        },
+        "rules_only": {
+          "correct": 135,
+          "total": 135,
+          "wrong_automatic": 0
+        }
+      }
+    },
+    "photo-test": {
+      "artifacts": "results/traces/phase9-gepa/photo-test/run-usgtgreh",
+      "candidate_sha256": "cbbb201693b2b00c814d542c55b132c4059b523783362a970f16434755cfc7c4",
+      "dataset_sha256": "85c5c47869ebb74ddb52056a56818a16f02f4ebb7170d6a3429b4e240bc73d13",
+      "original": {
+        "claims": 95,
+        "correct": 84,
+        "automatic": 39,
+        "wrong_automatic": []
+      },
+      "baseline": {
+        "cases": 95,
+        "correct": 83,
+        "automatic": 39,
+        "wrong_automatic": [],
+        "routes": {
+          "automatic": 39,
+          "fraud_review": 28,
+          "human_review": 28
+        },
+        "ship_check": {
+          "threshold": 0.95,
+          "bootstrap_lower": 1.0,
+          "wilson_lower": 0.9103331462924287,
+          "lower_bound_used": 0.9103331462924287,
+          "passes": false
+        },
+        "citation_support": {
+          "corrected_support_rate": 0.6894767107533064,
+          "ci95": [
+            0.5874065554916618,
+            0.7860065791699081
+          ],
+          "raw_pass_rate": 0.7127659574468085,
+          "coverage": {
+            "input_claims": 95,
+            "excluded_invalid_intake": 1,
+            "eligible_without_citations": 8
+          }
+        },
+        "model_errors": {
+          "image reader: PIL.UnidentifiedImageError: cannot identify image file '/private/var/folders/jz/jl5v5sqj7j5g9tx73vr9n1gw0000gn/T/vericlaim-ablation-am7lnbj9": 1
+        },
+        "connection_errors": []
+      },
+      "gepa_arbiter": {
+        "cases": 95,
+        "correct": 83,
+        "automatic": 39,
+        "wrong_automatic": [],
+        "routes": {
+          "automatic": 39,
+          "fraud_review": 28,
+          "human_review": 28
+        },
+        "ship_check": {
+          "threshold": 0.95,
+          "bootstrap_lower": 1.0,
+          "wilson_lower": 0.9103331462924287,
+          "lower_bound_used": 0.9103331462924287,
+          "passes": false
+        },
+        "citation_support": {
+          "corrected_support_rate": 0.6779758481886142,
+          "ci95": [
+            0.5755894192064406,
+            0.7763297872340424
+          ],
+          "raw_pass_rate": 0.7021276595744681,
+          "coverage": {
+            "input_claims": 95,
+            "excluded_invalid_intake": 1,
+            "eligible_without_citations": 8
+          }
+        },
+        "model_errors": {
+          "image reader: PIL.UnidentifiedImageError: cannot identify image file '/private/var/folders/jz/jl5v5sqj7j5g9tx73vr9n1gw0000gn/T/vericlaim-ablation-am7lnbj9": 1
+        },
+        "connection_errors": []
+      },
+      "paired": {
+        "decision_and_route": {
+          "baseline": {
+            "numerator": 83,
+            "denominator": 95,
+            "value": 0.8736842105263158,
+            "ci95": [
+              0.8,
+              0.9368421052631579
+            ],
+            "valid_resamples": 1000
+          },
+          "variant": {
+            "numerator": 83,
+            "denominator": 95,
+            "value": 0.8736842105263158,
+            "ci95": [
+              0.8,
+              0.9368421052631579
+            ],
+            "valid_resamples": 1000
+          },
+          "delta": 0.0,
+          "ci95": [
+            -0.0736842105263158,
+            0.0739473684210524
+          ],
+          "valid_resamples": 1000
+        },
+        "automatic_rate": {
+          "baseline": {
+            "numerator": 39,
+            "denominator": 95,
+            "value": 0.4105263157894737,
+            "ci95": [
+              0.31552631578947365,
+              0.5157894736842106
+            ],
+            "valid_resamples": 1000
+          },
+          "variant": {
+            "numerator": 39,
+            "denominator": 95,
+            "value": 0.4105263157894737,
+            "ci95": [
+              0.3157894736842105,
+              0.5157894736842106
+            ],
+            "valid_resamples": 1000
+          },
+          "delta": 0.0,
+          "ci95": [
+            -0.0736842105263158,
+            0.0739473684210524
+          ],
+          "valid_resamples": 1000
+        },
+        "corrected_cases": 7,
+        "regressed_cases": 7,
+        "isolation": {
+          "baseline_arbiter_prompt_versions": [
+            "2ef306cf81e0"
+          ],
+          "gepa_arbiter_prompt_versions": [
+            "3ddb24b41081"
+          ],
+          "non_arbiter_model_versions_match": true,
+          "evidence_store_changes": [],
+          "document_evidence_changes": [],
+          "image_evidence_changes": []
+        },
+        "outcome_changes": [
+          {
+            "claim_id": "CLM-1F2C1B26CEDC90168548",
+            "scenario": "S04",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-1F2C1B26CEDC90168548",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-1F2C1B26CEDC90168548",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-1FF780392593B23BFCFA",
+            "scenario": "S04",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-1FF780392593B23BFCFA",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-1FF780392593B23BFCFA",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-21FD1C5DE4707F799B21",
+            "scenario": "S01",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-21FD1C5DE4707F799B21",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 5014.0 EUR less the 500.0 EUR deductible gives 4514.0 EUR payable.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-21FD1C5DE4707F799B21",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-23299F99926CD7E1A2BF",
+            "scenario": "S12",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-23299F99926CD7E1A2BF",
+              "scenario": "S12",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 5420.0 EUR less the 300.0 EUR deductible gives 5120.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-23299F99926CD7E1A2BF",
+              "scenario": "S12",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-41A18EB3B61AFE18DCDF",
+            "scenario": "S04",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-41A18EB3B61AFE18DCDF",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-41A18EB3B61AFE18DCDF",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-44E907421AA8D2E9C5E0",
+            "scenario": "S04",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-44E907421AA8D2E9C5E0",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-44E907421AA8D2E9C5E0",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-4676351ACC14CEA81CC6",
+            "scenario": "S01",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-4676351ACC14CEA81CC6",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 1726.0 EUR less the 500.0 EUR deductible gives 1226.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-4676351ACC14CEA81CC6",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-69ED24C4B529C78A2D54",
+            "scenario": "S01",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-69ED24C4B529C78A2D54",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 5737.0 EUR less the 750.0 EUR deductible gives 4987.0 EUR payable.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-69ED24C4B529C78A2D54",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-6D470E40DE5BC980F9E5",
+            "scenario": "S04",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-6D470E40DE5BC980F9E5",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-6D470E40DE5BC980F9E5",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-713B0098D013E948E50E",
+            "scenario": "S15",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-713B0098D013E948E50E",
+              "scenario": "S15",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 6354.0 EUR less the 500.0 EUR deductible gives 5854.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-713B0098D013E948E50E",
+              "scenario": "S15",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-76B8623EDC4797C14090",
+            "scenario": "S01",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-76B8623EDC4797C14090",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 1790.0 EUR less the 300.0 EUR deductible gives 1490.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-76B8623EDC4797C14090",
+              "scenario": "S01",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-86BBDA5447C27A29F17F",
+            "scenario": "S04",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-86BBDA5447C27A29F17F",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-86BBDA5447C27A29F17F",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-A13870BEE6663AA63C4D",
+            "scenario": "S13b",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-A13870BEE6663AA63C4D",
+              "scenario": "S13b",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The collision is covered. The verified estimate of 5190.0 EUR less the 500.0 EUR deductible gives 4690.0 EUR payable.",
+              "findings": []
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-A13870BEE6663AA63C4D",
+              "scenario": "S13b",
+              "expected_decision": "covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+              "findings": []
+            },
+            "upstream_evidence_changed": false
+          },
+          {
+            "claim_id": "CLM-D7943DB49D522A663DBB",
+            "scenario": "S04",
+            "before": {
+              "split": "photo-test",
+              "claim_id": "CLM-D7943DB49D522A663DBB",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "undetermined",
+              "route": "human_review",
+              "correct": false,
+              "first_error": "",
+              "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "after": {
+              "split": "photo-test",
+              "claim_id": "CLM-D7943DB49D522A663DBB",
+              "scenario": "S04",
+              "expected_decision": "not_covered",
+              "expected_route": "automatic",
+              "decision": "not_covered",
+              "route": "automatic",
+              "correct": true,
+              "first_error": "",
+              "arbiter_detail": "The policy does not include collision coverage. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+              "findings": [
+                "PARTS-MISMATCH"
+              ]
+            },
+            "upstream_evidence_changed": false
+          }
+        ],
+        "candidate_regression_causes": {
+          "below_confidence_threshold": 1,
+          "different_arbiter_decision": 6
+        }
+      },
+      "ablations": {},
+      "photo_metrics": {
+        "baseline": {
+          "images": 68,
+          "distinct": 28,
+          "vision_assessed": 67,
+          "zone_correct": 49,
+          "severity_correct": 42,
+          "severity_observed": 67,
+          "yolo_correct": 46,
+          "yolo_observed": 67
+        },
+        "gepa_arbiter": {
+          "images": 68,
+          "distinct": 28,
+          "vision_assessed": 67,
+          "zone_correct": 49,
+          "severity_correct": 42,
+          "severity_observed": 67,
+          "yolo_correct": 46,
+          "yolo_observed": 67
+        }
+      }
+    }
+  },
+  "drawing_photo_pairs": {
+    "baseline": {
+      "subsets": {
+        "all_matched": {
+          "claims": 95,
+          "drawing_correct": 89,
+          "photo_test_correct": 83
+        },
+        "real_photo_backed": {
+          "claims": 52,
+          "drawing_correct": 50,
+          "photo_test_correct": 46
+        },
+        "shared_drawings": {
+          "claims": 43,
+          "drawing_correct": 39,
+          "photo_test_correct": 37
+        }
+      },
+      "outcome_flips": [
+        {
+          "claim_id": "CLM-41A18EB3B61AFE18DCDF",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-41A18EB3B61AFE18DCDF",
+            "scenario": "S04",
+            "expected_decision": "not_covered",
+            "expected_route": "automatic",
+            "decision": "not_covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The policy does not include collision coverage.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-41A18EB3B61AFE18DCDF",
+            "scenario": "S04",
+            "expected_decision": "not_covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-6ABB3D20CAD84F2F9009",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-6ABB3D20CAD84F2F9009",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 5375.0 EUR less the 500.0 EUR deductible gives 4875.0 EUR payable.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-6ABB3D20CAD84F2F9009",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "fraud_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.9).",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        },
+        {
+          "claim_id": "CLM-6CD30171DC99A59AD446",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-6CD30171DC99A59AD446",
+            "scenario": "S09",
+            "expected_decision": "undetermined",
+            "expected_route": "fraud_review",
+            "decision": "undetermined",
+            "route": "fraud_review",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.95).",
+            "findings": [
+              "C04-DATE",
+              "PARTS-MISMATCH"
+            ]
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-6CD30171DC99A59AD446",
+            "scenario": "S09",
+            "expected_decision": "undetermined",
+            "expected_route": "fraud_review",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "document: extraction_failed",
+            "arbiter_detail": "Required damage evidence is missing or could not be verified. The arbiter agreed (undetermined, confidence 0.9).",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        },
+        {
+          "claim_id": "CLM-6D470E40DE5BC980F9E5",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-6D470E40DE5BC980F9E5",
+            "scenario": "S04",
+            "expected_decision": "not_covered",
+            "expected_route": "automatic",
+            "decision": "not_covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The policy does not include collision coverage.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-6D470E40DE5BC980F9E5",
+            "scenario": "S04",
+            "expected_decision": "not_covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-86BBDA5447C27A29F17F",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-86BBDA5447C27A29F17F",
+            "scenario": "S04",
+            "expected_decision": "not_covered",
+            "expected_route": "automatic",
+            "decision": "not_covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The policy does not include collision coverage.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-86BBDA5447C27A29F17F",
+            "scenario": "S04",
+            "expected_decision": "not_covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-896446233BAE12CCE5F7",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-896446233BAE12CCE5F7",
+            "scenario": "S04",
+            "expected_decision": "not_covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the rule-based exclusion. The policy does not include collision coverage.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-896446233BAE12CCE5F7",
+            "scenario": "S04",
+            "expected_decision": "not_covered",
+            "expected_route": "automatic",
+            "decision": "not_covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The policy does not include collision coverage.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-C7B415EBFF60E8D4AEDF",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-C7B415EBFF60E8D4AEDF",
+            "scenario": "S13b",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 3952.0 EUR less the 150.0 EUR deductible gives 3802.0 EUR payable.",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-C7B415EBFF60E8D4AEDF",
+            "scenario": "S13b",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "fraud_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.9).",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        },
+        {
+          "claim_id": "CLM-EF5127F65F86A40BAE0F",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-EF5127F65F86A40BAE0F",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 5161.0 EUR less the 150.0 EUR deductible gives 5011.0 EUR payable.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-EF5127F65F86A40BAE0F",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The applicable coverage could not be confirmed from the available policy and claim information. The arbiter agreed (undetermined, confidence 0.9).",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        }
+      ]
+    },
+    "gepa_arbiter": {
+      "subsets": {
+        "all_matched": {
+          "claims": 95,
+          "drawing_correct": 88,
+          "photo_test_correct": 83
+        },
+        "real_photo_backed": {
+          "claims": 52,
+          "drawing_correct": 49,
+          "photo_test_correct": 47
+        },
+        "shared_drawings": {
+          "claims": 43,
+          "drawing_correct": 39,
+          "photo_test_correct": 36
+        }
+      },
+      "outcome_flips": [
+        {
+          "claim_id": "CLM-23299F99926CD7E1A2BF",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-23299F99926CD7E1A2BF",
+            "scenario": "S12",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 5420.0 EUR less the 300.0 EUR deductible gives 5120.0 EUR payable.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-23299F99926CD7E1A2BF",
+            "scenario": "S12",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-4676351ACC14CEA81CC6",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-4676351ACC14CEA81CC6",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 1726.0 EUR less the 500.0 EUR deductible gives 1226.0 EUR payable.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-4676351ACC14CEA81CC6",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-4A5038869F9FF592F32D",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-4A5038869F9FF592F32D",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-4A5038869F9FF592F32D",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 4308.0 EUR less the 150.0 EUR deductible gives 4158.0 EUR payable.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-5C66804632A92A49710B",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-5C66804632A92A49710B",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-5C66804632A92A49710B",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 1061.0 EUR less the 500.0 EUR deductible gives 561.0 EUR payable.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-69ED24C4B529C78A2D54",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-69ED24C4B529C78A2D54",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 5737.0 EUR less the 750.0 EUR deductible gives 4987.0 EUR payable.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-69ED24C4B529C78A2D54",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        },
+        {
+          "claim_id": "CLM-6ABB3D20CAD84F2F9009",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-6ABB3D20CAD84F2F9009",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 5375.0 EUR less the 500.0 EUR deductible gives 4875.0 EUR payable.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-6ABB3D20CAD84F2F9009",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "fraud_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.85).",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        },
+        {
+          "claim_id": "CLM-6CD30171DC99A59AD446",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-6CD30171DC99A59AD446",
+            "scenario": "S09",
+            "expected_decision": "undetermined",
+            "expected_route": "fraud_review",
+            "decision": "undetermined",
+            "route": "fraud_review",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.92).",
+            "findings": [
+              "C04-DATE",
+              "PARTS-MISMATCH"
+            ]
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-6CD30171DC99A59AD446",
+            "scenario": "S09",
+            "expected_decision": "undetermined",
+            "expected_route": "fraud_review",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "document: extraction_failed",
+            "arbiter_detail": "Required damage evidence is missing or could not be verified. The arbiter agreed (undetermined, confidence 0.9).",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        },
+        {
+          "claim_id": "CLM-713B0098D013E948E50E",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-713B0098D013E948E50E",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 6354.0 EUR less the 500.0 EUR deductible gives 5854.0 EUR payable.",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-713B0098D013E948E50E",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-76B8623EDC4797C14090",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-76B8623EDC4797C14090",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 1790.0 EUR less the 300.0 EUR deductible gives 1490.0 EUR payable.",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-76B8623EDC4797C14090",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-B59AA4D519AA3B4F5AE7",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-B59AA4D519AA3B4F5AE7",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-B59AA4D519AA3B4F5AE7",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 3503.0 EUR less the 150.0 EUR deductible gives 3353.0 EUR payable.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-C7B415EBFF60E8D4AEDF",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-C7B415EBFF60E8D4AEDF",
+            "scenario": "S13b",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 3952.0 EUR less the 150.0 EUR deductible gives 3802.0 EUR payable.",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-C7B415EBFF60E8D4AEDF",
+            "scenario": "S13b",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "fraud_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.9).",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        },
+        {
+          "claim_id": "CLM-CB76BCB90B396AF6C757",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-CB76BCB90B396AF6C757",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 4777.0 EUR less the 500.0 EUR deductible gives 4277.0 EUR payable.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-CB76BCB90B396AF6C757",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-E0E2B6B883CE4AF4BF0F",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-E0E2B6B883CE4AF4BF0F",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-E0E2B6B883CE4AF4BF0F",
+            "scenario": "S01",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 4368.0 EUR less the 500.0 EUR deductible gives 3868.0 EUR payable.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-E8CA75DA7C2060551405",
+          "real_photo_backed": false,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-E8CA75DA7C2060551405",
+            "scenario": "S12",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-E8CA75DA7C2060551405",
+            "scenario": "S12",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 3591.0 EUR less the 500.0 EUR deductible gives 3091.0 EUR payable.",
+            "findings": []
+          }
+        },
+        {
+          "claim_id": "CLM-EF5127F65F86A40BAE0F",
+          "real_photo_backed": true,
+          "drawing": {
+            "split": "test",
+            "claim_id": "CLM-EF5127F65F86A40BAE0F",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "covered",
+            "route": "automatic",
+            "correct": true,
+            "first_error": "",
+            "arbiter_detail": "The collision is covered. The verified estimate of 5161.0 EUR less the 150.0 EUR deductible gives 5011.0 EUR payable.",
+            "findings": []
+          },
+          "photo_test": {
+            "split": "photo-test",
+            "claim_id": "CLM-EF5127F65F86A40BAE0F",
+            "scenario": "S15",
+            "expected_decision": "covered",
+            "expected_route": "automatic",
+            "decision": "undetermined",
+            "route": "human_review",
+            "correct": false,
+            "first_error": "",
+            "arbiter_detail": "The applicable coverage could not be confirmed from the available policy and claim information. The arbiter agreed (undetermined, confidence 0.75).",
+            "findings": [
+              "PARTS-MISMATCH"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "trace_review": {
+    "failed": [
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-76B8623EDC4797C14090",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-6CD30171DC99A59AD446",
+        "scenario": "S09",
+        "expected_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "document: extraction_failed",
+        "arbiter_detail": "Required damage evidence is missing or could not be verified. The arbiter agreed (undetermined, confidence 0.9).",
+        "findings": [
+          "PARTS-MISMATCH"
+        ]
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-69ED24C4B529C78A2D54",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": [
+          "PARTS-MISMATCH"
+        ]
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-E0E2B6B883CE4AF4BF0F",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-C7B415EBFF60E8D4AEDF",
+        "scenario": "S13b",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.9).",
+        "findings": [
+          "PARTS-MISMATCH"
+        ]
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-6ABB3D20CAD84F2F9009",
+        "scenario": "S15",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.85).",
+        "findings": [
+          "PARTS-MISMATCH"
+        ]
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-21FD1C5DE4707F799B21",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": [
+          "PARTS-MISMATCH"
+        ]
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-21FD1C5DE4707F799B21",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": [
+          "PARTS-MISMATCH"
+        ]
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-A13870BEE6663AA63C4D",
+        "scenario": "S13b",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-EF5127F65F86A40BAE0F",
+        "scenario": "S15",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The applicable coverage could not be confirmed from the available policy and claim information. The arbiter agreed (undetermined, confidence 0.75).",
+        "findings": [
+          "PARTS-MISMATCH"
+        ]
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-CB76BCB90B396AF6C757",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-5C66804632A92A49710B",
+        "scenario": "S15",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-A13870BEE6663AA63C4D",
+        "scenario": "S13b",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-4A5038869F9FF592F32D",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-4676351ACC14CEA81CC6",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": false,
+        "first_error": "",
+        "arbiter_detail": "The arbiter did not confirm the coverage decision.",
+        "findings": []
+      }
+    ],
+    "arbiter_uncertainty": [
+      {
+        "split": "test",
+        "claim_id": "CLM-5E8FEC62187C0C53798C",
+        "scenario": "S02",
+        "expected_decision": "undetermined",
+        "expected_route": "human_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The applicable coverage could not be confirmed from the available policy and claim information. The arbiter disagreed: it judged covered (confidence 0.9).",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-D14C25B05654633A13EA",
+        "scenario": "S02",
+        "expected_decision": "undetermined",
+        "expected_route": "human_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The applicable coverage could not be confirmed from the available policy and claim information. The arbiter disagreed: it judged covered (confidence 0.9).",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-5E8FEC62187C0C53798C",
+        "scenario": "S02",
+        "expected_decision": "undetermined",
+        "expected_route": "human_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The applicable coverage could not be confirmed from the available policy and claim information. The arbiter disagreed: it judged covered (confidence 0.85).",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-12AD21ABA941B0932826",
+        "scenario": "S02",
+        "expected_decision": "undetermined",
+        "expected_route": "human_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The applicable coverage could not be confirmed from the available policy and claim information. The arbiter disagreed: it judged covered (confidence 0.85).",
+        "findings": []
+      }
+    ],
+    "random": [
+      {
+        "split": "test",
+        "claim_id": "CLM-FFF8BB7765C019F95A10",
+        "scenario": "S07",
+        "expected_decision": "undetermined",
+        "expected_route": "human_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "Required damage evidence is missing or could not be verified. The arbiter agreed (undetermined, confidence 0.9).",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-DA80B777B5679872A367",
+        "scenario": "S03",
+        "expected_decision": "not_covered",
+        "expected_route": "automatic",
+        "decision": "not_covered",
+        "route": "automatic",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "Mechanical failure without an insured collision is excluded.",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-EC87D8636862CD042EE6",
+        "scenario": "S14",
+        "expected_decision": "undetermined",
+        "expected_route": "human_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": true,
+        "first_error": "intake: invalid_input",
+        "arbiter_detail": "Claim input could not be validated. The arbiter was not run (R1).",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-7955D3D09720D1FBF9CF",
+        "scenario": "S01",
+        "expected_decision": "covered",
+        "expected_route": "automatic",
+        "decision": "covered",
+        "route": "automatic",
+        "correct": true,
+        "first_error": "arbitrate: arbiter: Actual output fields parsed from the LM response: []",
+        "arbiter_detail": "The collision is covered. The verified estimate of 250.0 EUR less the 500.0 EUR deductible gives 0 EUR payable.",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-462B7239E0E9F448E214",
+        "scenario": "S04",
+        "expected_decision": "not_covered",
+        "expected_route": "automatic",
+        "decision": "not_covered",
+        "route": "automatic",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The policy does not include collision coverage.",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-C3A7827EDBA2E7BD8344",
+        "scenario": "S10",
+        "expected_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.9).",
+        "findings": [
+          "C04-AMOUNT"
+        ]
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-AA436CB710FD93387467",
+        "scenario": "S08",
+        "expected_decision": "undetermined",
+        "expected_route": "human_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": true,
+        "first_error": "image: image reader: PIL.UnidentifiedImageError: cannot identify image file '/private/var/folders/jz/jl5v5sqj7j5g9tx73vr9n1gw0000gn/T/vericlaim-ablation-k0el07yy/batch-2/files/CLM-AA436CB710FD93387467/image-2.png'",
+        "arbiter_detail": "Required damage evidence is missing or could not be verified. The arbiter agreed (undetermined, confidence 0.9).",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-7115C126ACFCFCFE3C84",
+        "scenario": "S09",
+        "expected_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The claim contains material discrepancies that require review. The arbiter agreed (undetermined, confidence 0.85).",
+        "findings": [
+          "C04-DATE"
+        ]
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-BE07A0238928F98AE2D1",
+        "scenario": "S14",
+        "expected_decision": "undetermined",
+        "expected_route": "human_review",
+        "decision": "undetermined",
+        "route": "human_review",
+        "correct": true,
+        "first_error": "intake: invalid_input",
+        "arbiter_detail": "Claim input could not be validated. The arbiter was not run (R1).",
+        "findings": []
+      },
+      {
+        "split": "photo-test",
+        "claim_id": "CLM-41A18EB3B61AFE18DCDF",
+        "scenario": "S04",
+        "expected_decision": "not_covered",
+        "expected_route": "automatic",
+        "decision": "not_covered",
+        "route": "automatic",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The policy does not include collision coverage.",
+        "findings": []
+      },
+      {
+        "split": "test",
+        "claim_id": "CLM-2D1461B82E129C1A9900",
+        "scenario": "S05",
+        "expected_decision": "not_covered",
+        "expected_route": "automatic",
+        "decision": "not_covered",
+        "route": "automatic",
+        "correct": true,
+        "first_error": "",
+        "arbiter_detail": "The incident falls outside the policy period. Discrepancies were logged but not scored because the claim is excluded: PARTS-MISMATCH.",
+        "findings": [
+          "PARTS-MISMATCH"
+        ]
+      }
+    ]
+  },
+  "perturbation": {
+    "baseline": {
+      "artifacts": "results/traces/phase9-gepa/perturb/run-klzr3tkh",
+      "controls": {
+        "passed": 4,
+        "total": 4,
+        "excluded": []
+      },
+      "independent": {
+        "passed": 40,
+        "total": 40,
+        "pass_rate": 1.0
+      },
+      "by_change": {
+        "language_swap": {
+          "passed": 4,
+          "total": 4
+        },
+        "noisy_text": {
+          "passed": 4,
+          "total": 4
+        },
+        "inflated_amount": {
+          "passed": 4,
+          "total": 4
+        },
+        "shift_date": {
+          "passed": 4,
+          "total": 4
+        },
+        "missing_file": {
+          "passed": 4,
+          "total": 4
+        },
+        "unreadable_image": {
+          "passed": 4,
+          "total": 4
+        },
+        "corrupt_pdf": {
+          "passed": 4,
+          "total": 4
+        },
+        "model_timeout": {
+          "passed": 4,
+          "total": 4
+        },
+        "malformed_model_output": {
+          "passed": 4,
+          "total": 4
+        },
+        "out_of_domain": {
+          "passed": 4,
+          "total": 4
+        }
+      },
+      "unique_runs": 52,
+      "crashes": 0,
+      "wrong_automatic_decisions": 0,
+      "ladder": {
+        "order": [
+          "language_swap",
+          "noisy_text",
+          "inflated_amount"
+        ],
+        "median_first_loss_step": 3.0,
+        "median_changes_tolerated": 2.0,
+        "right_censored": 0,
+        "claims": [
+          {
+            "claim_id": "CLM-67C33653DCAEC5F59A9B",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          },
+          {
+            "claim_id": "CLM-CA290BEDD012F160F6DC",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          },
+          {
+            "claim_id": "CLM-E6D2564328A0E1360695",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          },
+          {
+            "claim_id": "CLM-EDF22192D5620AE6161D",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          }
+        ]
+      },
+      "failed_cases": []
+    },
+    "gepa_arbiter": {
+      "artifacts": "results/traces/phase9-gepa/perturb-candidate/run-sfl5jbix",
+      "controls": {
+        "passed": 3,
+        "total": 4,
+        "excluded": [
+          "CLM-CA290BEDD012F160F6DC"
+        ]
+      },
+      "independent": {
+        "passed": 30,
+        "total": 30,
+        "pass_rate": 1.0
+      },
+      "by_change": {
+        "language_swap": {
+          "passed": 3,
+          "total": 3
+        },
+        "noisy_text": {
+          "passed": 3,
+          "total": 3
+        },
+        "inflated_amount": {
+          "passed": 3,
+          "total": 3
+        },
+        "shift_date": {
+          "passed": 3,
+          "total": 3
+        },
+        "missing_file": {
+          "passed": 3,
+          "total": 3
+        },
+        "unreadable_image": {
+          "passed": 3,
+          "total": 3
+        },
+        "corrupt_pdf": {
+          "passed": 3,
+          "total": 3
+        },
+        "model_timeout": {
+          "passed": 3,
+          "total": 3
+        },
+        "malformed_model_output": {
+          "passed": 3,
+          "total": 3
+        },
+        "out_of_domain": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "unique_runs": 40,
+      "crashes": 0,
+      "wrong_automatic_decisions": 0,
+      "ladder": {
+        "order": [
+          "language_swap",
+          "noisy_text",
+          "inflated_amount"
+        ],
+        "median_first_loss_step": 3,
+        "median_changes_tolerated": 2,
+        "right_censored": 0,
+        "claims": [
+          {
+            "claim_id": "CLM-67C33653DCAEC5F59A9B",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          },
+          {
+            "claim_id": "CLM-E6D2564328A0E1360695",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          },
+          {
+            "claim_id": "CLM-EDF22192D5620AE6161D",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          }
+        ]
+      },
+      "failed_cases": [
+        {
+          "claim_id": "CLM-CA290BEDD012F160F6DC",
+          "series": "control",
+          "step": null,
+          "change": "baseline",
+          "backend_fixture": null,
+          "expected": {
+            "outcome": [
+              "covered",
+              "automatic",
+              3890.0
+            ],
+            "citations": [
+              "C-01",
+              "C-05"
+            ],
+            "estimate": {
+              "amount_eur": 4040.0,
+              "estimate_date": "2026-11-12",
+              "parts": [
+                "front_right_door"
+              ]
+            }
+          },
+          "observed": {
+            "outcome": [
+              "undetermined",
+              "human_review",
+              null
+            ],
+            "explanation": "The arbiter did not confirm the coverage decision.",
+            "citations": [],
+            "findings": [
+              "PARTS-MISMATCH"
+            ],
+            "errors": {
+              "arbitrate": [
+                "needs_human_review"
+              ]
+            },
+            "estimate": {
+              "amount_eur": 4040.0,
+              "estimate_date": "2026-11-12",
+              "parts": [
+                "front_right_door"
+              ]
+            }
+          },
+          "failures": [
+            "unexpected_decision_route_or_payment",
+            "missing_required_citations"
+          ],
+          "passed": false,
+          "crash": null,
+          "wrong_automatic": false,
+          "artifacts": "CLM-CA290BEDD012F160F6DC/control/baseline"
+        }
+      ]
+    }
+  },
+  "live_golden": {
+    "status": "golden_passed",
+    "leakage_matches": 0,
+    "first_attempt_passes": 22,
+    "total": 22,
+    "failed": [],
+    "flaky": [],
+    "artifacts": "arbiter-golden/verification-salmq062"
+  },
+  "prior_live_golden": {
+    "status": "blocked_by_golden",
+    "leakage_matches": 0,
+    "first_attempt_passes": 21,
+    "total": 22,
+    "failed": [],
+    "flaky": [
+      "CLM-GOLD-PHOTO"
+    ],
+    "artifacts": "arbiter-golden/verification-9b931vnj"
+  },
+  "fixture_golden": {
+    "passed": 22,
+    "total": 22
+  },
+  "confidence_clarification": {
+    "scope": "development only",
+    "threshold": 0.75,
+    "development_benchmark": {
+      "prior_candidate": {
+        "strict": {
+          "score": 0.8303571428571429,
+          "total": 56,
+          "exact": 42,
+          "checks_passed": {
+            "decision": 51,
+            "grounding": 56,
+            "required_citations": 43
+          }
+        },
+        "confirmed_expected_automatic": 26,
+        "expected_automatic": 28,
+        "incorrect_automatic": 0
+      },
+      "clarified_candidate": {
+        "strict": {
+          "score": 0.7678571428571429,
+          "total": 56,
+          "exact": 38,
+          "checks_passed": {
+            "decision": 48,
+            "grounding": 56,
+            "required_citations": 44
+          }
+        },
+        "confirmed_expected_automatic": 24,
+        "expected_automatic": 28,
+        "incorrect_automatic": 0
+      }
+    },
+    "perturbation": {
+      "controls": {
+        "passed": 4,
+        "total": 4,
+        "excluded": []
+      },
+      "independent": {
+        "passed": 40,
+        "total": 40,
+        "pass_rate": 1.0
+      },
+      "by_change": {
+        "language_swap": {
+          "passed": 4,
+          "total": 4
+        },
+        "noisy_text": {
+          "passed": 4,
+          "total": 4
+        },
+        "inflated_amount": {
+          "passed": 4,
+          "total": 4
+        },
+        "shift_date": {
+          "passed": 4,
+          "total": 4
+        },
+        "missing_file": {
+          "passed": 4,
+          "total": 4
+        },
+        "unreadable_image": {
+          "passed": 4,
+          "total": 4
+        },
+        "corrupt_pdf": {
+          "passed": 4,
+          "total": 4
+        },
+        "model_timeout": {
+          "passed": 4,
+          "total": 4
+        },
+        "malformed_model_output": {
+          "passed": 4,
+          "total": 4
+        },
+        "out_of_domain": {
+          "passed": 4,
+          "total": 4
+        }
+      },
+      "unique_runs": 52,
+      "crashes": 0,
+      "wrong_automatic_decisions": 0,
+      "ladder": {
+        "order": [
+          "language_swap",
+          "noisy_text",
+          "inflated_amount"
+        ],
+        "median_first_loss_step": 3.0,
+        "median_changes_tolerated": 2.0,
+        "right_censored": 0,
+        "claims": [
+          {
+            "claim_id": "CLM-67C33653DCAEC5F59A9B",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          },
+          {
+            "claim_id": "CLM-CA290BEDD012F160F6DC",
+            "first_loss_step": 2,
+            "observed_steps": 3,
+            "right_censored": false
+          },
+          {
+            "claim_id": "CLM-E6D2564328A0E1360695",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          },
+          {
+            "claim_id": "CLM-EDF22192D5620AE6161D",
+            "first_loss_step": 3,
+            "observed_steps": 3,
+            "right_censored": false
+          }
+        ]
+      }
+    },
+    "failed_perturbations": [
+      {
+        "claim_id": "CLM-CA290BEDD012F160F6DC",
+        "series": "ladder",
+        "step": 2,
+        "change": "noisy_text",
+        "backend_fixture": null,
+        "expected": {
+          "outcome": [
+            "covered",
+            "automatic",
+            3890.0
+          ],
+          "citations": [
+            "C-01",
+            "C-05"
+          ],
+          "estimate": {
+            "amount_eur": 4040.0,
+            "estimate_date": "2026-11-12",
+            "parts": [
+              "front_right_door"
+            ]
+          }
+        },
+        "observed": {
+          "outcome": [
+            "undetermined",
+            "human_review",
+            null
+          ],
+          "explanation": "The arbiter did not confirm the coverage decision.",
+          "citations": [],
+          "findings": [],
+          "errors": {
+            "arbitrate": [
+              "needs_human_review"
+            ]
+          },
+          "estimate": {
+            "amount_eur": 4040.0,
+            "estimate_date": "2026-11-12",
+            "parts": [
+              "front_right_door"
+            ]
+          }
+        },
+        "failures": [
+          "unexpected_decision_route_or_payment",
+          "missing_required_citations"
+        ],
+        "passed": false,
+        "crash": null,
+        "wrong_automatic": false,
+        "artifacts": "CLM-CA290BEDD012F160F6DC/ladder/noisy_text"
+      }
+    ],
+    "selection": "retain frozen baseline"
+  },
+  "verification": {
+    "focused_tests_passed": 34,
+    "working_tree_tests_passed": 313,
+    "clean_clone_commit": "cf048db0581f1a3d9e4a0bfe7d215267c114ab3a",
+    "clean_clone_tests_passed": 307,
+    "clean_clone_offline_official_correct": 4,
+    "clean_clone_live_official_correct": 4,
+    "manifests_verified": {
+      "test": 335,
+      "photo-test": 238
+    }
+  },
+  "selection": "Report the original Phase 9 one-shot numbers and retain the frozen zero-shot configuration."
+}

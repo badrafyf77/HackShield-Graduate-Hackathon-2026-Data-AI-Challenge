@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
@@ -14,6 +15,7 @@ from unittest.mock import patch
 from evals.golden.run import CONTRACT, ROOT, model_adapters, read_json, write_json
 from evals.traces import export
 from vericlaim import cli
+from vericlaim.agents.arbiter import Arbitrate
 from vericlaim.agents.consistency import consistency_from_findings
 from vericlaim.agents.fraud import rules_fraud
 from vericlaim.agents.image_input import image_attachment_evidence
@@ -29,6 +31,8 @@ VARIANTS = {
 }
 DEV_SPLITS = ("dev", "photo/dev")
 FROZEN_SPLITS = ("test", "photo-test")
+GEPA_ARM = "gepa_arbiter"
+GEPA_DESCRIPTION = "Full pipeline with the saved, instruction-only GEPA arbiter prompt."
 
 
 def without_findings(evidences):
@@ -100,13 +104,14 @@ def stage_batch(source: Path, batch: Path, claims: list, policies: list) -> None
     shutil.copyfile(CONTRACT, batch / "contract.md")
 
 
-def capture_variant(variant: str, batch: Path, output: Path) -> Path:
+def capture_variant(variant: str, batch: Path, output: Path, instructions: str | None = None) -> Path:
     build = cli.build_graph
 
     def build_variant(*args, **kwargs):
-        return build(*args, **(kwargs | variant_services(variant)))
+        return build(*args, **(kwargs | variant_services("baseline" if variant == GEPA_ARM else variant)))
 
-    with patch.object(cli, "build_graph", build_variant):
+    prompt = patch.object(Arbitrate, "__doc__", instructions) if variant == GEPA_ARM else nullcontext()
+    with patch.object(cli, "build_graph", build_variant), prompt:
         status = cli.main([str(batch), "--dataset-root", str(batch), "--contract", str(batch / "contract.md"),
                            "--schema", str(SCHEMA), "--output", str(output), "--mode", "api", "--llm-agents"])
     if status:
@@ -119,6 +124,8 @@ def worker(spec: Path) -> None:
     job = read_json(spec)
     batch, output = Path(job["batch"]), Path(job["output"])
     lm_factory = cli.dspy.LM
+    variants = job.get("variants", VARIANTS)
+    instructions = job.get("arbiter_instructions")
 
     def cached_lm(*args, **kwargs):
         return lm_factory(*args, **(kwargs | {"cache": True}))
@@ -129,9 +136,9 @@ def worker(spec: Path) -> None:
             # requests in this shard's temporary memory cache.
             cli.dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=True)
             with patch.object(cli.dspy, "LM", cached_lm):
-                captures = {name: str(capture_variant(name, batch, output / name)) for name in VARIANTS}
+                captures = {name: str(capture_variant(name, batch, output / name, instructions)) for name in variants}
         else:
-            captures = {name: str(capture_variant(name, batch, output / name)) for name in VARIANTS}
+            captures = {name: str(capture_variant(name, batch, output / name, instructions)) for name in variants}
     write_json(spec.with_suffix(".results.json"), captures)
 
 
@@ -140,7 +147,23 @@ def launch(spec: Path) -> dict:
     return read_json(spec.with_suffix(".results.json"))
 
 
-def capture(split: str, output: Path, *, live: bool, jobs: int) -> Path:
+def capture(split: str, output: Path, *, live: bool, jobs: int, arbiter_candidate: Path | None = None,
+            pair_only: bool = False) -> Path:
+    variants = VARIANTS
+    candidate = {}
+    if arbiter_candidate is not None:
+        from evals.gepa_golden import candidate_instructions
+        from evals.phase9 import FROZEN, preflight
+
+        # Both matched arms use this checkout's lock. Phase 10 added the demo extra after the freeze.
+        checked = tuple(path for path in FROZEN if path not in {"pyproject.toml", "uv.lock"})
+        candidate = {"arbiter_instructions": candidate_instructions(arbiter_candidate, "arbiter"),
+                     "arbiter_candidate_sha256": hashlib.sha256(arbiter_candidate.read_bytes()).hexdigest(),
+                     "runtime_lock_sha256": hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest()}
+        if split in FROZEN_SPLITS:
+            candidate["supplementary_preflight"] = preflight(split, checked)
+        variants = {"baseline": VARIANTS["baseline"]} if pair_only else dict(VARIANTS)
+        variants[GEPA_ARM] = GEPA_DESCRIPTION
     output.mkdir(parents=True, exist_ok=True)
     run = Path(mkdtemp(prefix="run-", dir=output)).resolve()
     with TemporaryDirectory(prefix="vericlaim-ablation-") as temp:
@@ -161,13 +184,14 @@ def capture(split: str, output: Path, *, live: bool, jobs: int) -> Path:
             batch = work / f"batch-{index}"
             stage_batch(source, batch, claims[index::shards], policies)
             spec = work / f"job-{index}.json"
-            write_json(spec, {"batch": str(batch), "output": str(run / "shards" / f"shard-{index}"), "live": live})
+            write_json(spec, {"batch": str(batch), "output": str(run / "shards" / f"shard-{index}"), "live": live,
+                              "variants": list(variants), "arbiter_instructions": candidate.get("arbiter_instructions")})
             specs.append(spec)
         with ThreadPoolExecutor(max_workers=shards) as pool:
             captures = list(pool.map(launch, specs))
         if cohort_digest(source, claims) != digest:
             raise ValueError("Development inputs changed during capture.")
-        for name in VARIANTS:
+        for name in variants:
             target = run / name
             target.mkdir()
             for shard in captures:
@@ -180,9 +204,10 @@ def capture(split: str, output: Path, *, live: bool, jobs: int) -> Path:
             exported_ids = [row["claim_id"] for row in exported]
             if len(exported_ids) != len(ids) or set(exported_ids) != ids:
                 raise ValueError(f"{name} did not produce exactly one record per development claim.")
+    candidate.pop("arbiter_instructions", None)
     write_json(run / "capture.json", {"split": split, "mode": "live" if live else "api-fixture",
                                       "cohort_sha256": digest, "claim_ids": sorted(ids), "shards": shards,
-                                      "variants": VARIANTS})
+                                      "variants": variants, **candidate})
     print(f"Ablation capture {run}", flush=True)
     return run
 
@@ -196,6 +221,8 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd.add_argument("--jobs", type=int, choices=range(1, 9), default=4)
     run_cmd.add_argument("--live", action="store_true")
     run_cmd.add_argument("--capture-only", action="store_true", help="Save traces for later offline scoring.")
+    run_cmd.add_argument("--arbiter-candidate", type=Path, help="Add a supplementary GEPA arbiter arm.")
+    run_cmd.add_argument("--pair-only", action="store_true", help="Capture only baseline and the GEPA arm.")
     report_cmd = commands.add_parser("report")
     report_cmd.add_argument("directory", type=Path)
     worker_cmd = commands.add_parser("_worker", help=argparse.SUPPRESS)
@@ -208,7 +235,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "run":
         if args.split in FROZEN_SPLITS and not args.phase9:
             parser.error("The frozen test splits are reserved for Phase 9.")
-        directory = capture(args.split, args.output, live=args.live, jobs=args.jobs)
+        if args.pair_only and not args.arbiter_candidate:
+            parser.error("--pair-only requires --arbiter-candidate.")
+        directory = capture(args.split, args.output, live=args.live, jobs=args.jobs,
+                            arbiter_candidate=args.arbiter_candidate, pair_only=args.pair_only)
         if args.capture_only:
             return 0
     else:

@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=20mm,bottom=19mm,left=20mm,right=20mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\renewcommand{\familydefault}{\sfdefault}}
+\usepackage{microtype,graphicx,booktabs,tabularx,array,xcolor,hyperref,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{172A3A}
+\definecolor{slate}{HTML}{43576A}
+\definecolor{navy}{HTML}{153D65}
+\definecolor{teal}{HTML}{00736D}
+\definecolor{pale}{HTML}{EAF4F4}
+\definecolor{line}{HTML}{B5C9D5}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=teal,pdftitle={VeriClaim - HackShield implementation and evaluation},pdfauthor={Neural Nexus}}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\bfseries\color{navy} VeriClaim}
+\fancyhead[R]{\small\color{slate} Neural Nexus\quad /\quad HackShield 2026}
+\fancyfoot[R]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\arraystretch}{1.24}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\sect}[2]{\section{#1}\textcolor{slate}{#2}\par\smallskip}
+\newcommand{\fine}[1]{{\small\color{slate}#1\par}}
+\newcommand{\callout}[2]{\par\noindent\colorbox{pale}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright\textbf{#1}\par\smallskip #2}}\par}
+\newcommand{\figurefile}[3]{%
+  \includegraphics[width=#2,keepaspectratio]{figures/#1}\par
+  \fine{#3}}
+\newcommand{\teamrow}[4]{#1 & #2 & \nolinkurl{#3} & \href{https://github.com/#4}{#4}\\}
+\newcommand{\teamrows}{Neural Nexus & \multicolumn{3}{l}{Team contact details are supplied in the private submission copy.}\\}
+\InputIfFileExists{team.local.tex}{}{}
+\newcommand{\fork}{https://github.com/badrafyf77/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/tree/BRANCH_Neural-Nexus}
+\begin{document}
+
+\thispagestyle{empty}
+{\large\bfseries\color{teal} HackShield Graduate Hackathon 2026\par}
+\vspace{11mm}
+{\fontsize{49}{55}\selectfont\bfseries\color{navy} VeriClaim\par}
+\vspace{3mm}
+{\Large Automobile claims\par Implementation and evaluation report\par}
+\vspace{8mm}
+VeriClaim reads a claim form, a repair estimate and photos. It checks the policy, records the evidence behind its decision and sends uncertain or suspicious claims to a reviewer.
+
+\vspace{4mm}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l Y l@{}}
+\toprule
+\textbf{Registered team} & \textbf{Member} & \textbf{Email} & \textbf{GitHub}\\
+\midrule
+\teamrows
+\bottomrule
+\end{tabularx}}
+
+\vspace{6mm}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+{\color{navy}\LARGE\bfseries94.1\%} & {\color{navy}\LARGE\bfseries58.9\%} & {\color{navy}\LARGE\bfseries8.1 s}\\
+127 of 135 drawing claims matched the expected decision and route & 56 of 95 mixed-set claims went to a person, including fraud review & Mean software time per mixed-set claim
+\end{tabularx}
+
+\vspace{4mm}
+\fine{On the 52 claims with real photos, 46 matched the expected decision and route (88.5\%). The frozen runs recorded zero wrong automatic decisions in 96 automatic outcomes.}
+\smallskip
+\href{\fork}{GitHub fork and submission branch}
+\vspace{4mm}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+
+\clearpage
+\sect{Project overview}{What the prototype does with one claim file}
+The input is an automobile claim with incident details, policy information and supporting files. VeriClaim extracts the relevant facts, looks up the contract and checks whether the declaration, estimate and photos agree.
+
+A covered claim can include an eligible amount after the deductible. A clear policy exclusion yields a reason and a clause citation. A claim with missing evidence, conflicting facts or an unconfirmed decision goes to review. The review queue records why the claim was referred and lets a reviewer complete the decision.
+
+\vspace{2mm}
+\figurefile{portal-intake.png}{\textwidth}{Figure 1. The React portal before submission. This example uses a synthetic policy and estimate with the screened photo used in the recorded demo.}
+
+\clearpage
+\sect{Architecture and workflow}{From the claim file to an auditable decision}
+
+\begin{center}
+\begin{tikzpicture}[
+ card/.style={draw=line,fill=pale,rounded corners=3pt,minimum height=9mm,text width=40mm,align=center,font=\small},
+ core/.style={card,fill=navy,draw=navy,text=white,text width=51mm,font=\small\bfseries},
+ stop/.style={card,fill=white,text width=26mm},
+ edge/.style={-{Latex[length=2.2mm]},line width=.65pt,draw=slate}
+]
+\node[core] (intake) at (0,0) {Claim intake and validation};
+\node[card] (form) at (-5,-1.30) {Claim form};
+\node[card] (doc) at (0,-1.30) {Repair estimate};
+\node[card] (img) at (5,-1.30) {Damage images};
+\node[card,text width=51mm] (evidence) at (0,-2.55) {Structured evidence};
+\node[card,text width=27mm] (contract) at (-6.5,-2.55) {Policy clauses};
+\node[card,text width=64mm] (audit) at (0,-3.64) {Consistency checks and fraud scoring};
+\node[core] (store) at (0,-4.73) {Validated EvidenceStore};
+\node[card,text width=64mm] (arbiter) at (0,-5.82) {Coverage rules and evidence-only arbiter};
+\node[card,text width=64mm] (gate) at (0,-6.91) {Decision and citation validation};
+\node[stop] (cover) at (-4.0,-8.15) {Covered};
+\node[stop] (deny) at (0,-8.15) {Not covered};
+\node[stop,text width=39mm] (review) at (4.6,-8.15) {Human or fraud review};
+\draw[edge] (intake.south) -- ++(0,-.17) -| (form.north);
+\draw[edge] (intake) -- (doc);
+\draw[edge] (intake.south) -- ++(0,-.17) -| (img.north);
+\draw[edge] (form.south) -- ++(0,-.27) -| ([xshift=-14mm]evidence.north);
+\draw[edge] (doc) -- (evidence);
+\draw[edge] (img.south) -- ++(0,-.27) -| ([xshift=14mm]evidence.north);
+\draw[edge] (contract) -- (evidence);
+\draw[edge] (evidence) -- (audit);
+\draw[edge] (audit) -- (store);
+\draw[edge] (store) -- (arbiter);
+\draw[edge] (arbiter) -- (gate);
+\draw[edge] (gate.south) -- ++(0,-.18) -| (cover.north);
+\draw[edge] (gate) -- (deny);
+\draw[edge] (gate.south) -- ++(0,-.18) -| (review.north);
+\draw[edge,dashed] (intake.east) -- ++(5.05,0) |- (review.east)
+  node[pos=.45,rotate=-90,fill=white,inner sep=2pt,font=\scriptsize] {Invalid intake};
+\end{tikzpicture}
+\end{center}
+\fine{Figure 2. The evidence store carries source references and confidence scores. The dashed path shows how invalid inputs can bypass decision-making and reach review.}
+
+\small
+\begin{tabularx}{\textwidth}{@{}p{42mm}Y@{}}
+\toprule
+\textbf{Component} & \textbf{Implementation}\\
+\midrule
+Control and intake & Python and LangGraph run a fixed graph and run the form, document and image stages in parallel. Pydantic and JSON Schema validate the claim and evidence.\\
+Document and vision & DSPy defines the fields DeepSeek should return. pypdf reads text PDFs. The vision model identifies damaged areas. Ultralytics YOLO11 segments damage in photos and supplies a mask-based severity estimate.\\
+Policy lookup & BM25+ retrieves numbered clauses from the configured Markdown contract. Python rules check dates, coverage and the deductible.\\
+Risk and arbitration & Rules score contradictions. An optional, capped LightGBM signal uses available claim history. The live arbiter only receives structured evidence and must confirm an automatic outcome.\\
+Delivery & React and Starlette provide claim submission. Streamlit shows the evidence and review queue. LangGraph checkpoints in SQLite let a reviewer resume the case.\\
+\bottomrule
+\end{tabularx}
+
+\normalsize
+\subsection*{How we controlled what each model could see}
+We used \textbf{DSPy signatures for context engineering}. For a repair estimate, we sent the extracted document text and asked for the total, date and damaged parts, each with a quote from the document. Python checked those quotes against their source. For the final decision, the arbiter received the structured EvidenceStore and any validation feedback. It could refer to evidence IDs and clause IDs, with the original files kept at the specialist stages.
+
+\clearpage
+\sect{Datasets and changes to the starter project}{Which materials came with the challenge and what we added}
+
+\subsection*{Data and provenance}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{40mm}Y@{}}
+\toprule
+\textbf{Source} & \textbf{How we used it}\\
+\midrule
+Organizer starter pack & Four mandatory synthetic claims, example forms and repair estimates, SVG damage drawings, policies and a sample contract.\\
+Team-generated claims & Seeded synthetic scenarios and hand-specified edge cases. The drawing holdout has 135 claims. A separate 95-claim evaluation includes 52 claims with real photos and 43 with drawings.\\
+\href{https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection}{VehiDE on Kaggle} & Damage segmentation training and a screened photo bank. The frozen photo-backed benchmark uses 28 distinct photos. The project records which sources were used and keeps the test photos local.\\
+\href{https://www.kaggle.com/datasets/shivamb/vehicle-claim-fraud-detection}{Vehicle Insurance Claim Fraud Detection} & Public Kaggle data used to train the optional tabular fraud prior. The development and test claims used for the end-to-end evaluation are synthetic.\\
+\bottomrule
+\end{tabularx}
+
+\subsection*{What changed}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{40mm}Y@{}}
+\toprule
+\textbf{Provided} & \textbf{Built by Neural Nexus}\\
+\midrule
+Sample claims and evidence format & Claim normalization, attachment quality checks, dedicated form, document and image processing, and a validated EvidenceStore with source references.\\
+Sample policy and expected outcomes & Clause retrieval, coverage and deductible rules, risk scoring with evidence-linked signals, citation validation and review routing.\\
+Starter examples and instructions & Reproducible tests and metrics, held-out manifests, per-claim traces, a command-line demo, customer portal and reviewer interface.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+Claims in this report contain synthetic customer information. The public source tree and private report are separate deliverables. The report's team contact file is local. The public branch includes a generated replacement demo photo. The VehiDE images and raw fraud data are kept locally.
+
+\clearpage
+\sect{How we evaluated VeriClaim}{Analyze, measure, improve}
+\begingroup
+\small
+\setlength{\parskip}{4pt}
+
+\subsection*{4.1 Analyze the errors}
+We read the recorded inputs and outputs for 220 development claims. We grouped recurring failures by where they began. Examples included selecting the wrong estimate total, confusing two vehicle panels and failing to confirm a valid exclusion. We used these cases to write down what each stage had to get right.
+
+\subsection*{4.2 Measure each stage}
+A written rubric defined expected decisions and routes from the sample contract. Code checked extracted fields, policy retrieval, decisions, routing and citation references. Kimi K3.1 Pro, a separate model used for evaluation, assessed whether cited evidence supported the conclusion. On a reserved set of labelled examples, it accepted 14 of 14 supported examples and rejected 37 of 40 unsupported examples. We adjusted the reported support rates using those measurements.
+
+\subsection*{4.3 Improve and check again}
+Five clarifications raised the development decision-and-route result from \textbf{195/212 to 206/212}. We then retested the four official examples and varied one thing at a time, including a missing file, changed dates, unreadable files and malformed model output. The frozen live baseline passed all 40 independent perturbations with zero crashes and zero wrong automatic decisions.
+
+The two final test sets were reserved for evaluation. Their manifests were hashed before tuning. The configuration was frozen before the reference run, which was executed once per set. Section 5 reports those runs. Later experiments and local regression checks are listed separately.
+
+\subsection*{Official challenge cases}
+\begin{tabularx}{\textwidth}{@{}l p{39mm}Y@{}}
+\toprule
+\textbf{Claim} & \textbf{Expected outcome} & \textbf{What it tests}\\
+\midrule
+CLM-SYN-001 & Covered, automatic & Valid collision. €1,850 estimate less €300 deductible gives €1,550.\\
+CLM-SYN-002 & Human review & The estimate is missing and the evidence is insufficient.\\
+CLM-SYN-003 & Fraud review & The estimate predates the incident and the claimed amount conflicts with it.\\
+CLM-SYN-004 & Not covered, automatic & The declared mechanical failure falls under the exclusion.\\
+\bottomrule
+\end{tabularx}
+
+\vspace{3mm}
+\figurefile{reviewer-missing.png}{.83\linewidth}{Figure 3. When we remove the repair estimate from the official collision, the reviewer sees why it could not be verified.}
+\endgroup
+
+\clearpage
+\sect{Results}{Frozen reference runs on the two held-out sets}
+
+\small
+\begin{tabularx}{\textwidth}{@{}Y p{52mm} p{52mm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Drawing set} & \textbf{Mixed set}\\
+\midrule
+Claims & 135 & 95, including 52 photo-backed\\
+Coverage decision correct & 127/135 (94.1\%) & 84/95 (88.4\%)\\
+Decision and route both correct & 94.1\% [89.6, 97.8] & 88.4\% [82.1, 94.7]\\
+Ordinary human review & 51/135 (37.8\%) & 26/95 (27.4\%)\\
+Fraud review & 27/135 (20.0\%) & 30/95 (31.6\%)\\
+All referrals to a person & 78/135 (57.8\%) & 56/95 (58.9\%)\\
+Wrong automatic outcomes & 0/57 & 0/39\\
+Automatic precision, lower 95\% bound & 93.7\% & 91.0\%\\
+Citations support the conclusion & 62.2\% [51.7, 70.8] & 70.1\% [59.6, 79.4]\\
+Processing time, mean / p95 & 5.9 s / 9.4 s & 8.1 s / 12.9 s\\
+Mean model tokens per claim & 5,038 & 5,758\\
+\bottomrule
+\end{tabularx}
+
+\fine{Brackets show 95\% confidence intervals. Referral rates count how often we sent a claim to a person, regardless of whether that referral was correct. Processing time stops when the software returns a decision or review referral. The model endpoint supplied no pricing, so a monetary cost per claim was unavailable.}
+
+\subsection*{Claims with real photos}
+Of the 52 claims with real photos, \textbf{46/52 (88.5\%)} matched the expected decision and route. With drawings for those same claims, \textbf{51/52 (98.1\%)} matched. The mixed-set headline of 84/95 also includes 43 claims with drawings.
+
+\subsection*{Fraud review}
+\begin{tabularx}{\textwidth}{@{}Y l l@{}}
+\toprule
+\textbf{Measure} & \textbf{Drawing set} & \textbf{Mixed set}\\
+\midrule
+Fraud-review precision / recall / F1 & 100\% / 100\% / 100\% & 90.0\% / 100\% / 94.7\%\\
+True positives / false positives & 27 / 0 & 27 / 3\\
+False negatives / true negatives & 0 / 108 & 0 / 65\\
+Suspicious claims above score threshold alone & 0/27 & 2/27\\
+\bottomrule
+\end{tabularx}
+
+The review route can also trigger on a material contradiction. That rule explains the gap between the score threshold and routing recall. The LightGBM prior changed no decisions in the drawing-set removal test.
+
+\subsection*{Citation checks}
+Citation validation flagged 17 of 142 arbiter attempts on drawings and 12 of 105 on the mixed set. These are rates for model attempts. The support rates above estimate how often the cited material justified the outcome. The frozen evaluation found that several referrals had no supporting citations after arbiter disagreement. Current regression checks cover retaining valid rule evidence when that happens.
+
+\clearpage
+\sect{Three claims that explain the results}{What we expected, what happened, and why}
+
+\textbf{Correct approval.} The official collision qualifies under C-01. With a verified €1,850 estimate and a €300 deductible under C-05, the eligible amount is €1,550. The reviewer view exposes the contract references. The portal receipt shows the same amount on its built-in collision example.
+
+\vspace{1mm}
+\begin{minipage}[t]{.46\linewidth}
+\centering
+\vspace{0pt}
+\figurefile{portal-covered.png}{\linewidth}{Figure 4. Approval in the customer portal.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.50\linewidth}
+\centering
+\vspace{0pt}
+\figurefile{portal-review.png}{\linewidth}{Figure 5. The portal sends an undated estimate to review.}
+\end{minipage}
+
+\vspace{3mm}
+\figurefile{reviewer-covered.png}{.91\linewidth}{Figure 6. The official collision in the reviewer interface, with the eligible amount and the contract reference.}
+
+\clearpage
+\noindent{\Large\bfseries\color{navy} Two errors from the frozen evaluation}\par
+\vspace{2mm}
+
+\callout{What happened when VeriClaim got it wrong?}{%
+All 19 wrong outcomes in the frozen benchmark went to a person. Eight came from the drawing set and eleven from the mixed set. We observed zero wrong automatic approvals or denials in 96 automatic outcomes. A mistake that passes the checks could still produce a wrong automatic outcome on a future claim.}
+
+\textbf{Unnecessary review.} A liability-only policy had no collision cover. The coverage rules proposed a refusal, but the independent arbiter did not confirm it. The claim went to ordinary review. This pattern accounted for seven errors on the drawing set and six on the mixed set.
+
+\textbf{False fraud flag.} In mixed-set claim \texttt{CLM-6ABB3D20CAD84F2F9009}, the estimate correctly described damage to the rear bumper. The image model called it the front bumper. The resulting contradiction sent an otherwise covered claim to fraud review. A reviewer can compare the photo with the estimate and record a corrected decision. The current regression suite checks that a photo-only panel mismatch goes to ordinary review.
+
+\vspace{2mm}
+\figurefile{recorded-false-positive.png}{.99\linewidth}{Figure 7. Browser view reconstructed from the frozen mixed-set export. The reference panel and model observation disagree, while the severity agrees.}
+
+\clearpage
+\sect{Strengths, limitations, and next steps}{What we would keep, what we would change, and how we would test it}
+
+\subsection*{Strengths we would keep}
+\textbf{Checking the evidence across sources made a measurable difference.}
+On the same 135 drawing claims, the full replay made zero wrong automatic decisions. Removing image analysis produced nine. Removing consistency checks produced 25. We would keep both checks and continue using the evidence IDs and clause references so reviewers can see how the outcome was reached.
+
+\textbf{The review route handled incomplete or uncertain claims.}
+In the frozen benchmark, all 19 wrong outcomes were sent to a person. In a separate live robustness check, 40 variants with problems such as missing documents or malformed outputs caused zero crashes and zero wrong automatic decisions.
+
+\subsection*{Challenges and priorities}
+\textbf{1. Give reviewers enough evidence to act.}
+Only 62.2\% and 70.1\% of outcomes on the two splits were estimated to have citations that supported the conclusion. We would show the exact missing field or conflicting observation beside the applicable clause. The current regression suite checks that valid rule evidence is kept when the arbiter disagrees. On a fresh set, we would ask claims specialists to score whether each referral is actionable and report how often supporting evidence is missing.
+
+\textbf{2. Make photo checks reliable across vehicle angles.}
+The frozen benchmark had 28 distinct photos and no examples of major damage. Three otherwise covered claims went to fraud review after the model misread the panel. We would reserve a larger photo set grouped by vehicle, with both sides, front and rear views, and a wider range of damage. We would compare panel accuracy, severity recall by class, and false fraud referrals on these unseen vehicles.
+
+\textbf{3. Reduce unnecessary review without weakening the coverage checks.}
+Thirteen valid liability-only refusals went to review because the arbiter did not confirm them. We would compare the current arbiter with a version that asks it to verify the cited clause and policy facts for these exclusions. The comparison should track both the referral rate and wrong automatic outcomes on the same unseen claims.
+
+\vspace{2mm}
+\callout{What we would require before expanding automation}{%
+The labels came from our own contract rubric, and both frozen splits fell short of the 95\% lower confidence bound target for automatic precision. We would have claims specialists confirm the labels on a larger, independent set and check the same target again. We would report the share of claims decided automatically alongside precision, so judges can see how much work still goes to reviewers.}
+
+\clearpage
+\appendix
+\sect{Reproduce the results}{Commands, source records and definitions}
+
+\href{\fork}{Open the GitHub fork on the Neural Nexus branch.}
+The repository includes the runnable prototype, evaluation scripts, contract and evidence schema. Use the dependency and model setup documented in the README.
+
+\begin{tabularx}{\textwidth}{@{}p{49mm}Y@{}}
+\toprule
+\textbf{Command} & \textbf{What it checks}\\
+\midrule
+\texttt{make demo-offline} & Runs all four official cases without a model key.\\
+\texttt{make test} & Runs the automated Python tests.\\
+\texttt{make golden} & Runs deterministic API regression cases with scripted model responses.\\
+\texttt{make perturb} & Checks missing and corrupt files, contradictions, timeouts and malformed model outputs.\\
+\texttt{make verify-test} & Verifies the two held-out file manifests.\\
+\texttt{make demo}, \texttt{make portal}, \texttt{make app} & Live model demo, React claim submission and Streamlit reviewer interface.\\
+\bottomrule
+\end{tabularx}
+
+\vspace{3mm}
+\figurefile{local-tests.png}{\textwidth}{Figure 8. Actual local command output from the regression check and offline official-case demo. These runs are separate from the frozen live benchmark.}
+
+\textbf{Definitions.} Decision accuracy compares the coverage outcome with the expected outcome. Joint accuracy also requires the correct route. Human-review rate is the number of referrals divided by all claims, with ordinary and fraud review shown separately. Fraud-route precision counts expected fraud-review claims among flags. Recall counts how many expected flags reached fraud review. The p95 is the processing time within which 95\% of claims finished.
+
+\textbf{Extraction and vision.} On the frozen drawing and mixed sets, estimate totals matched in 116/116 and 85/86 labelled cases, respectively. Estimate dates and damaged parts matched in 116/116 and 86/86. On 67 assessed photo inputs, the vision model found the expected panel among its predictions 82\% of the time. Independently, YOLO11 reached 0.443 mask mAP50 on its 2,322-photo segmentation test.
+
+\textbf{Evaluation records.} See \texttt{results/phase9.md}, \texttt{results/figures/tables.md}, the split-level \texttt{metrics.json} and \texttt{per\_claim.csv}, and the written rubric in \texttt{evals/analysis/rubric.md}. The independently run arbiter prompt comparison is documented in \texttt{results/phase9-gepa.md}.
+
+\clearpage
+\sect{Technology and model notes}{Implementation details and the experiments behind our model choices}
+
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{33mm}Y@{}}
+\toprule
+\textbf{Area} & \textbf{Tools and purpose}\\
+\midrule
+Workflow and state & Python 3.12, LangGraph and SQLite checkpoints. The graph defines the order of work, parallel extraction, output checks and the pause for a reviewer. Pydantic and JSON Schema check the shape of the data.\\
+Model context & DSPy signatures and typed outputs define what each model reads and returns. DeepSeek V4.1 Flash powered the frozen end-to-end runs through LiteLLM on an OpenAI-compatible Modal endpoint. The arbiter gets up to three attempts, with validation feedback from code between attempts.\\
+Documents, images and contracts & pypdf extracts PDF text. Pillow loads raster images. defusedxml and resvg parse and rasterize supplied SVG drawings after stripping text labels and metadata that could reveal the expected answer. Markdown-it-py parses numbered clauses and rank-bm25 ranks relevant passages with BM25+.\\
+Photo models & DeepSeek vision describes the damage location. Ultralytics YOLO11 segmentation, using PyTorch and NumPy, produces damage masks. The frozen pipeline used mask area to estimate severity. Additional severity checkpoints have a separate evaluation path.\\
+Fraud scoring & Python rules compare facts and combine weighted findings. The optional LightGBM prior uses available policy and claim-history features. Model selection used Optuna and cross-validation, with isotonic calibration on the selected score.\\
+Interfaces & React, React DOM, Vite, CSS and Lucide build the customer portal. Starlette and Uvicorn serve it and stream progress. Streamlit provides the reviewer interface and the results view.\\
+Evaluation and training & pytest checks regressions. Python and Matplotlib produce scorecards and figures. Kimi K3.1 Pro judges citation support for evaluation. Jupyter notebooks and Modal GPU jobs run training and model comparisons.\\
+Build and reporting & uv and its lockfile pin Python dependencies, Hatchling packages the CLI, and npm installs the portal dependencies. Git, GitHub and Make organize the source and run commands. LaTeX, TikZ, Tectonic and Playwright produced this report and its visual evidence.\\
+\bottomrule
+\end{tabularx}
+
+\subsection*{What we learned from experimental models}
+\textbf{GEPA prompt optimization.} We tested a DSPy GEPA arbiter against the baseline on matched evidence for 230 claims. The baseline matched 129/135 drawing outcomes and 83/95 mixed outcomes. The GEPA candidate matched 128/135 and 83/95. The experiments did not establish a gain in joint accuracy, so the frozen baseline remains the submission reference.
+
+\textbf{Optional policy models.} A separate Sentence Transformers path supports BGE embeddings, a BGE reranker and BART-MNLI for entailment. The frozen results in Section 5 used BM25+ and the standard citation checks.
+
+\fine{The software stack and training setup are described in the repository's README, dependency lock, and training notes. Appendix A points to the frozen and supplementary evaluation records.}
+
+\end{document}

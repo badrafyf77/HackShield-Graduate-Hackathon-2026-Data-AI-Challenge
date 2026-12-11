@@ -1,0 +1,511 @@
+{
+  "experiment": "results/traces/gepa/followup-2846751",
+  "dev_seed": 2846751,
+  "fresh_synthetic_claims": 60,
+  "freeze": "phase-8-config-freeze",
+  "estimate": "Prior distinct validation tied at 19/19 exact. Estimate stage was left out of this follow-up.",
+  "method": {
+    "vision": "Mean of matching part and severity with a correct image-source flag. Exact requires all three.",
+    "arbiter": "Correct decision and verbatim grounding score 1 when all required labelled policy clauses are cited, 0.5 when a required clause is missing. Exact requires all three.",
+    "comparison": "One live response per distinct held-back development input and distinct instruction set. Arbitration uses saved evidence; this stage comparison does not measure final routing or payment."
+  },
+  "stages": {
+    "vision": {
+      "stage": "vision",
+      "inference_model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "reflection_model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "budget": 600,
+      "metric_calls": 603,
+      "evaluated_candidates": 21,
+      "selection_scores": [
+        0.8181818181818182,
+        0.9090909090909091,
+        0.9090909090909091,
+        0.8181818181818182,
+        0.7272727272727273,
+        0.8636363636363636,
+        0.7727272727272727,
+        0.8181818181818182,
+        0.8636363636363636,
+        0.8181818181818182,
+        0.7272727272727273,
+        0.8636363636363636,
+        0.8181818181818182,
+        0.9090909090909091,
+        0.8181818181818182,
+        0.8181818181818182,
+        0.8636363636363636,
+        0.8181818181818182,
+        0.9090909090909091,
+        0.8181818181818182,
+        0.8636363636363636
+      ],
+      "cohort_source_counts": {
+        "train": {
+          "vehide_test_photo": 8,
+          "synthetic_svg": 21
+        },
+        "selection": {
+          "vehide_test_photo": 3,
+          "synthetic_svg": 8
+        },
+        "validation": {
+          "vehide_test_photo": 6,
+          "synthetic_svg": 11
+        }
+      },
+      "split_case_ids": {
+        "train": [
+          "vehide-val-03012020_094337image169947",
+          "vehide-val-03012020_100047image130662",
+          "vehide-val-08012020_092009image338692",
+          "vehide-val-15102020_151627image978517",
+          "vehide-val-20012020_090913image103461",
+          "vehide-val-22122020_151052image964902",
+          "vehide-val-28122020_100425image816438",
+          "vehide-val-31012020_102308image638819",
+          "CLM-2E5A2F5FB4689451FF7D",
+          "CLM-69C5B8938A566B56F2A0",
+          "CLM-1D538B66DC44EF066D51",
+          "CLM-33F995C2230038C60C5A",
+          "CLM-B75C7A803123725D1603",
+          "CLM-F20A5D27863633C8186A",
+          "CLM-2F30FCA812A0063D0E8E",
+          "CLM-FE3081B4E8F30CF929D6",
+          "CLM-781509D7009DCB2A44A4",
+          "CLM-46197187E7D018DBAD51",
+          "CLM-67C33653DCAEC5F59A9B",
+          "CLM-006C4F801A5F779268C8",
+          "CLM-E6D2564328A0E1360695",
+          "CLM-E97DAF586D9B617C4267",
+          "CLM-CA290BEDD012F160F6DC",
+          "CLM-D74E1C2B32FF4430EEBE",
+          "CLM-C56D2B928C9812BCBE93",
+          "CLM-7106EFB7A65B4A7019DC",
+          "CLM-AA6A694CD38227CF7AD1",
+          "CLM-0C58C30AE080D66CC20C",
+          "CLM-4B6467D976A8E188C5F7"
+        ],
+        "selection": [
+          "vehide-val-21102020_085723image552338",
+          "vehide-val-14102020_110945image868653",
+          "vehide-val-07012020_161731image470912",
+          "CLM-9D1F8988679DAFFCCC93",
+          "CLM-9F308C4D227CF600E94A",
+          "CLM-87C3477FC0AFB56B204C",
+          "CLM-0B78F260A84EFD2A8CB1",
+          "CLM-B76402E3DD99C1C1C8D8",
+          "CLM-1DD87B5A6F3BFBBF4BB9",
+          "CLM-C76CC4153EA18644B97B",
+          "CLM-26424B26B2570988FA8A"
+        ],
+        "validation": [
+          "vehide-val-19102020_105139image796193",
+          "vehide-val-15012020_091543image748202",
+          "vehide-val-08012020_142739image90915",
+          "vehide-val-30112020_115436image233229",
+          "vehide-val-02012020_122951image948882",
+          "vehide-val-15122020_102551image291067",
+          "CLM-1E51FA5A0800B68DD5AF",
+          "CLM-2F650A27F171BBF1E3E0",
+          "CLM-504034A2D0A7BB132E63",
+          "CLM-7D96AD523692668AF210",
+          "CLM-80E9CAB29EC92A718A4E",
+          "CLM-8CDF69B9CABAD107E526",
+          "CLM-9B73525D50980C081DDF",
+          "CLM-A8D97A098A442138FBDC",
+          "CLM-D3E77EB26C51B05C5D2E",
+          "CLM-E228C1DBEB1D2A008CEC",
+          "CLM-F63F5E0A8D7A0761B1BA"
+        ]
+      },
+      "validation": {
+        "zero_shot": {
+          "score": 0.7352941176470589,
+          "total": 17,
+          "exact": 10,
+          "checks_passed": {
+            "part": 12,
+            "severity": 13,
+            "photo_flag": 17
+          }
+        },
+        "optimized": {
+          "score": 0.6764705882352942,
+          "total": 17,
+          "exact": 9,
+          "checks_passed": {
+            "part": 12,
+            "severity": 11,
+            "photo_flag": 17
+          }
+        }
+      },
+      "validation_by_source": {
+        "zero_shot": {
+          "synthetic_svg": {
+            "score": 0.8181818181818182,
+            "total": 11,
+            "exact": 7,
+            "checks_passed": {
+              "part": 8,
+              "severity": 10,
+              "photo_flag": 11
+            }
+          },
+          "vehide_test_photo": {
+            "score": 0.5833333333333334,
+            "total": 6,
+            "exact": 3,
+            "checks_passed": {
+              "part": 4,
+              "severity": 3,
+              "photo_flag": 6
+            }
+          }
+        },
+        "optimized": {
+          "synthetic_svg": {
+            "score": 0.7727272727272727,
+            "total": 11,
+            "exact": 7,
+            "checks_passed": {
+              "part": 8,
+              "severity": 9,
+              "photo_flag": 11
+            }
+          },
+          "vehide_test_photo": {
+            "score": 0.5,
+            "total": 6,
+            "exact": 2,
+            "checks_passed": {
+              "part": 4,
+              "severity": 2,
+              "photo_flag": 6
+            }
+          }
+        }
+      },
+      "best_validation_arm": "zero_shot",
+      "paired_vs_zero_shot": {
+        "optimized": {
+          "became_exact": 0,
+          "lost_exact": 1
+        }
+      }
+    },
+    "arbiter": {
+      "stage": "arbiter",
+      "inference_model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "reflection_model": "openai/moonshotai/Kimi-K3.1-Pro",
+      "budget": 600,
+      "metric_calls": 600,
+      "evaluated_candidates": 5,
+      "selection_scores": [
+        0.9333333333333333,
+        0.8666666666666667,
+        0.8333333333333334,
+        1.0,
+        1.0
+      ],
+      "cohort_source_counts": {
+        "train": {
+          "S10": 3,
+          "S13a": 1,
+          "S07": 3,
+          "S06": 3,
+          "S05": 3,
+          "S08": 3,
+          "S04": 3,
+          "S12": 3,
+          "S02": 3,
+          "S03": 3,
+          "S15": 3,
+          "S01": 3,
+          "S11": 3,
+          "S09": 3,
+          "S13b": 1
+        },
+        "selection": {
+          "S10": 1,
+          "S13a": 1,
+          "S07": 1,
+          "S06": 1,
+          "S05": 1,
+          "S08": 1,
+          "S04": 1,
+          "S12": 1,
+          "S02": 1,
+          "S03": 1,
+          "S15": 1,
+          "S01": 1,
+          "S11": 1,
+          "S09": 1,
+          "S13b": 1
+        },
+        "validation": {
+          "S04": 4,
+          "S13b": 2,
+          "S10": 4,
+          "S15": 4,
+          "S01": 4,
+          "S11": 4,
+          "S07": 4,
+          "S08": 4,
+          "S02": 4,
+          "S05": 4,
+          "S09": 4,
+          "S12": 4,
+          "S06": 4,
+          "S03": 4,
+          "S13a": 2
+        }
+      },
+      "split_case_ids": {
+        "train": [
+          "CLM-7106EFB7A65B4A7019DC",
+          "CLM-006C4F801A5F779268C8",
+          "CLM-8AA004631F1B8D351F5D",
+          "CLM-0C58C30AE080D66CC20C",
+          "CLM-B96458F4DDDAB2BC4F4C",
+          "CLM-8180AA9AF3D10F2A94DB",
+          "CLM-0E597AC319A22EED04D3",
+          "CLM-C1FBCCA837F45AB718DD",
+          "CLM-26424B26B2570988FA8A",
+          "CLM-FBF3D2051EE549C94B15",
+          "CLM-7F214D61422B5D4634E2",
+          "CLM-1DD87B5A6F3BFBBF4BB9",
+          "CLM-46197187E7D018DBAD51",
+          "CLM-4A38B3CA3321B337C44D",
+          "CLM-662C0E622D3DDB152FE9",
+          "CLM-234EE26FA8C8D6DD0B87",
+          "CLM-2F30FCA812A0063D0E8E",
+          "CLM-9478A3BC503E9F70D8B3",
+          "CLM-4B6467D976A8E188C5F7",
+          "CLM-31ECE84A5C095B227D3A",
+          "CLM-EA8E8CF1C645DC9A2B16",
+          "CLM-9D1F8988679DAFFCCC93",
+          "CLM-69C5B8938A566B56F2A0",
+          "CLM-C76CC4153EA18644B97B",
+          "CLM-F20A5D27863633C8186A",
+          "CLM-3F72ACD315F34A7DDDF2",
+          "CLM-B76402E3DD99C1C1C8D8",
+          "CLM-EE9C296B0F9C4E8A127C",
+          "CLM-7698B6568DFEFDDEB542",
+          "CLM-BC51DDAE2B6A5A060C7D",
+          "CLM-4AEF416FD45896DBF655",
+          "CLM-EDF22192D5620AE6161D",
+          "CLM-E6D2564328A0E1360695",
+          "CLM-67C33653DCAEC5F59A9B",
+          "CLM-74BCFC92238EB5767BFE",
+          "CLM-87C3477FC0AFB56B204C",
+          "CLM-FE3081B4E8F30CF929D6",
+          "CLM-C422A7B3ACF24F86B456",
+          "CLM-B75C7A803123725D1603",
+          "CLM-D74E1C2B32FF4430EEBE",
+          "CLM-C56D2B928C9812BCBE93"
+        ],
+        "selection": [
+          "CLM-E97DAF586D9B617C4267",
+          "CLM-0B78F260A84EFD2A8CB1",
+          "CLM-C8946A6039FC333D8C09",
+          "CLM-1D538B66DC44EF066D51",
+          "CLM-7F2A97235EC6078716BD",
+          "CLM-6F4CC3BCCA2D18171537",
+          "CLM-2E5A2F5FB4689451FF7D",
+          "CLM-D46924BE775322CA4157",
+          "CLM-33F995C2230038C60C5A",
+          "CLM-AA6A694CD38227CF7AD1",
+          "CLM-B2A483657DA321BC5276",
+          "CLM-CA290BEDD012F160F6DC",
+          "CLM-C9C35B717E24D2DA443A",
+          "CLM-781509D7009DCB2A44A4",
+          "CLM-9F308C4D227CF600E94A"
+        ],
+        "validation": [
+          "CLM-03288337CE114E687A0D",
+          "CLM-132C2E60541681C53B76",
+          "CLM-142A3083AB6FCC2EA780",
+          "CLM-162438631F7446A19900",
+          "CLM-1BA8183F1DF9710A827F",
+          "CLM-1E51FA5A0800B68DD5AF",
+          "CLM-222940C694E7F263A3CE",
+          "CLM-22B31159A7C2BAE7E3AF",
+          "CLM-2F1B6433EF5F0F2D0512",
+          "CLM-2F650A27F171BBF1E3E0",
+          "CLM-345161595D642EB62A9B",
+          "CLM-3635A0C3959903DA01CE",
+          "CLM-375FF313123A45660AB3",
+          "CLM-49DC634B3E2E3DDFD4CB",
+          "CLM-4F7CB784CE240D1463C6",
+          "CLM-504034A2D0A7BB132E63",
+          "CLM-52C6D48695A24E5348EC",
+          "CLM-53D78A81DA02C8C6A772",
+          "CLM-57908B098F9B8C178BDA",
+          "CLM-592424318587BED415D7",
+          "CLM-61102B3EF905D6C7272A",
+          "CLM-78EEA7B5B8BFD94DE51B",
+          "CLM-7A56963EE24540DAA24C",
+          "CLM-7D96AD523692668AF210",
+          "CLM-80E9CAB29EC92A718A4E",
+          "CLM-81B7A05423593ED1EA46",
+          "CLM-883A867E45956314C11C",
+          "CLM-895893C58B5080A8EAB3",
+          "CLM-8CDF69B9CABAD107E526",
+          "CLM-931DA91F09930731712E",
+          "CLM-988ABE385EBDE8C11389",
+          "CLM-9AD8CE17068D750935B1",
+          "CLM-9B73525D50980C081DDF",
+          "CLM-A38D8062BAEB77E1701B",
+          "CLM-A8D97A098A442138FBDC",
+          "CLM-ACBC73F1B9BBF910E00B",
+          "CLM-ACCD1E9DD9163F9105C4",
+          "CLM-AE151C8959D7D29D083D",
+          "CLM-AFE616C6EBB902B0645A",
+          "CLM-B23F56128C23427E8884",
+          "CLM-B462E308ED9473666049",
+          "CLM-B79E7C697DF077DA2D11",
+          "CLM-B7BDECBBA753103D5413",
+          "CLM-BFABE27CB4B91633EF30",
+          "CLM-C02FC9B9C2D09B311F32",
+          "CLM-CCE580C1EC00C34066AC",
+          "CLM-D1D95C30720D34AD343A",
+          "CLM-D3E77EB26C51B05C5D2E",
+          "CLM-E144B3724D27E2B15292",
+          "CLM-E228C1DBEB1D2A008CEC",
+          "CLM-E80FBD53285006ECED91",
+          "CLM-EEC180407BC72B0B67F3",
+          "CLM-F03FA985EDEEDBD86A32",
+          "CLM-F63F5E0A8D7A0761B1BA",
+          "CLM-FA3B2F05B3277AEB8DCF",
+          "CLM-FEADCBFFE845554B3D40"
+        ]
+      },
+      "validation": {
+        "zero_shot": {
+          "score": 0.75,
+          "total": 56,
+          "exact": 37,
+          "checks_passed": {
+            "decision": 51,
+            "grounding": 52,
+            "required_citations": 41
+          }
+        },
+        "previous_candidate": {
+          "score": 0.7589285714285714,
+          "total": 56,
+          "exact": 37,
+          "checks_passed": {
+            "decision": 51,
+            "grounding": 52,
+            "required_citations": 40
+          }
+        },
+        "optimized": {
+          "score": 0.9285714285714286,
+          "total": 56,
+          "exact": 52,
+          "checks_passed": {
+            "decision": 53,
+            "grounding": 54,
+            "required_citations": 53
+          }
+        }
+      },
+      "best_validation_arm": "optimized",
+      "paired_vs_zero_shot": {
+        "previous_candidate": {
+          "became_exact": 7,
+          "lost_exact": 7
+        },
+        "optimized": {
+          "became_exact": 17,
+          "lost_exact": 2
+        }
+      },
+      "candidate_verification": {
+        "status": "blocked_by_golden",
+        "leakage_matches": 0,
+        "first_attempt_passes": 21,
+        "total": 22,
+        "failed": [],
+        "flaky": [
+          "CLM-GOLD-PHOTO"
+        ],
+        "artifacts": "arbiter-golden/verification-9b931vnj",
+        "first_attempt_flaky_check": {
+          "case": "CLM-GOLD-PHOTO",
+          "path": "evidence.ev-image-1-damage.attributes.vision_severity",
+          "expected": "moderate",
+          "observed": "major",
+          "retry": "moderate"
+        }
+      }
+    }
+  },
+  "live_golden_zero_shot_control": {
+    "status": "golden_passed",
+    "leakage_matches": 0,
+    "first_attempt_passes": 22,
+    "total": 22,
+    "failed": [],
+    "flaky": [],
+    "artifacts": "arbiter-golden/verification-xyulvbu8"
+  },
+  "arbiter_confirmation": {
+    "fresh_synthetic_claims": 60,
+    "dev_seed": 2846752,
+    "candidate_sha256": "cbbb201693b2b00c814d542c55b132c4059b523783362a970f16434755cfc7c4",
+    "scenario_counts": {
+      "S11": 4,
+      "S03": 4,
+      "S12": 4,
+      "S04": 4,
+      "S10": 4,
+      "S06": 4,
+      "S02": 4,
+      "S13b": 2,
+      "S05": 4,
+      "S07": 4,
+      "S15": 4,
+      "S01": 4,
+      "S09": 4,
+      "S08": 4,
+      "S13a": 2
+    },
+    "validation": {
+      "zero_shot": {
+        "score": 0.7142857142857143,
+        "total": 56,
+        "exact": 37,
+        "checks_passed": {
+          "decision": 50,
+          "grounding": 49,
+          "required_citations": 40
+        }
+      },
+      "optimized": {
+        "score": 0.9285714285714286,
+        "total": 56,
+        "exact": 52,
+        "checks_passed": {
+          "decision": 52,
+          "grounding": 55,
+          "required_citations": 55
+        }
+      }
+    },
+    "paired_vs_zero_shot": {
+      "became_exact": 17,
+      "lost_exact": 2
+    }
+  },
+  "regression_checks": {
+    "pytest_passed": 298,
+    "deterministic_golden_passed": 22,
+    "drawing_manifest_files_verified": 335,
+    "photo_manifest_files_verified": 238
+  }
+}

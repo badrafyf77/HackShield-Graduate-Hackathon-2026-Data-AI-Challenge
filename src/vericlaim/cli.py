@@ -27,6 +27,7 @@ from vericlaim.agents.vision import dspy_damage_describer
 from vericlaim.graph import PipelineState, TraceEvent, build_graph
 from vericlaim.intake import ClaimSubmission, NormalizedClaim, load_submissions
 from vericlaim.local_models import LocalPolicyModels
+from vericlaim.models.calibrated_severity import CalibratedSeverity
 from vericlaim.retrieval import ClauseIndex, read_clauses
 from vericlaim.review import ReviewResponse
 from vericlaim.schemas import (ConsistencyAssessment, Decision, ErrorState, Evidence, EvidenceStore, Finding,
@@ -66,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=Path("results"), help="Parent directory for run artifacts.")
     parser.add_argument("--mode", choices=("offline", "api"), default="offline", help="Document extraction backend.")
     parser.add_argument("--llm-agents", action="store_true", help="Enable vision, model-assisted arbitration, and letters in API mode.")
+    parser.add_argument("--severity-model", type=Path,
+                        help="Directory containing the calibrated photo model's best.pt and calibration.json.")
     parser.add_argument("--local-models", action="store_true", help="Enable locally hosted embedding, reranking, and citation models.")
     parser.add_argument("--review-db", type=Path, help="SQLite checkpoint file for pausing and resuming reviews.")
     parser.add_argument("--resume", metavar="THREAD_ID", help="Resume an interrupted review from --review-db.")
@@ -76,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("Provide a claim input or a --resume thread ID.")
     if args.llm_agents and args.mode != "api":
         parser.error("--llm-agents requires --mode api.")
+    if args.severity_model and not args.llm_agents:
+        parser.error("--severity-model requires --llm-agents.")
     response = None
     if args.resume:
         if not args.review_db or not args.review_db.is_file():
@@ -95,9 +100,17 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"Unable to load the contract or EvidenceStore schema: {error}")
 
     extract = extract_demo_estimate
+    estimate_severity = None
     lm = None
     if args.mode == "api":
         load_dotenv()
+        configured_severity_dir = os.environ.get("VERICLAIM_SEVERITY_MODEL", "").strip()
+        severity_dir = args.severity_model or (Path(configured_severity_dir)
+                                               if configured_severity_dir and args.llm_agents else None)
+        try:
+            estimate_severity = CalibratedSeverity(severity_dir) if severity_dir else None
+        except (OSError, ValueError):
+            parser.error("Unable to load the calibrated severity model or verify its checkpoint hashes.")
         configured_model = os.environ.get("LLM_MODEL", "").strip()
         model = configured_model or DEFAULT_LLM_MODEL
         if floating_alias(model):
@@ -151,7 +164,8 @@ def main(argv: list[str] | None = None) -> int:
         graph = build_graph(
             extract, index, Draft202012Validator(schema), checkpointer=checkpointer,
             arbitrate_store=dspy_arbiter(lm, support=local_models.supports if local_models else None) if use_agents else None,
-            analyze_images=partial(image_attachment_evidence, describe=dspy_damage_describer(lm) if use_agents else None),
+            analyze_images=partial(image_attachment_evidence, describe=dspy_damage_describer(lm) if use_agents else None,
+                                   estimate_severity=estimate_severity),
             write_letter=dspy_letter_writer(lm) if use_agents else draft_letter,
         )
         args.output.mkdir(parents=True, exist_ok=True)

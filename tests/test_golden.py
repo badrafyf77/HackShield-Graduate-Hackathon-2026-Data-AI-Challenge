@@ -76,7 +76,7 @@ def test_planted_prompt_and_compiled_image_are_reported(tmp_path, fingerprints):
     (judge / "instructions.txt").write_text("Include CLM-SYN-004 as a demonstration.", encoding="utf-8")
     prompt = sources.parent / "prompt.py"
     prompt.write_text('INSTRUCTIONS = ("Water escaped from a pipe " "beneath the kitchen floor.")\n', encoding="utf-8")
-    # Use the committed redacted dev image that appears in the golden suite.
+    # Use the bundled synthetic photo that appears in the golden suite.
     case = next(case for case in run.load_cases() if case["id"] == "CLM-GOLD-PHOTO")
     photo = run.DATA / case["image"]
     encoded = base64.b64encode(photo.read_bytes()).decode("ascii")

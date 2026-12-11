@@ -1,6 +1,6 @@
 """Convert VehiDE VIA-style polygon annotations to Ultralytics YOLO-seg format.
 
-Split policy (written down before training, see PLAN_V2.md §13):
+Split policy:
   - VehiDE's official Val file becomes OUR TEST split. YOLO never trains on it.
   - Our own val split is carved out of VehiDE Train with a fixed seed.
 

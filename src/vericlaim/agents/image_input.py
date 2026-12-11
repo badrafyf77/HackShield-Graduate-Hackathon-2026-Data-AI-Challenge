@@ -2,6 +2,7 @@
 
 from io import BytesIO
 from pathlib import Path
+from collections.abc import Callable
 
 import dspy
 from defusedxml import ElementTree
@@ -13,11 +14,13 @@ from vericlaim.agents.svg import rasterize_svg
 from vericlaim.agents.vision import DamageDescriber, DamageDescription, DamageSeverity
 from vericlaim.intake import Attachment, NormalizedClaim
 from vericlaim.models import yolo
+from vericlaim.models.calibrated_severity import area_severity
 from vericlaim.schemas import AgentOutput, ErrorState, Evidence
 from vericlaim import tracing
 from vericlaim.config import MAJOR_MASK_AREA, MODERATE_MASK_AREA
 
 RASTER_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}
+SeverityEstimator = Callable[[Path, float], float]
 
 
 class ImageOutput(AgentOutput):
@@ -72,7 +75,8 @@ def _mask_severity(detections: list[yolo.Detection]) -> DamageSeverity:
     return "minor"
 
 
-def _run_detector(path: Path, index: int, damage: DamageDescription, output: ImageOutput) -> dict:
+def _run_detector(path: Path, index: int, damage: DamageDescription, output: ImageOutput,
+                  estimate_severity: SeverityEstimator | None) -> dict:
     try:
         detections = yolo.detect_damage(path)
     except (yolo.ModelUnavailable, RuntimeError, OSError, ValueError) as error:
@@ -80,15 +84,33 @@ def _run_detector(path: Path, index: int, damage: DamageDescription, output: Ima
         output.details.append(f"Image {index} damage detector unavailable ({type(error).__name__}).")
         return {"detector": "unavailable"}
 
-    severity = _mask_severity(detections)
+    detector_severity = _mask_severity(detections)
     vision_severity = damage.severity  # kept in the trace so the two models can be scored separately
-    if detections:
+    severity = detector_severity
+    calibration = {}
+    if estimate_severity is not None:
+        try:
+            previous_area = max((item.area_ratio for item in detections), default=0.0)
+            area = estimate_severity(path, previous_area)
+        except (yolo.ModelUnavailable, RuntimeError, OSError, ValueError) as error:
+            tracing.record_exception("calibrated severity")
+            output.details.append(f"Image {index} calibrated severity unavailable ({type(error).__name__}).")
+            calibration["calibrated_severity_status"] = "unavailable"
+        else:
+            calibrated_severity = area_severity(area)
+            # The fitted area can shrink a large mask below the major boundary.
+            if detector_severity != "major":
+                severity = calibrated_severity
+            calibration.update(calibrated_area_ratio=area, calibrated_severity=calibrated_severity,
+                               calibrated_severity_status="assessed" if area > 0 else "no_mask")
+    if severity != "none":
         damage.damage_present = True
         damage.severity = severity
     return {
         "detector": "segmentation",
         "vision_severity": vision_severity,
-        "detector_severity": severity,
+        "detector_severity": detector_severity,
+        **calibration,
         "detections": [
             {"class": item.damage_class, "confidence": item.confidence, "area_ratio": item.area_ratio}
             for item in detections
@@ -96,7 +118,8 @@ def _run_detector(path: Path, index: int, damage: DamageDescription, output: Ima
     }
 
 
-def image_attachment_evidence(claim: NormalizedClaim, *, describe: DamageDescriber | None = None) -> ImageOutput:
+def image_attachment_evidence(claim: NormalizedClaim, *, describe: DamageDescriber | None = None,
+                              estimate_severity: SeverityEstimator | None = None) -> ImageOutput:
     output = ImageOutput()
     for index, item in enumerate(claim.attachments, start=1):
         if item.kind != "image":
@@ -126,7 +149,7 @@ def image_attachment_evidence(claim: NormalizedClaim, *, describe: DamageDescrib
             continue
         detector = {}
         if damage.is_photograph and item.path.suffix.lower() != ".svg":
-            detector = _run_detector(item.path, index, damage, output)
+            detector = _run_detector(item.path, index, damage, output, estimate_severity)
         output.evidences.append(Evidence(
             **fields, claim=_damage_claim(damage), confidence=damage.confidence,
             attributes={**damage.model_dump(mode="json", exclude={"confidence"}), "analysis": "vision", **detector},

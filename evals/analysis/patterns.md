@@ -5,7 +5,7 @@ dev `run-ttkfpgvp` (60), photo dev `run-3jnce7br` (60), perturb `run-lddb43dr` (
 were rerun with the fake backend: `perturb-fixtures/*`, 8/8 pass), official `run-sdj5k50l` (4/4 rubric pass).
 152 claims in the counts below. Plots and tables: `results/analysis/` (`python evals/trace_stats.py …`).
 
-Rule for this file (PLAN_V2 4.7): each candidate pattern gets a **testable criterion** checked on its traces; it is
+Rule for this file: each candidate pattern gets a **testable criterion** checked on its traces; it is
 **kept** if the criterion holds for ≥ 70–80 % of them, otherwise **dropped** with one line. This file states criteria
 and counts only. **Why** a pattern happens is not written here: that is for open coding (4.6) and axial coding (4.8).
 

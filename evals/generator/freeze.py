@@ -5,6 +5,7 @@ from hashlib import file_digest, sha256
 from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parents[1] / "splits"
+NAMED_HOLDOUTS = ("test", "photo-test", "fresh-photo-holdout")
 
 
 def manifest(directory: Path) -> bytes:
@@ -25,13 +26,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("freeze", "verify"))
     parser.add_argument("--splits", type=Path, default=DEFAULT)
-    parser.add_argument("--split", choices=("test", "photo-test"),
+    parser.add_argument("--split", choices=NAMED_HOLDOUTS,
                         help="Freeze or verify one holdout. Without it, verify checks every holdout that has a manifest.")
     args = parser.parse_args()
     if args.operation == "freeze" and not args.split:
         parser.error("freeze needs --split.")
     names = [args.split] if args.split else [
-        name for name in ("test", "photo-test") if name == "test" or (args.splits / f"{name}.sha256").exists()]
+        name for name in NAMED_HOLDOUTS if name == "test" or (
+            (args.splits / f"{name}.sha256").exists()
+            and (name == "photo-test" or (args.splits / name).is_dir()))]
     for name in names:
         path = args.splits / f"{name}.sha256"
         try:

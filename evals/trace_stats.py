@@ -1,4 +1,4 @@
-"""Data analysis over exported traces (PLAN_V2 task 4.7): plots and counts only, never explanations.
+"""Data analysis over exported traces: plots and counts only, never explanations.
 
     python evals/trace_stats.py results/traces/dev/run-xxxx:evals/splits/dev results/traces/perturb/run-yyyy:evals/splits/perturb ...
 

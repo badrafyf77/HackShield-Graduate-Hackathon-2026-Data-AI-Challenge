@@ -7,7 +7,7 @@ from pathlib import Path
 from random import Random
 
 from evals import bootstrap, scorecard
-from evals.ablation import VARIANTS
+from evals.ablation import GEPA_ARM, VARIANTS
 from evals.golden.run import read_json, write_json
 from vericlaim.agents.consistency import missing_evidence
 from vericlaim.models.fraud_prior import HISTORY_FIELDS, HISTORY_ID
@@ -166,7 +166,10 @@ def write_report(directory: Path) -> dict:
     ids = manifest["claim_ids"]
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("The capture must list distinct matched claim IDs.")
-    traces = {name: read_trace(directory, name) for name in VARIANTS}
+    variants = manifest["variants"]
+    if ("baseline" not in variants or len(variants) < 2 or set(variants) - (set(VARIANTS) | {GEPA_ARM})):
+        raise ValueError("The capture must list a baseline and known comparison arms.")
+    traces = {name: read_trace(directory, name) for name in variants}
     baseline = traces["baseline"]
     for name, records in traces.items():
         if set(records) != set(ids):
@@ -177,20 +180,36 @@ def write_report(directory: Path) -> dict:
     scores = {name: [scorecard.score(records[key]) for key in ids] for name, records in traces.items()}
     baseline_values = list(map(comparison_values, scores["baseline"]))
     pairs, comparisons = [], {}
-    for name in VARIANTS:
+    for name in variants:
         if name == "baseline":
             continue
         records = traces[name]
-        failed = [key for key in ids if not check_disabled(name, records[key])]
-        if failed:
-            raise ValueError(f"{name} still recorded the disabled component for {', '.join(failed)}.")
+        isolation = {}
+        if name == GEPA_ARM:
+            before, after = model_versions(baseline), model_versions(records)
+            base_arbiter = {row["prompt_version"] for row in before if row["program"] == "Arbitrate"}
+            gepa_arbiter = {row["prompt_version"] for row in after if row["program"] == "Arbitrate"}
+            if manifest["mode"] == "live" and (not base_arbiter or not gepa_arbiter or base_arbiter & gepa_arbiter):
+                raise ValueError("The live GEPA arm must use a distinct arbiter prompt.")
+            isolation = {
+                "baseline_arbiter_prompt_versions": sorted(base_arbiter),
+                "gepa_arbiter_prompt_versions": sorted(gepa_arbiter),
+                "non_arbiter_model_versions_match": [row for row in before if row["program"] != "Arbitrate"]
+                == [row for row in after if row["program"] != "Arbitrate"],
+                "evidence_store_changes": [key for key in ids if baseline[key]["evidence_store"] != records[key]["evidence_store"]],
+            }
+        else:
+            failed = [key for key in ids if not check_disabled(name, records[key])]
+            if failed:
+                raise ValueError(f"{name} still recorded the disabled component for {', '.join(failed)}.")
+            isolation["disabled_component_absent"] = len(ids)
         differences = [claim_comparison(key, name, baseline[key], records[key]) for key in ids]
         pairs.extend(differences)
         comparisons[name] = {
             "metrics": paired_metrics(baseline_values, list(map(comparison_values, scores[name]))),
             **route_summary(differences),
             "isolation_check": {
-                "disabled_component_absent": len(ids),
+                **isolation,
                 "document_evidence_changes": [key for key in ids if specialist_evidence(baseline[key], "pdf")
                                               != specialist_evidence(records[key], "pdf")],
                 "image_evidence_changes": [key for key in ids if specialist_evidence(baseline[key], "image")
@@ -228,9 +247,10 @@ def write_report(directory: Path) -> dict:
 
 def write_table(path: Path, report: dict) -> None:
     metric = "decision_and_route_accuracy"
-    baseline = report["comparisons"]["rules_only"]["metrics"][metric]["baseline"]
+    baseline = next(iter(report["comparisons"].values()))["metrics"][metric]["baseline"]
+    cohort = "development" if report["capture"]["split"] in {"dev", "photo/dev"} else "frozen test"
     lines = [
-        "# Matched development ablations", "",
+        f"# Matched {cohort} ablations", "",
         f"{report['capture']['split']} · {len(report['capture']['claim_ids'])} claims · {report['capture']['mode']}", "",
         "| Variant | Decision + route correct | Change vs baseline (95% CI) | Decision changes | Route changes |",
         "|---|---:|---:|---:|---:|",
@@ -243,6 +263,6 @@ def write_table(path: Path, report: dict) -> None:
         delta = (f"{values['delta'] * 100:+.1f} pp [{ci[0] * 100:+.1f}, {ci[1] * 100:+.1f}]" if ci else "—")
         lines.append(f"| {name.replace('_', ' ')} | {correct['numerator']}/{correct['denominator']} | "
                      f"{delta} | {row['decision_changes']} | {row['route_changes']} |")
-    lines.extend(["", "The paired bootstrap resamples claim IDs. The intervals describe this development cohort.",
+    lines.extend(["", f"The paired bootstrap resamples claim IDs. The intervals describe this {cohort} cohort.",
                   "See ablation.json for stage metrics and ablation-pairs.csv for matched claim outcomes.", ""])
     path.write_text("\n".join(lines), encoding="utf-8")

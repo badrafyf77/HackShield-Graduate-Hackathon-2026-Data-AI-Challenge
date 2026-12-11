@@ -1,4 +1,4 @@
-"""Count the specification failure modes of evals/analysis/taxonomy.md straight from a run's traces (PLAN_V2 task 5.3).
+"""Count the specification failure modes of evals/analysis/taxonomy.md straight from a run's traces.
 
     python evals/spec_modes.py NAME=RUN_DIR [NAME=RUN_DIR ...] [--csv OUT]
 

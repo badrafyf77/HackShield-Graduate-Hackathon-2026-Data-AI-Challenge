@@ -4,7 +4,8 @@ from test_day_two import _ground, run_claim
 from vericlaim.agents.arbiter import BlindArbiter, Judgment
 from vericlaim.agents.consistency import audit_consistency, with_finding
 from vericlaim.agents.parts import Part, part_from_label
-from vericlaim.schemas import ConsistencyAssessment, Evidence, EvidenceStore, Finding
+from vericlaim import graph as pipeline
+from vericlaim.schemas import AgentOutput, ConsistencyAssessment, Evidence, EvidenceStore, Finding
 
 
 def _evidence(key, **attributes):
@@ -69,7 +70,7 @@ def test_major_description_compares_all_analysed_images(description, images, mat
 
 
 @pytest.mark.parametrize(("confidence", "kind", "other_damage", "severity"), [
-    (0.7, "collision", False, "material"), (0.69, "collision", False, "minor"),
+    (0.99, "collision", False, "minor"), (0.69, "collision", False, "minor"),
     (0.95, "collision", True, None), (0.95, "mechanical_failure", False, None),
 ])
 def test_no_visible_damage_needs_collision_and_no_damaged_image(confidence, kind, other_damage, severity):
@@ -82,8 +83,28 @@ def test_no_visible_damage_needs_collision_and_no_damaged_image(confidence, kind
     assert result.status == {None: "consistent", "material": "inconsistent", "minor": "ambiguous"}[severity]
 
 
+@pytest.mark.parametrize("amount_conflict", [False, True])
+def test_missed_collision_damage_routes_to_ordinary_review_unless_documents_conflict(amount_conflict):
+    def analyze(claim):
+        image = _image(confidence=0.99, is_photograph=True, damage_present=False, severity="none", parts=[])
+        image.source_ref = claim.attachments[0].source_ref
+        return AgentOutput(evidences=[image])
+
+    state = run_claim(position=2 if amount_conflict else 0, analyze_images=analyze)
+    if amount_conflict:
+        assert state.decision.route == "fraud_review"
+        assert {"C-04", "ev-pdf-estimate-amount"} <= set(state.decision.citations)
+    else:
+        assert state.decision.route == "human_review"
+        assert {"C-03", "ev-form-incident-type", "ev-image-1-damage"} <= set(state.decision.citations)
+        assert "could not verify the reported collision damage" in state.decision.explanation
+    assert all("image-1-damage" not in item.evidence_ids for item in state.store.fraud.contributions)
+    assert {item.code for item in state.store.consistency.findings} >= {"NO-VISIBLE-DAMAGE"}
+    assert all(item.code != "C04-SEVERITY" for item in state.store.consistency.findings)
+
+
 @pytest.mark.parametrize(("parts", "confidence", "second", "severity"), [
-    (["rear_bumper"], 0.9, None, "material"),
+    (["rear_bumper"], 0.9, None, "minor"),
     (["rear_bumper"], 0.69, None, "minor"),
     (["front_left_door"], 0.9, None, None),
     (["rear_left_door"], 0.9, None, None),
@@ -168,3 +189,26 @@ def test_parts_mismatch_on_a_drawing_is_logged_but_does_not_block():
     result = _assessment(_evidence("pdf-damaged-parts", parts=["capot"]), drawing)
     assert [(item.code, item.severity) for item in result.findings] == [("PARTS-MISMATCH", "info")]
     assert result.status == "consistent"
+
+
+@pytest.mark.parametrize(("estimated", "observed", "view"), [
+    ("front_left_wing", ["front_bumper"], "front"),
+    ("rear_bumper", ["front_bumper"], "front"),
+    ("front_right_door", ["front_left_door", "rear_left_door"], "left"),
+])
+def test_confident_photo_disagreement_goes_to_ordinary_review(monkeypatch, estimated, observed, view):
+    analyze_documents = pipeline.analyze_documents
+
+    def estimate(*args):
+        output = analyze_documents(*args)
+        part = next(item for item in output.evidences if item.evidence_id == "ev-pdf-damaged-parts")
+        part.attributes["parts"] = [estimated]
+        return output
+
+    monkeypatch.setattr(pipeline, "analyze_documents", estimate)
+    photo = _image(parts=observed, view=view, confidence=0.96, is_photograph=True)
+    state = run_claim(analyze_images=lambda _claim: AgentOutput(evidences=[photo]))
+
+    assert (state.decision.decision, state.decision.route) == ("undetermined", "human_review")
+    assert {"C-01", "ev-pdf-damaged-parts", photo.evidence_id} <= set(state.decision.citations)
+    assert state.store.fraud.contributions == []

@@ -8,6 +8,8 @@ __pycache__/
 .next/
 node_modules/
 data/raw/
+/data/fraud/*.csv
+/models/yolo/*.pt
 results/run-*/
 results/*.sqlite*
 *.log
@@ -31,6 +33,7 @@ training/executed/
 /evals/splits/*
 !/evals/splits/test.sha256
 !/evals/splits/photo-test.sha256
+!/evals/splits/fresh-photo-holdout.sha256
 training/catboost_info/
 evals/BOOK_NOTES.md
 results/traces/

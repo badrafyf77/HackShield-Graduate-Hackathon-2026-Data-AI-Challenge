@@ -37,6 +37,61 @@ Owner: B (Ayman). How the two models were trained, how well they do, and how to 
 - **Limits for the report:** (1) VehiDE photos have assessor pen marks drawn around the damage, so the model may partly rely on them. (2) The photos contain **licence plates and assessor emails burned into the image**, so we never commit them and the demo must crop or blur that overlay. (3) Severity comes from mask area, which is a heuristic (there are no severity labels).
 - The weights go on a GitHub Release, never in git.
 
+## Vision v2 training
+
+Photo disagreements about a damaged panel go to ordinary review and do not add to the risk score. Reviewers can compare the cited photo with the verified estimate. The three original side and panel error patterns are covered by regression tests.
+
+The local intake at `data/raw/vision-development-intake` contains development candidates and a label template. The 117 photos at `evals/splits/real-photo-intake` stay reserved for independent evaluation. Review each file at full size, clear privacy, and group views of the same vehicle or incident before assigning splits. Record damaged panel boxes in normalized `[left, top, right, bottom]` coordinates on the displayed photo, using the vehicle's own left and right. Use an empty panel list for an assessed negative, and null when panel localization was not assessed. Judge severity independently from the visible damage. The four categories are no visible damage, minor cosmetic damage, moderate localized damage, and major extensive damage. Keep uncertain severity null. Test labels need a second reviewer to confirm the final labels.
+
+Cover front, rear, both sides, both oblique angles, and detail views within severity classes. The preparation report breaks down photos by panel, angle, and severity so the collection can fill thin categories. In particular, keep confirmed no-damage and major cases in each severity split and avoid using photo source as a proxy for severity.
+
+```sh
+python -m training.vision_dataset data/raw/vision-labels.json \
+  --photos data/raw/vision-development-intake \
+  --reserve evals/splits/real-photo-intake/photos.json --out data/raw/vision-v2
+python -m training.vision_train panel data/raw/vision-v2 unused --check
+python -m training.vision_train severity data/raw/vision-v2 unused --check
+```
+
+The prepared dataset hashes the photo and label artifacts. Training and validation are grouped by vehicle; the separate test pass uses a fixed checkpoint. The panel detector reports box mAP, per-panel support and angle slices. The severity classifier reports balanced accuracy, class recall, a confusion matrix, and majority-class and always-moderate baselines. Horizontal augmentation is disabled for both so the input retains vehicle orientation.
+
+The Modal runner requests one H100 per task and can run both concurrently. Modal can allocate an H200 at the H100 rate. Each job has a configurable time limit and zero configured retries. It copies input to local container disk and saves checkpoints and metrics under `vericlaim/vision-runs/<run>/<task>` in the `vericlaim` Volume. Use an authenticated Modal CLI profile in the workspace and environment that own that Volume. GPU execution and uploading reviewed photos require approval. [Modal GPU guide](https://modal.com/docs/guide/gpu)
+
+```sh
+modal volume put vericlaim data/raw/vision-v2 /vericlaim/datasets/
+modal run --detach training/run_vision_modal.py --dataset-name vision-v2 --run-name vision-smoke --task both --epochs 1 --minutes 12
+modal run --detach training/run_vision_modal.py --dataset-name vision-v2 --run-name vision-fit --task both --minutes 55
+modal run --detach training/run_vision_modal.py --dataset-name vision-v2-holdout --run-name vision-test --task both --checkpoint-run vision-fit --minutes 15
+```
+
+For a later held-out pass, build a new prepared dataset from the reviewed development labels and reserved test labels together, with `--photos` pointing to their common local root. Give that dataset a distinct Volume path and use its name for the test command. Select checkpoints using validation data before opening the held-out set.
+
+The public-data baselines use a separate importer. It checks fingerprints against both photo holdouts, removes near duplicate photos and duplicate severity conflicts, screens faces and text locally, and masks annotated license plates when available. Photos with large redaction masks are excluded. The panel model learns visible panel boxes from Humans in the Loop, with the source vocabulary collapsed to unsided vehicle parts. The independent severity model learns minor, moderate, and major visible damage from the publisher's severity labels. This severity checkpoint is a non-commercial research baseline for photos that already show damage. The validation counts and source provenance live in each prepared dataset's `manifest.json`. [Panel source](https://humansintheloop.org/resources/datasets/car-parts-and-car-damages-dataset/) · [Severity source](https://www.kaggle.com/datasets/prajwalbhamere/car-damage-severity-dataset)
+
+```sh
+swiftc -O training/vision_privacy.swift -o /tmp/vericlaim-vision-privacy
+python -m training.import_public_vision panel data/raw/vision-public-sources/panel data/raw/vision-public-panel-v3 \
+  --reserve evals/splits/real-photo-intake/photos.json --scanner /tmp/vericlaim-vision-privacy
+```
+
+### Severity from polygon area
+
+The photo benchmark defines severity by the largest annotated damage region's share of the frame. The polygon-based model learns damage segmentation and applies those pre-existing cutoffs to the predicted mask. The training manifest records source hashes and train-only detail crops. The fresh evaluation labels come from publisher polygons joined to records with matching source image bytes. Photos with no verified polygon match stay unscored.
+
+At inference, a mask that meets the existing major threshold retains its major classification when calibration estimates a smaller area. The original detector label, raw calibrated label, and effective severity remain available in the evidence store.
+
+For live CLI or demo runs with vision agents, set `VERICLAIM_SEVERITY_MODEL` to the directory containing `best.pt` and `calibration.json`. The CLI also accepts `--severity-model` for a specific run. It checks the fingerprints of both checkpoints at startup. Photo evidence records the calibrated severity, the original model observations, and any inference fallback. With the original photo test available locally, run `python -m evals.rerun_photo_severity MODEL_DIR OUTPUT_DIR` to capture a live end-to-end run.
+
+```sh
+python -m training.prepare_severity_masks data/raw/vision-public-sources/damage-polygons \
+  data/raw/vision-severity-masks-v2 --reserve evals/splits/real-photo-intake/photos.json \
+  --scanner /tmp/vericlaim-vision-privacy
+tar -cf data/raw/vision-severity-masks-v2.tar -C data/raw/vision-severity-masks-v2 .
+modal volume put --env main vericlaim data/raw/vision-severity-masks-v2.tar /vericlaim/datasets/vision-severity-masks-v2.tar
+modal run --env main --detach training/run_severity_masks_modal.py::main \
+  --dataset-name vision-severity-masks-v2 --run-name severity-masks-20261211 --epochs 24
+```
+
 ## Files
 
 | Path | What | In git? |

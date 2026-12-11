@@ -14,7 +14,7 @@ from vericlaim.agents.letter import dspy_letter_writer
 from vericlaim.graph import PipelineState, build_graph
 from vericlaim.intake import load_submissions
 from vericlaim.retrieval import ClauseIndex, read_clauses
-from vericlaim.schemas import ErrorState, EvidenceStore, FraudAssessment
+from vericlaim.schemas import ErrorState, EvidenceStore, FraudAssessment, FraudContribution
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -111,7 +111,7 @@ def test_blind_arbiter_retries_and_only_passes_the_store():
 
 
 def test_blind_arbiter_replays_after_the_raw_attachments_are_removed(tmp_path):
-    dataset = shutil.copytree(DATA, tmp_path / "data")
+    dataset = shutil.copytree(DATA, tmp_path / "data", ignore=shutil.ignore_patterns("raw"))
     submission = load_submissions(dataset / "synthetic-dataset", dataset)[0]
     schema = Draft202012Validator(json.loads(SCHEMA.read_text(encoding="utf-8")))
     state = PipelineState.model_validate(build_graph(extract_demo_estimate, contract_index(), schema).invoke({"submission": submission}))
@@ -144,10 +144,32 @@ def test_invalid_arbiter_output_is_bounded_and_routes_to_review():
 
 def test_fraud_model_hook_does_not_override_a_material_exclusion():
     def score(_evidences, _consistency):
-        return FraudAssessment(score=0.9, signals=["Provisional model signal."], risk_level="high")
+        signal = "Policy features contributed to the risk score."
+        return FraudAssessment(score=0.9, signals=[signal], risk_level="high", contributions=[
+            FraudContribution(signal=signal, weight=0.9, source="model", evidence_ids=["ev-form-policy-period"]),
+        ])
 
-    assert run_claim(score_fraud=score).decision.route == "fraud_review"
+    decision = run_claim(score_fraud=score).decision
+    assert decision.route == "fraud_review"
+    assert {"C-04", "ev-form-policy-period"} <= set(decision.citations)
+    assert "risk score reached the review threshold" in decision.explanation
     assert run_claim(position=3, score_fraud=score).decision.decision == "not_covered"
+
+
+def test_weak_rule_evidence_is_named_and_cited_in_review(monkeypatch):
+    form_evidence = pipeline.form_evidence
+
+    def weak_policy(*args):
+        output = form_evidence(*args)
+        next(item for item in output.evidences if item.evidence_id == "ev-form-policy-period").confidence = 0.5
+        return output
+
+    monkeypatch.setattr(pipeline, "form_evidence", weak_policy)
+    decision = run_claim().decision
+
+    assert (decision.decision, decision.route, decision.eligible_amount_eur) == ("undetermined", "human_review", None)
+    assert {"C-01", "ev-form-policy-period"} <= set(decision.citations)
+    assert "ev-form-policy-period" in decision.explanation
 
 
 def test_review_survives_reopening_database_and_writes_neutral_letter(tmp_path):
@@ -250,6 +272,7 @@ def test_bad_letter_enters_pending_review_without_releasing_the_automatic_output
     assert not (pending.parent / "letter.md").exists()
     decision = json.loads((pending.parent / "decision.json").read_text(encoding="utf-8"))
     assert decision["route"] == "human_review" and decision["eligible_amount_eur"] is None
+    assert {"C-01", "C-05", "ev-pdf-estimate-amount"} <= set(decision["citations"])
 
     assert cli.main([*flags, "--resume", thread, "--review-decision", "covered", "--review-note", "Verified."]) == 0
     reviewed, = output.glob("run-*/CLM-SYN-001/review.json")

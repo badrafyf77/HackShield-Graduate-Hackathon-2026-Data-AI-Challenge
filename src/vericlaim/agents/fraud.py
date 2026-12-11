@@ -1,5 +1,6 @@
 """Combine audited findings and a capped statistical risk signal."""
 
+from vericlaim.agents.consistency import NO_VISIBLE_DAMAGE, PANEL_MISMATCH
 from vericlaim.config import FINDING_WEIGHTS, FRAUD_REVIEW_THRESHOLD, PRIOR_WEIGHT_CAP, SCORE_CAP
 from vericlaim.models.fraud_prior import calibrated_prior
 from vericlaim.schemas import ConsistencyAssessment, Evidence, FraudAssessment, FraudContribution, RiskLevel
@@ -24,7 +25,8 @@ def rules_fraud(evidences: list[Evidence], consistency: ConsistencyAssessment) -
     contributions = [
         FraudContribution(signal=item.message, weight=FINDING_WEIGHTS[item.severity], source="rule",
                           evidence_ids=item.evidence_ids)
-        for item in consistency.findings if item.severity in FINDING_WEIGHTS
+        for item in consistency.findings
+        if item.severity in FINDING_WEIGHTS and item.code not in {PANEL_MISMATCH, NO_VISIBLE_DAMAGE}
     ]
     score = noisy_or(contributions)
     return FraudAssessment(score=score, signals=[item.signal for item in contributions],

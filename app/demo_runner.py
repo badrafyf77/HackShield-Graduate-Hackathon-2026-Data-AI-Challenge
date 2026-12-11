@@ -11,7 +11,7 @@ import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from tempfile import mkdtemp
+from tempfile import TemporaryDirectory, mkdtemp
 from threading import Lock
 from unittest.mock import patch
 
@@ -127,12 +127,12 @@ class LiveGraph:
 def _run(arguments: list[str], folder: Path, *, live: bool, on_event, work: Path) -> Path:
     runs = work / "runs"
     runs.mkdir(parents=True, exist_ok=True)
-    command = [*arguments, "--dataset-root", str(folder), "--contract", str(folder / "contract.md"), "--schema",
-               str(SCHEMA), "--output", str(runs), "--review-db", str(work / "review.sqlite")]
-    command += ["--mode", "api", "--llm-agents"] if live else ["--mode", "offline"]
     build, errors = cli.build_graph, io.StringIO()
-    with _RUN_LOCK:
-        before = set(runs.iterdir())
+    # The customer portal and reviewer app can run in different processes. Publish only complete runs.
+    with _RUN_LOCK, TemporaryDirectory(prefix="staging-", dir=work) as output:
+        command = [*arguments, "--dataset-root", str(folder), "--contract", str(folder / "contract.md"), "--schema",
+                   str(SCHEMA), "--output", output, "--review-db", str(work / "review.sqlite")]
+        command += ["--mode", "api", "--llm-agents"] if live else ["--mode", "offline"]
         try:
             with (patch.object(cli, "build_graph", lambda *a, **k: LiveGraph(build(*a, **k), on_event)),
                   contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors)):
@@ -140,10 +140,10 @@ def _run(arguments: list[str], folder: Path, *, live: bool, on_event, work: Path
         except SystemExit:
             last = errors.getvalue().strip().splitlines()
             raise DemoError(last[-1] if last else "The pipeline could not start.") from None
-        run, = set(runs.iterdir()) - before
-    case, = run.iterdir()
-    (case / "demo.json").write_text(json.dumps({"inputs": str(folder), "live": live}), encoding="utf-8")
-    return case
+        run, = Path(output).iterdir()
+        case, = run.iterdir()
+        (case / "demo.json").write_text(json.dumps({"inputs": str(folder), "live": live}), encoding="utf-8")
+        return run.rename(runs / run.name) / case.name
 
 
 def execute(folder: Path, *, live: bool, on_event=lambda event: None, work: Path = WORK) -> Path:

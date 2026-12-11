@@ -1,4 +1,4 @@
-"""Photo-level vision metrics (PLAN_V2 3b.7): per real photo, zone and severity against the bank labels.
+"""Photo-level vision metrics: per real photo, zone and severity against the bank labels.
 
     python evals/vision_metrics.py RUN_DIR SPLIT_DIR [--out DIR]
 

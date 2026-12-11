@@ -7,11 +7,13 @@ import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory, mkdtemp
+from unittest.mock import patch
 
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
@@ -19,6 +21,7 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from evals.generator.templates import DEV_LAYOUTS, _date as format_estimate_date, repair_estimate
 from evals.golden.run import CONTRACT, ROOT, invoke_api, read_json, write_json
 from evals.run_fixtures import FAKES
+from vericlaim.agents.arbiter import Arbitrate
 from vericlaim.agents.parts import part_from_label
 
 DEV = ROOT / "evals/splits/dev"
@@ -270,8 +273,9 @@ def summarize(groups: list[list[dict]]) -> dict:
 
 def run_worker(spec: Path) -> None:
     job = read_json(spec)
-    rows = evaluate_group(Path(job["dev"]), Path(job["work"]), Path(job["run"]),
-                          job["claim"], job["policy"], job["label"], job["live"])
+    with arbiter_prompt(job.get("arbiter_instructions")):
+        rows = evaluate_group(Path(job["dev"]), Path(job["work"]), Path(job["run"]),
+                              job["claim"], job["policy"], job["label"], job["live"])
     write_json(spec.with_suffix(".results.json"), rows)
 
 
@@ -282,16 +286,26 @@ def run_group_process(spec: Path) -> list[dict]:
     return read_json(spec.with_suffix(".results.json"))
 
 
+def arbiter_prompt(instructions: str | None):
+    return patch.object(Arbitrate, "__doc__", instructions) if instructions else nullcontext()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Use configured models with injected timeout and parse failures.")
     parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
     parser.add_argument("--output", type=Path, default=ROOT / "results/traces/perturbation")
+    parser.add_argument("--arbiter-candidate", type=Path, help="Exercise an instruction-only GEPA arbiter prompt.")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.worker:
         run_worker(args.worker)
         return 0
+    instructions = None
+    if args.arbiter_candidate:
+        from evals.gepa_golden import candidate_instructions
+
+        instructions = candidate_instructions(args.arbiter_candidate, "arbiter")
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(mkdtemp(prefix="run-", dir=args.output))
     with TemporaryDirectory(prefix="vericlaim-perturb-") as temp:
@@ -310,18 +324,21 @@ def main(argv: list[str] | None = None) -> int:
         inputs = [(dev, work / label["claim_id"], run, claims[label["claim_id"]],
                    policies[claims[label["claim_id"]]["policy_id"]], label, args.live) for label in labels]
         if args.jobs == 1:
-            groups = [evaluate_group(*job) for job in inputs]
+            with arbiter_prompt(instructions):
+                groups = [evaluate_group(*job) for job in inputs]
         else:
             specs = []
             for dev, case_dir, run_dir, claim, policy, label, live in inputs:
                 spec = case_dir.with_suffix(".json")
                 write_json(spec, {"dev": str(dev), "work": str(case_dir), "run": str(run_dir),
-                                  "claim": claim, "policy": policy, "label": label, "live": live})
+                                  "claim": claim, "policy": policy, "label": label, "live": live,
+                                  "arbiter_instructions": instructions})
                 specs.append(spec)
             with ThreadPoolExecutor(max_workers=args.jobs) as pool:
                 groups = list(pool.map(run_group_process, specs))
     rows = [row for group in groups for row in group]
     write_json(run / "perturbation.json", {"mode": "live" if args.live else "api-fixture",
+                                          **({"arbiter": "gepa"} if instructions else {}),
                                           "changes": CHANGES, "summary": summarize(groups), "cases": rows})
     with (run / "perturbation.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))

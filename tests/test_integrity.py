@@ -55,7 +55,7 @@ def _arbiter() -> BlindArbiter:
 
 
 def test_blind_arbiter_reaches_the_same_decision_with_the_raw_files_deleted(tmp_path):
-    data = shutil.copytree(ROOT / "data", tmp_path / "data")
+    data = shutil.copytree(ROOT / "data", tmp_path / "data", ignore=shutil.ignore_patterns("raw"))
     batch = data / "synthetic-dataset"
     graph = build_graph(extract_demo_estimate, ClauseIndex(read_clauses(batch / "contracts/auto-policy-synthetic.md", data)),
                         Draft202012Validator(json.loads(SCHEMA.read_text(encoding="utf-8"))), arbitrate_store=_arbiter())

@@ -1,6 +1,10 @@
+from pathlib import Path
+from subprocess import CompletedProcess
+
 import dspy
 import pytest
 
+from evals import gepa_golden
 from evals.gepa_experiment import distinct_validation_ids, evaluate, make_metric, split_claims, summarize
 from evals.gepa_golden import candidate_instructions
 from evals.golden.run import read_json, write_json
@@ -83,3 +87,24 @@ def test_candidate_must_keep_the_typed_interface_and_contain_only_instructions(t
     write_json(candidate, state)
     with pytest.raises(ValueError, match="typed prediction interface"):
         candidate_instructions(candidate, "vision")
+
+
+def test_golden_verification_accepts_relative_experiment_paths(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    experiment = Path("experiment")
+    experiment.mkdir()
+    dspy.Predict(DescribeDamage).save(experiment / "vision-candidate.json")
+    monkeypatch.setattr(gepa_golden, "build_fingerprints", lambda: None)
+    monkeypatch.setattr(gepa_golden, "find_leaks", lambda *_: [])
+    monkeypatch.setattr(gepa_golden, "load_cases", lambda: [{"id": "CG-1"}, {"id": "CG-2"}])
+
+    def fake_worker(command, *, check):
+        output = Path(command[6]) / "run-test"
+        output.mkdir(parents=True)
+        write_json(output / "golden.json", {"cases": [{"id": case, "status": "passed"} for case in command[7:]]})
+        return CompletedProcess(command, 0)
+
+    monkeypatch.setattr(gepa_golden.subprocess, "run", fake_worker)
+    result = gepa_golden.verify("vision", experiment, jobs=2)
+    assert result["status"] == "golden_passed" and result["first_attempt_passes"] == 2
+    assert (experiment / result["artifacts"]).is_dir()

@@ -2,6 +2,7 @@ from functools import partial
 from io import BytesIO
 
 import dspy
+import pytest
 from dspy.utils import DummyLM
 from PIL import Image
 
@@ -72,13 +73,15 @@ def test_vision_failure_records_unreadable_and_routes_to_review():
     assert evidence.evidence_id == "ev-image-1-damage"
     assert evidence.attributes == {"analysis": "unreadable"}
     assert evidence.confidence == 0
-    assert (state.decision.route, state.decision.citations) == ("human_review", ["C-03"])
+    assert state.decision.route == "human_review"
+    assert state.decision.citations == ["C-03", "ev-form-damage-evidence-check", evidence.evidence_id]
+    assert "could not be read or assessed" in state.decision.explanation
     event = next(event for event in state.trace if event.node == "image")
     assert event.errors == [ErrorState.LOW_QUALITY]
     assert "vision assessment failed (TimeoutError)" in event.detail
 
 
-def _photo_analyzer(tmp_path):
+def _photo_analyzer(tmp_path, *, estimate_severity=None):
     photo = tmp_path / "original-picture.jpg"
     Image.new("RGB", (64, 48), "gray").save(photo)
 
@@ -87,6 +90,7 @@ def _photo_analyzer(tmp_path):
         claim.attachments[0].path = photo
         return image_attachment_evidence(
             claim, describe=dspy_damage_describer(DummyLM([{"damage": {**DAMAGE, "is_photograph": True}}])),
+            estimate_severity=estimate_severity,
         )
 
     return photo, analyze
@@ -129,8 +133,34 @@ def test_missing_detector_keeps_vision_result_and_routes_to_review(tmp_path, mon
     assert evidence.attributes["analysis"] == "vision"
     assert evidence.attributes["damage_present"] is True
     assert evidence.attributes["severity"] == "moderate"
-    assert (state.decision.route, state.decision.citations) == ("human_review", ["C-03"])
+    assert state.decision.route == "human_review"
+    assert state.decision.citations == ["C-03", "ev-form-damage-evidence-check", evidence.evidence_id]
+    assert "detector was unavailable" in state.decision.explanation
     assert "detector unavailable (ModelUnavailable)" in next(event for event in state.trace if event.node == "image").detail
+
+
+@pytest.mark.parametrize("detector_area, detector_label, effective", [
+    (0.28, "major", "major"), (0.03, "minor", "moderate"),
+])
+def test_calibrated_photo_severity_preserves_original_major_predictions(
+        tmp_path, monkeypatch, detector_area, detector_label, effective):
+    from vericlaim.models import yolo
+
+    def calibrate(path, area):
+        assert path == photo
+        assert area == detector_area
+        return 0.10
+
+    photo, analyze = _photo_analyzer(tmp_path, estimate_severity=calibrate)
+    detection = yolo.Detection(damage_class="dent", confidence=0.9, area_ratio=detector_area, bbox=(1, 2, 40, 45))
+    monkeypatch.setattr(yolo, "detect_damage", lambda path: [detection])
+    state = run_claim(analyze_images=analyze)
+    evidence, = [ev for ev in state.store.evidences if ev.source_type == "image"]
+    assert evidence.attributes["detector_severity"] == detector_label
+    assert evidence.attributes["calibrated_severity"] == "moderate"
+    assert evidence.attributes["severity"] == effective
+    assert evidence.attributes["calibrated_area_ratio"] == 0.10
+    assert evidence.claim == f"The image shows {effective} vehicle damage to the front left door."
 
 
 def test_svg_never_calls_detector_even_if_vision_says_photograph(monkeypatch):

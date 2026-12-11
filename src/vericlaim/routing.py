@@ -1,10 +1,10 @@
-"""Routing policy R1 → R3 → R2 → R4 → R5 → R6 (PLAN_V2 §3), read from the EvidenceStore only."""
+"""Routing policy R1 → R3 → R2 → R4 → R5 → R6, read from the EvidenceStore only."""
 
 from datetime import date
 from decimal import Decimal
 
 from vericlaim.agents.arbiter import citation_index
-from vericlaim.agents.consistency import missing_evidence
+from vericlaim.agents.consistency import DAMAGE_EVIDENCE_CHECK_ID, NO_VISIBLE_DAMAGE, damage_evidence_gaps
 from vericlaim.config import CONFIDENCE_THRESHOLD, FRAUD_REVIEW_THRESHOLD
 from vericlaim.schemas import Decision, Evidence, EvidenceStore
 
@@ -84,16 +84,24 @@ def decide(store: EvidenceStore) -> Decision:
             codes = ", ".join(dict.fromkeys(item.code for item in store.consistency.findings))
             explanation += f" Discrepancies were logged but not scored because the claim is excluded: {codes}."
         return make("not_covered", "automatic", [clause, fact, "ev-form-incident-date"], explanation)
-    if missing_evidence(evidences):  # R2
-        return make("undetermined", "human_review", ["C-03"],
-                    "Required damage evidence is missing or could not be verified.", fraud_score=None, fraud_signals=[])
+    gaps, available = damage_evidence_gaps(evidences)
+    if gaps:  # R2
+        if DAMAGE_EVIDENCE_CHECK_ID in items:
+            available.insert(0, DAMAGE_EVIDENCE_CHECK_ID)
+        return make("undetermined", "human_review", ["C-03", *available], " ".join(gaps),
+                    fraud_score=None, fraud_signals=[])
     kind = incident_type(evidences)
     material = [item for item in store.consistency.findings if item.severity == "material"]
     if material or (not unknown and fraud.score >= FRAUD_REVIEW_THRESHOLD):  # R4
         clauses = ["C-01", "C-04"] if kind == "collision" else ["C-04"]
-        facts = [evidence_id for item in material for evidence_id in item.evidence_ids]
-        explanation = ("The claim contains material discrepancies that require review." if material
-                       else "The risk assessment includes signals that require a reviewer to check.")
+        sources = material or fraud.contributions
+        facts = [evidence_id for item in sources for evidence_id in item.evidence_ids]
+        if material:
+            explanation = " ".join(item.message for item in material)
+        else:
+            explanation = "The risk score reached the review threshold."
+            if fraud.contributions:
+                explanation += " " + " ".join(item.signal for item in fraud.contributions)
         return make("undetermined", "fraud_review", list(dict.fromkeys([*clauses, *facts])), explanation)
     if kind == "collision" and store.consistency.status == "consistent":  # R5
         estimate = Decimal(str(items["ev-pdf-estimate-amount"].attributes["amount_eur"]))
@@ -108,5 +116,27 @@ def decide(store: EvidenceStore) -> Decision:
             eligible_amount_eur=float(amount))
         if covered.confidence >= CONFIDENCE_THRESHOLD:
             return covered
-    return make("undetermined", "human_review", ["C-03", "ev-form-incident-description", "ev-form-policy-coverage"],
-                "The applicable coverage could not be confirmed from the available policy and claim information.")
+        index = citation_index(evidences)
+        weakest = [key for key in covered.citations if key in index and index[key].confidence == covered.confidence]
+        return make("undetermined", "human_review", covered.citations,
+                    "Evidence confidence was below the automatic coverage threshold for "
+                    + ", ".join(weakest) + ".")
+    facts = ["ev-form-incident-type", "ev-form-incident-description", "ev-form-policy-coverage"]
+    if kind == "collision":
+        unresolved = [item for item in store.consistency.findings if item.severity == "minor"]
+        clauses = ["C-01"]
+        if any(item.code == NO_VISIBLE_DAMAGE for item in unresolved):
+            clauses.append("C-03")
+        facts.extend(key for item in unresolved for key in item.evidence_ids)
+        reasons = [item.message for item in unresolved]
+        if "ev-form-policy-period" not in items:
+            reasons.append("The policy effective dates are missing.")
+            facts.append("ev-form-incident-date")
+        explanation = (" ".join(reasons) or
+                       "Consistency between the collision declaration and supporting evidence could not be confirmed.")
+        return make("undetermined", "human_review", list(dict.fromkeys([*clauses, *facts])), explanation)
+    if kind == "unknown":
+        return make("undetermined", "human_review", facts,
+                    "The incident type could not be identified from the declaration.")
+    return make("undetermined", "human_review", facts,
+                f"No applicable coverage clause was identified for {kind.replace('_', ' ')}.")

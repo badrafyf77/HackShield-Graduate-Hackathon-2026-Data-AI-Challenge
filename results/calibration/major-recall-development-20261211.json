@@ -1,0 +1,307 @@
+{
+  "source": "Existing VehiDE development calibration source, with original/fresh holdouts and near duplicates excluded",
+  "validation": {
+    "previous_yolo": {
+      "photos": 30,
+      "accuracy": 0.7666666666666667,
+      "balanced_accuracy": 0.7645021645021645,
+      "recall": {
+        "minor": 0.8571428571428571,
+        "moderate": 0.6363636363636364,
+        "major": 0.8
+      },
+      "confusion": {
+        "minor": {
+          "minor": 12,
+          "moderate": 0,
+          "major": 0,
+          "none": 2
+        },
+        "moderate": {
+          "minor": 2,
+          "moderate": 7,
+          "major": 2,
+          "none": 0
+        },
+        "major": {
+          "minor": 0,
+          "moderate": 1,
+          "major": 4,
+          "none": 0
+        }
+      }
+    },
+    "retrained_yolo": {
+      "photos": 30,
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.4623376623376623,
+      "recall": {
+        "minor": 0.7142857142857143,
+        "moderate": 0.2727272727272727,
+        "major": 0.4
+      },
+      "confusion": {
+        "minor": {
+          "minor": 10,
+          "moderate": 3,
+          "major": 1,
+          "none": 0
+        },
+        "moderate": {
+          "minor": 2,
+          "moderate": 3,
+          "major": 6,
+          "none": 0
+        },
+        "major": {
+          "minor": 1,
+          "moderate": 2,
+          "major": 2,
+          "none": 0
+        }
+      }
+    },
+    "calibration_only": {
+      "photos": 30,
+      "accuracy": 0.8666666666666667,
+      "balanced_accuracy": 0.7696969696969697,
+      "recall": {
+        "minor": 1.0,
+        "moderate": 0.9090909090909091,
+        "major": 0.4
+      },
+      "confusion": {
+        "minor": {
+          "minor": 14,
+          "moderate": 0,
+          "major": 0,
+          "none": 0
+        },
+        "moderate": {
+          "minor": 0,
+          "moderate": 10,
+          "major": 1,
+          "none": 0
+        },
+        "major": {
+          "minor": 0,
+          "moderate": 3,
+          "major": 2,
+          "none": 0
+        }
+      }
+    },
+    "keep_previous_major": {
+      "photos": 30,
+      "accuracy": 0.9,
+      "balanced_accuracy": 0.8727272727272727,
+      "recall": {
+        "minor": 1.0,
+        "moderate": 0.8181818181818182,
+        "major": 0.8
+      },
+      "confusion": {
+        "minor": {
+          "minor": 14,
+          "moderate": 0,
+          "major": 0,
+          "none": 0
+        },
+        "moderate": {
+          "minor": 0,
+          "moderate": 9,
+          "major": 2,
+          "none": 0
+        },
+        "major": {
+          "minor": 0,
+          "moderate": 1,
+          "major": 4,
+          "none": 0
+        }
+      }
+    },
+    "lower_calibration_cut": {
+      "photos": 30,
+      "accuracy": 0.8333333333333334,
+      "balanced_accuracy": 0.7393939393939394,
+      "recall": {
+        "minor": 1.0,
+        "moderate": 0.8181818181818182,
+        "major": 0.4
+      },
+      "confusion": {
+        "minor": {
+          "minor": 14,
+          "moderate": 0,
+          "major": 0,
+          "none": 0
+        },
+        "moderate": {
+          "minor": 0,
+          "moderate": 9,
+          "major": 2,
+          "none": 0
+        },
+        "major": {
+          "minor": 0,
+          "moderate": 3,
+          "major": 2,
+          "none": 0
+        }
+      }
+    }
+  },
+  "development": {
+    "previous_yolo": {
+      "photos": 119,
+      "accuracy": 0.7647058823529411,
+      "balanced_accuracy": 0.7796916533758639,
+      "recall": {
+        "minor": 0.7636363636363637,
+        "moderate": 0.7333333333333333,
+        "major": 0.8421052631578947
+      },
+      "confusion": {
+        "minor": {
+          "minor": 42,
+          "moderate": 4,
+          "major": 0,
+          "none": 9
+        },
+        "moderate": {
+          "minor": 9,
+          "moderate": 33,
+          "major": 3,
+          "none": 0
+        },
+        "major": {
+          "minor": 0,
+          "moderate": 2,
+          "major": 16,
+          "none": 1
+        }
+      }
+    },
+    "retrained_yolo": {
+      "photos": 119,
+      "accuracy": 0.5966386554621849,
+      "balanced_accuracy": 0.601772107035265,
+      "recall": {
+        "minor": 0.6181818181818182,
+        "moderate": 0.5555555555555556,
+        "major": 0.631578947368421
+      },
+      "confusion": {
+        "minor": {
+          "minor": 34,
+          "moderate": 19,
+          "major": 2,
+          "none": 0
+        },
+        "moderate": {
+          "minor": 10,
+          "moderate": 25,
+          "major": 10,
+          "none": 0
+        },
+        "major": {
+          "minor": 2,
+          "moderate": 5,
+          "major": 12,
+          "none": 0
+        }
+      }
+    },
+    "calibration_only": {
+      "photos": 119,
+      "accuracy": 0.8319327731092437,
+      "balanced_accuracy": 0.8004607478291689,
+      "recall": {
+        "minor": 0.8727272727272727,
+        "moderate": 0.8444444444444444,
+        "major": 0.6842105263157895
+      },
+      "confusion": {
+        "minor": {
+          "minor": 48,
+          "moderate": 7,
+          "major": 0,
+          "none": 0
+        },
+        "moderate": {
+          "minor": 6,
+          "moderate": 38,
+          "major": 1,
+          "none": 0
+        },
+        "major": {
+          "minor": 1,
+          "moderate": 5,
+          "major": 13,
+          "none": 0
+        }
+      }
+    },
+    "keep_previous_major": {
+      "photos": 119,
+      "accuracy": 0.8403361344537815,
+      "balanced_accuracy": 0.8382775119617225,
+      "recall": {
+        "minor": 0.8727272727272727,
+        "moderate": 0.8,
+        "major": 0.8421052631578947
+      },
+      "confusion": {
+        "minor": {
+          "minor": 48,
+          "moderate": 7,
+          "major": 0,
+          "none": 0
+        },
+        "moderate": {
+          "minor": 6,
+          "moderate": 36,
+          "major": 3,
+          "none": 0
+        },
+        "major": {
+          "minor": 1,
+          "moderate": 2,
+          "major": 16,
+          "none": 0
+        }
+      }
+    },
+    "lower_calibration_cut": {
+      "photos": 119,
+      "accuracy": 0.8235294117647058,
+      "balanced_accuracy": 0.8133262449051922,
+      "recall": {
+        "minor": 0.8727272727272727,
+        "moderate": 0.7777777777777778,
+        "major": 0.7894736842105263
+      },
+      "confusion": {
+        "minor": {
+          "minor": 48,
+          "moderate": 7,
+          "major": 0,
+          "none": 0
+        },
+        "moderate": {
+          "minor": 6,
+          "moderate": 35,
+          "major": 4,
+          "none": 0
+        },
+        "major": {
+          "minor": 1,
+          "moderate": 3,
+          "major": 15,
+          "none": 0
+        }
+      }
+    }
+  }
+}

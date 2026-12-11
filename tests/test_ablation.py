@@ -3,10 +3,12 @@ import json
 import subprocess
 import sys
 
+import dspy
 import pytest
 
 from evals import ablation, ablation_report
 from evals.golden.run import read_json, write_json
+from vericlaim.agents.arbiter import Arbitrate
 from vericlaim.agents.fraud import rules_fraud
 
 
@@ -87,3 +89,17 @@ def test_api_capture_replays_the_same_labels_and_reconciles_csv(tmp_path, small_
     filename.write_text("".join(lines[1:]), encoding="utf-8")
     with pytest.raises(ValueError, match="does not match the captured development cohort"):
         ablation_report.write_report(directory)
+
+
+def test_gepa_pair_scores_matched_evidence_without_removing_the_arbiter(tmp_path, small_development):
+    candidate = tmp_path / "candidate.json"
+    dspy.Predict(Arbitrate.with_instructions("Follow the policy and quote the cited evidence.")).save(candidate)
+    directory = ablation.capture("dev", tmp_path / "results", live=False, jobs=2,
+                                 arbiter_candidate=candidate, pair_only=True)
+    report = ablation_report.write_report(directory)
+    assert list(report["capture"]["variants"]) == ["baseline", ablation.GEPA_ARM]
+    assert set(report["capture"]["claim_ids"]) == small_development
+    comparison = report["comparisons"][ablation.GEPA_ARM]
+    assert comparison["isolation_check"]["evidence_store_changes"] == []
+    assert comparison["metrics"]["decision_and_route_accuracy"]["delta"] == 0
+    assert report["activation"][ablation.GEPA_ARM]["claims_with_arbiter"] > 0

@@ -15,7 +15,7 @@ from vericlaim import cli
 from vericlaim.agents.arbiter import BlindArbiter, Ground, Judgment, citation_index
 from vericlaim.agents.document import DSPyEstimateExtractor, extract_demo_estimate
 from vericlaim.intake import ClaimSubmission
-from vericlaim.models.yolo import Detection
+from vericlaim.models.yolo import Detection, ModelUnavailable
 from vericlaim.routing import decide
 from vericlaim.schemas import EvidenceStore
 
@@ -65,7 +65,7 @@ def case_input(case: dict, claims: dict, policies: dict) -> tuple[dict, dict, li
               **case.get("policy", {})}
     image = (MANIFEST.parent / "assets" / case["drawing"] if "drawing" in case
              else DATA / case.get("image", DEFAULT_IMAGE))
-    sources = [image]
+    sources = [] if case.get("omit_image") else [image]
     if "estimate" not in case:
         sources.append(DATA / DEFAULT_ESTIMATE)
     return claim, policy, sources, case.get("estimate")
@@ -82,7 +82,10 @@ def stage_case(case: dict, dataset: Path, claims: dict, policies: dict) -> Path:
     filenames = []
     for index, source in enumerate(sources, start=1):
         name = f"attachment-{index}{source.suffix}"
-        shutil.copyfile(source, dataset / name)
+        if case.get("fixture") == "unreadable_image" and index == 1:
+            (dataset / name).write_bytes(b"Unreadable image fixture")
+        else:
+            shutil.copyfile(source, dataset / name)
         filenames.append(name)
     if estimate is not None:
         name = f"attachment-{len(filenames) + 1}.txt"
@@ -101,15 +104,20 @@ def fixture_arbiter(fixture: str | None) -> BlindArbiter:
         decision = decide(store)
         if fixture == "arbiter_undetermined":
             return Judgment(decision="undetermined", confidence=0.95, grounds=[])
+        if fixture == "arbiter_schema_invalid":
+            return Judgment.model_construct(decision="covered", confidence="invalid", grounds=[])
         if fixture == "arbiter_invalid" or (fixture == "arbiter_retry" and not feedback):
             invalid = Ground(citation="C-99", quote="Unverified evidence", assertion="Unverified evidence")
             return Judgment(decision="covered", confidence=0.95, grounds=[invalid])
         index = citation_index(store.evidences)
         outcome = "covered" if fixture == "arbiter_covered" else decision.decision
         citations = ["C-01", "C-05"] if fixture == "arbiter_covered" else decision.citations
+        if fixture == "arbiter_not_covered":
+            outcome, citations = "not_covered", ["C-01", "ev-form-incident-date"]
         grounds = [Ground(citation=key, quote=index[key].claim, assertion=index[key].claim)
-                   for key in citations if key in index and index[key].source_type == "contract"]
-        return Judgment(decision=outcome, confidence=0.95, grounds=grounds)
+                   for key in citations if key in index]
+        confidence = 0.5 if fixture == "arbiter_low_confidence" else 0.95
+        return Judgment(decision=outcome, confidence=confidence, grounds=grounds)
 
     return BlindArbiter(predict)
 
@@ -147,6 +155,8 @@ def model_adapters(case: dict, *, live: bool, estimate_error: Callable[[], Excep
     with ExitStack() as stack:
         stack.enter_context(patch.object(cli, "DSPyEstimateExtractor", estimate_factory))
         stack.enter_context(patch.object(cli, "dspy_arbiter", arbiter_factory))
+        if fixture == "detector_unavailable":
+            stack.enter_context(patch("vericlaim.models.yolo.detect_damage", side_effect=ModelUnavailable()))
         if not live:
             damage = {
                 "view": "left", "damage_present": True, "parts": ["front_left_door"],
@@ -163,9 +173,10 @@ def model_adapters(case: dict, *, live: bool, estimate_error: Callable[[], Excep
                                              lambda _lm: describe_damage(DummyLM({"": {"damage": damage}}))))
             stack.enter_context(patch.object(cli, "dspy_letter_writer", lambda _lm: letter_writer(
                 DummyLM({"": {"opening": "Thank you for submitting your claim."}}))))
-            stack.enter_context(patch("vericlaim.models.yolo.detect_damage", return_value=[
-                Detection(damage_class="dent", confidence=0.95, area_ratio=0.03, bbox=(0, 0, 10, 10)),
-            ]))
+            if fixture != "detector_unavailable":
+                stack.enter_context(patch("vericlaim.models.yolo.detect_damage", return_value=[
+                    Detection(damage_class="dent", confidence=0.95, area_ratio=0.03, bbox=(0, 0, 10, 10)),
+                ]))
         yield
 
 
@@ -194,8 +205,10 @@ def check_value(observed: dict, path: str, expected) -> dict:
     if isinstance(expected, dict) and actual is not MISSING:
         if "one_of" in expected:
             passed = actual in expected["one_of"]
-        elif isinstance(actual, list) and "contains" in expected:
+        elif isinstance(actual, (list, str)) and "contains" in expected:
             passed = expected["contains"] in actual
+        elif isinstance(actual, list) and "contains_all" in expected:
+            passed = all(item in actual for item in expected["contains_all"])
         elif isinstance(actual, list) and "excludes" in expected:
             passed = expected["excludes"] not in actual
     return {"path": path, "expected": expected, "actual": None if actual is MISSING else actual,

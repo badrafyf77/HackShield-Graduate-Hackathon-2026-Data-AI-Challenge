@@ -29,7 +29,7 @@ def _run(input_path, output, dataset_root=DATA, extra=()):
 
 @pytest.fixture
 def dataset(tmp_path):
-    return shutil.copytree(DATA, tmp_path / "data")
+    return shutil.copytree(DATA, tmp_path / "data", ignore=shutil.ignore_patterns("raw"))
 
 
 def test_official_cases_through_cli_with_fake_lm(tmp_path, monkeypatch):
@@ -109,7 +109,7 @@ def test_deleted_estimate_routes_to_review(dataset, tmp_path):
     decision = _json(case / "decision.json")
     assert decision["route"] == "human_review"
     assert decision["fraud_score"] is None
-    assert decision["citations"] == ["C-03"]
+    assert decision["citations"] == ["C-03", "ev-form-damage-evidence-check"]
     assert _json(case / "evidence-store.json")["fraud"]["risk_level"] == "unknown"
 
 
@@ -137,7 +137,8 @@ def test_reused_clause_id_with_changed_coverage_goes_to_review(dataset, tmp_path
     decision = _json(case / "decision.json")
     assert decision["route"] == "human_review"
     assert decision["eligible_amount_eur"] is None
-    assert decision["citations"] == ["C-01"]
+    assert {"C-01", "ev-form-policy-coverage", "ev-form-incident-type"} <= set(decision["citations"])
+    assert "policy wording differs" in decision["explanation"]
 
 
 @pytest.mark.parametrize("change", ["malformed_json", "out_of_domain", "outside_dataset_root"])
@@ -238,6 +239,9 @@ def test_clause_missing_from_the_contract_cannot_be_cited(dataset, tmp_path):
     assert decision["eligible_amount_eur"] is None
     trace = [json.loads(line) for line in (case / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
     assert "citation_invalid" in next(event for event in trace if event["node"] == "citation_check")["errors"]
+    assert {"C-01", "ev-pdf-estimate-amount"} <= set(decision["citations"])
+    assert "C-05" not in decision["citations"]
+    assert "C-05" in decision["explanation"]
 
 
 def test_one_unreadable_photo_among_good_ones_goes_to_review(dataset, tmp_path):
@@ -250,4 +254,6 @@ def test_one_unreadable_photo_among_good_ones_goes_to_review(dataset, tmp_path):
     run = _run(source, tmp_path / "results", dataset)
 
     decision = _json(run / "CLM-SYN-001/decision.json")
-    assert (decision["route"], decision["citations"]) == ("human_review", ["C-03"])
+    assert decision["route"] == "human_review"
+    assert decision["citations"] == ["C-03", "ev-form-damage-evidence-check", "ev-image-3-damage"]
+    assert "ev-image-3-damage could not be read or assessed" in decision["explanation"]

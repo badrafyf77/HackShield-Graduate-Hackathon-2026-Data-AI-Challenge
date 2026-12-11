@@ -254,7 +254,7 @@ MAX_PHOTO_USES = 3
 
 def _photo_twin(work, photos):
     """Rebuild the frozen drawing test, prove it is byte-identical to the committed manifest, then swap every
-    damage drawing for a test-partition photo with the same zone and severity (PLAN_V2 3b.5). Claim ids, records
+    damage drawing for a test-partition photo with the same zone and severity. Claim ids, records
     and decisions stay the same; only the images and image_observations change."""
     from freeze import manifest
 
@@ -331,9 +331,9 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "evals/splits")
     parser.add_argument("--photo-bank", type=Path)
     parser.add_argument("--dev-seed", type=int,
-                        help="Fresh dev claims for a second error-analysis pass (PLAN_V2 4.10). Dev only, into a new --output.")
+                        help="Fresh dev claims for a second error-analysis pass. Dev only, into a new --output.")
     parser.add_argument("--photo-twin", action="store_true",
-                        help="Write <output>/photo-test: the frozen test claims with real test-partition photos (PLAN_V2 3b.5).")
+                        help="Write <output>/photo-test: the frozen test claims with real test-partition photos.")
     args = parser.parse_args()
     output = args.output.resolve()
     if args.photo_twin:

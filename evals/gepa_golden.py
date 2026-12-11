@@ -36,6 +36,7 @@ def run_live_shard(stage: str, candidate: Path, ids: list[str], output: Path) ->
 
 
 def verify(stage: str, experiment: Path, jobs: int) -> dict:
+    experiment = experiment.resolve()
     candidate = experiment / f"{stage}-candidate.json"
     candidate_instructions(candidate, stage)
     fingerprints = build_fingerprints()

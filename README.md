@@ -65,6 +65,7 @@ Le fichier `.env` reste local et n'est jamais commité. **Sans clé, tout foncti
 
 | Commande | Effet |
 |---|---|
+| `make portal` | **Dépôt de sinistre guidé**, sur http://127.0.0.1:8080 |
 | `make app` | **Application de démonstration**, sur http://localhost:8501 |
 | `make demo` | Les 4 cas officiels, avec tous les modèles |
 | `make demo-offline` | Les mêmes, sans clé ni réseau |
@@ -75,6 +76,10 @@ Le fichier `.env` reste local et n'est jamais commité. **Sans clé, tout foncti
 | `make figures` | Recrée les figures et les tableaux |
 
 L'application contient trois pages : **lancer un dossier** (étapes en direct, décision, citations cliquables), **file de revue** (une personne tranche, puis la lettre est rédigée) et **résultats**.
+
+Le portail React guide le client de la déclaration au résultat avec référence de dossier. Il affiche les vérifications en cours, puis la décision de couverture, le montant admissible si applicable ou la mise en revue. Configurez le fournisseur dans `.env`, lancez `make portal` avec Node.js 22.12+ et npm, puis ouvrez **Try an example**. Les cinq dossiers couvrent une collision simple, des dates contradictoires, un devis sans date, une panne mécanique et un sinistre antérieur à la couverture. Pour lancer le portail sans Make, terminez d’abord l’installation ci-dessus, puis utilisez `npm --prefix frontend ci`, `npm --prefix frontend run build` et `uv run --locked --extra vision --extra fraud --extra selfhosted --extra demo python -m app.customer_portal`.
+
+Le portail utilise la même chaîne de traitement que `make demo`, y compris les LLM, YOLO et le modèle de risque LightGBM lorsqu’un historique de sinistres exploitable est fourni. Les données du dossier peuvent être envoyées au fournisseur de modèles configuré, donc utilisez les pièces de démonstration. Les dossiers à examiner apparaissent dans la **file de revue** de l'application Streamlit, à ouvrir séparément avec `make app`.
 
 Chaque exécution écrit `decision.json`, `evidence-store.json`, `trace.jsonl` et `letter.md`. Exemples pour CLM-SYN-001 : [décision](results/example-decision.json) et [EvidenceStore](results/example-evidence-store.json).
 
@@ -163,21 +168,27 @@ Tous les chiffres : [tableaux](results/figures/tables.md), [rapport de test](res
 
 - **Dossiers synthétiques, étiquetés par nos propres règles.** Aucun expert en assurance ne les a vérifiés. Les règles seules obtiennent donc 135 sur 135, ce qui est en partie circulaire.
 - **L'arbitre LLM n'a pas prouvé son utilité ici :** il a envoyé 11 bonnes décisions en revue et n'a détecté aucune erreur. Le modèle de fraude n'a changé aucune décision.
-- **Citations incomplètes :** quand l'arbitre bloque une décision, le dossier part en revue sans citation (8 dossiers sur dessins, 7 sur photos).
+- **Citations incomplètes dans le test figé :** 8 dossiers sur dessins et 7 sur photos partaient en revue sans citation après un désaccord. Des tests couvrent désormais la conservation des preuves valides pour ces dossiers.
 - **Photos :** 28 photos distinctes seulement. La gravité est juste à 66 % (LLM) et 69 % (YOLO), alors que répondre toujours « modéré » donnerait 91 %. Gauche et droite sont parfois confondues.
 - **Juge :** ses exemples d'étalonnage ont été étiquetés par un assistant IA, pas par une personne.
 - **Coût inconnu :** notre serveur ne communique pas de prix. Un dossier consomme environ 5 000 à 6 000 tokens.
 
 ## Données et confidentialité
 
-- Les dossiers sont synthétiques. Aucune donnée personnelle ni aucun secret dans le dépôt.
-- Les photos viennent de [VehiDE](data/vehide/README.md) (licence Apache 2.0 d'après sa page). Le dépôt en contient 17, de développement, sans plaque ni personne visible. Les photos de test restent locales.
+- Les dossiers de démonstration sont synthétiques. Le fichier `.env`, les contacts de l’équipe et le PDF de rendu restent locaux.
+- Les images VehiDE et les données brutes de fraude restent locales. Le dépôt fournit les cas synthétiques, une image de démonstration générée, les manifestes, les scripts et les résultats agrégés. Le poids YOLO se télécharge via `make fetch-models`. Voir [sources et reconstruction](DATASETS.md).
+
+## Rapport de rendu
+
+Le PDF se remet séparément. La [source LaTeX](report/VeriClaim.tex) est reproductible depuis le dossier `report/` avec `tectonic -X compile VeriClaim.tex`. Les coordonnées de l’équipe se chargent depuis un fichier local ignoré par Git.
 
 ## Structure
 
 ```text
 src/vericlaim/     Le système : agents, règles, contrôles
-app/               Application de démonstration
+app/               Application de démonstration et API du portail
+frontend/          Portail React
+report/            Source LaTeX du rapport, sans coordonnées privées
 evals/             Génération des dossiers, mesures, juge
 results/           Résultats, figures, rapport de test
 artifacts/         Modèle de fraude

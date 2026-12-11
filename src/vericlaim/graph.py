@@ -14,7 +14,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from vericlaim import tracing
 from vericlaim.agents.arbiter import BlindArbiter
-from vericlaim.agents.consistency import VisualAudit, audit_consistency, missing_evidence, with_finding
+from vericlaim.agents.consistency import (DAMAGE_EVIDENCE_CHECK_ID, VisualAudit, audit_consistency,
+                                         damage_evidence_gaps, missing_evidence, with_finding)
 from vericlaim.agents.document import EstimateExtractor, analyze_documents
 from vericlaim.agents.form import classify_incident, form_evidence
 from vericlaim.agents.fraud import rules_fraud, score_fraud as default_score_fraud, unknown_fraud
@@ -110,7 +111,7 @@ def build_graph(
         try:
             claim = normalize_claim(state.submission)
         except (OSError, UnicodeError, ValueError) as error:
-            return {"errors": [ErrorState.INVALID_INPUT], "trace_detail": intake_error_message(error)}
+            return _reject(state.submission.claim_id, ErrorState.INVALID_INPUT, intake_error_message(error))
         return {"claim": claim, "claim_id": claim.claim_id, "domain": "auto", "claim_dir": state.submission.source.parent}
 
     def classify(state: PipelineState) -> Updates:
@@ -171,19 +172,29 @@ def build_graph(
 
     def evidence_gate(state: PipelineState) -> Updates:
         claim_id = state.claim_id or state.submission.claim_id
+        checks = []
+        if state.claim and not exclusion(state.evidences):
+            gaps, citations = damage_evidence_gaps(state.evidences)
+            if gaps:
+                checks.append(Evidence(
+                    evidence_id=DAMAGE_EVIDENCE_CHECK_ID, source_type="form",
+                    source_ref=f"{state.claim.source_ref}/attachments",
+                    claim="Attachment verification found the following gaps. " + " ".join(gaps),
+                    confidence=1.0, attributes={"check": "attachment_verification", "related_evidence_ids": citations},
+                ))
         store = EvidenceStore(
-            claim_id=claim_id, domain="auto", evidences=state.evidences,
+            claim_id=claim_id, domain="auto", evidences=[*state.evidences, *checks],
             fraud=state.fraud or unknown_fraud("Risk signals were not scored because the claim input could not be validated."),
             consistency=state.consistency or ConsistencyAssessment(status="ambiguous", issues=[]),
         )
-        if len({item.evidence_id for item in state.evidences}) != len(state.evidences):
+        if len({item.evidence_id for item in store.evidences}) != len(store.evidences):
             return {"store": store, **_reject(claim_id, ErrorState.EXTRACTION_FAILED, "The evidence contains duplicate identifiers.")}
         if not evidence_validator.is_valid(store.model_dump(mode="json")):
             return {"store": store, **_reject(claim_id, ErrorState.EXTRACTION_FAILED, "The EvidenceStore did not pass the organizer schema.")}
-        return {"store": store}
+        return {"store": store, "evidences": checks}
 
     def arbitrate(state: PipelineState) -> Updates:
-        if state.decision is not None:  # the evidence gate already rejected the store
+        if state.decision is not None:  # intake or the evidence gate already sent the claim to review
             return {}
         try:
             decision = decide(state.store)
@@ -195,9 +206,6 @@ def build_graph(
                            "The decision format could not be verified.")
         if not arbitrate_store:
             return {"decision": decision, "trace_detail": decision.explanation}
-        if not any(item.evidence_id == "ev-form-incident-date" for item in state.store.evidences):
-            # R1: no coverage decision is taken on an invalid claim, so there is nothing for a second key to judge.
-            return {"decision": decision, "trace_detail": f"{decision.explanation} The arbiter was not run (R1)."}
         # Second key: runs on every route so traces show where the LLM and the rules disagree.
         result = arbitrate_store(state.store)
         judgment = result.judgment
@@ -213,18 +221,31 @@ def build_graph(
         if judgment and judgment.decision == decision.decision and judgment.confidence >= CONFIDENCE_THRESHOLD:
             return {"decision": decision.model_copy(update={"confidence": round(decision.confidence * judgment.confidence, 4)}),
                     "trace_detail": decision.explanation, "trace_attempts": result.attempts}
-        if decision.decision == "not_covered" and judgment is not None:
-            # D7: an automatic refusal needs both keys too (PLAN_V2 §1, disagreement -> human review).
-            reason = "The arbiter did not confirm the rule-based exclusion."
-            return {**_reject(decision.claim_id, ErrorState.NEEDS_HUMAN_REVIEW, reason),
-                    "trace_detail": f"{reason} {decision.explanation}", "trace_attempts": result.attempts}
+        error = ErrorState.NEEDS_HUMAN_REVIEW
         if judgment is None:
+            error = result.error
             reason = ("The arbiter returned an invalid output format." if result.error == ErrorState.OUTPUT_SCHEMA_INVALID
                       else "The arbiter could not verify its citations.")
-            return {**_reject(decision.claim_id, result.error, reason),
-                    "trace_detail": " ".join((reason, *result.problems)), "trace_attempts": result.attempts}
-        return {**_reject(decision.claim_id, ErrorState.NEEDS_HUMAN_REVIEW, "The arbiter did not confirm the coverage decision."),
-                "trace_attempts": result.attempts}
+        elif judgment.decision != decision.decision:
+            proposal = "rule-based exclusion" if decision.decision == "not_covered" else "rule-based coverage finding"
+            reason = f"The arbiter did not confirm the {proposal}. It returned {judgment.decision}."
+        else:
+            reason = (f"The arbiter agreed with the rules at confidence {judgment.confidence}, "
+                      f"below the required {CONFIDENCE_THRESHOLD}.")
+        citations = decision.citations
+        block = citation_block(decision, state.store.evidences)
+        if block:
+            citation_reason, citations = block
+            reason = f"{reason} {citation_reason}"
+        elif decision.decision == "not_covered":
+            reason += f" The rules proposed an exclusion for this reason. {decision.explanation}"
+        else:
+            reason += (" The rules found a collision within the policy period and verified the estimate and deductible "
+                       "under the cited policy terms.")
+        rejected = _reject(decision.claim_id, error, reason, citations=citations)
+        if block and error != ErrorState.CITATION_INVALID:
+            rejected["errors"].append(ErrorState.CITATION_INVALID)
+        return {**rejected, "trace_detail": " ".join((reason, *result.problems)), "trace_attempts": result.attempts}
 
     def output_check(state: PipelineState) -> Updates:
         if not valid_decision_output(state.decision, state.store.claim_id):
@@ -232,7 +253,7 @@ def build_graph(
                            "The decision format could not be verified.")
         if decision_wording_blocked(state.decision):
             return _reject(state.store.claim_id, ErrorState.ACCUSATORY_OUTPUT,
-                           "The decision wording requires human review.")
+                           "The decision wording requires human review.", citations=state.decision.citations)
         return {}
 
     def citation_check(state: PipelineState) -> Updates:
@@ -240,13 +261,10 @@ def build_graph(
         block = citation_block(decision, evidences)
         if block is None:
             return {}
-        explanation, changed = block
-        rejected = _reject(decision.claim_id, ErrorState.CITATION_INVALID, explanation)
-        if changed:
-            rejected["decision"] = decision.model_copy(update={
-                "route": "human_review", "decision": "undetermined", "confidence": 0,
-                "eligible_amount_eur": None, "citations": changed, "explanation": explanation})
-        return rejected
+        explanation, citations = block
+        if decision.needs_human_review:
+            explanation = f"{decision.explanation} {explanation}"
+        return _reject(decision.claim_id, ErrorState.CITATION_INVALID, explanation, citations=citations)
 
     def router(state: PipelineState) -> Updates:
         if state.decision.needs_human_review and ErrorState.NEEDS_HUMAN_REVIEW not in state.errors:
@@ -271,7 +289,9 @@ def build_graph(
                       else "The letter format could not be verified.")
             if state.review_response is not None:
                 return {"letter_text": draft_letter(state.decision), "errors": [rejection.error], "trace_detail": reason}
-            stopped = _reject(state.decision.claim_id, rejection.error, reason)
+            if state.decision.needs_human_review:
+                reason = f"{state.decision.explanation} {reason}"
+            stopped = _reject(state.decision.claim_id, rejection.error, reason, citations=state.decision.citations)
             if not checkpointer:
                 stopped["letter_text"] = draft_letter(stopped["decision"])
             return stopped
@@ -298,9 +318,9 @@ def build_graph(
     return graph.compile(checkpointer=checkpointer)
 
 
-def _reject(claim_id: str, error: ErrorState, reason: str) -> Updates:
+def _reject(claim_id: str, error: ErrorState, reason: str, *, citations: list[str] | None = None) -> Updates:
     replacement = Decision(
         claim_id=claim_id, decision="undetermined", route="human_review", fraud_score=None,
-        citations=[], confidence=0, explanation=reason,
+        citations=citations or [], confidence=0, explanation=reason,
     )
     return {"decision": replacement, "errors": [error], "trace_detail": reason}

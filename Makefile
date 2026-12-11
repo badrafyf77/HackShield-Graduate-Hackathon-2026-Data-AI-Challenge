@@ -1,4 +1,4 @@
-.PHONY: app figures setup fetch-models demo demo-offline test gen freeze-test verify-test traces eval review judge golden perturb injection guardrail-fpr ablate optimize
+.PHONY: app portal figures setup fetch-models demo demo-offline test gen freeze-test verify-test traces eval review judge golden perturb injection guardrail-fpr ablate optimize
 
 # Every model on: vision LLM + YOLO (vision extra), LightGBM prior (fraud extra), LLM extraction and arbiter.
 EXTRAS = --extra vision --extra fraud --extra selfhosted --extra demo
@@ -84,6 +84,13 @@ review:
 # The demo app, at http://localhost:8501.
 app:
 	uv run --locked $(EXTRAS) streamlit run app/streamlit_app.py
+
+# The local React claim submission portal, at http://127.0.0.1:8080.
+portal:
+	npm --prefix frontend ci
+	npm --prefix frontend run build
+	uv run --locked $(EXTRAS) python scripts/fetch_models.py
+	uv run --locked $(EXTRAS) python -m app.customer_portal
 
 # Report figures and tables, from the saved results.
 figures:

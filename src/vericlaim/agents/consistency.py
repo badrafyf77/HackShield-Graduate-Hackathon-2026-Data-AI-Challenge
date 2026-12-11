@@ -11,7 +11,7 @@ import dspy
 from dspy.utils.exceptions import DSPyError
 
 from vericlaim.agents.parts import PART_SIDES, Part, part_from_label
-from vericlaim.config import AMOUNT_TOLERANCE, VISION_CONFIDENCE
+from vericlaim.config import AMOUNT_TOLERANCE
 from vericlaim.schemas import ConsistencyAssessment, Evidence, Finding
 from vericlaim import tracing
 
@@ -25,29 +25,48 @@ MAJOR_DAMAGE_WORDS = {
 TOTAL_DAMAGE_WORDS = {"damage", "loss", "perte", "degat", "degats", "dommage", "dommages"}
 VEHICLE_SIDES = {"left", "right", "front", "rear", "top"}
 VIEW_DEPENDENT_PARTS = {Part.SIDE_WINDOW, Part.MIRROR, Part.WHEEL}
+DAMAGE_EVIDENCE_CHECK_ID = "ev-form-damage-evidence-check"
+PANEL_MISMATCH = "PARTS-MISMATCH"
+NO_VISIBLE_DAMAGE = "NO-VISIBLE-DAMAGE"
 
 
 def usable_images(evidences: list[Evidence]) -> list[Evidence]:
     return [item for item in evidences if item.source_type == "image" and item.attributes.get("analysis") != "unreadable"]
 
 
-def missing_evidence(evidences: list[Evidence]) -> bool:
-    """Required damage evidence is absent or unusable: no estimate amount/date, no usable photo, or an unreadable one."""
+def damage_evidence_gaps(evidences: list[Evidence]) -> tuple[list[str], list[str]]:
+    """Describe the required damage evidence that needs review and cite the available records for it."""
     ids = {item.evidence_id for item in evidences}
-    unusable = any(item.source_type == "image" and (
-        item.attributes.get("analysis") == "unreadable" or item.attributes.get("detector") == "unavailable"
-    ) for item in evidences)
-    return not {"ev-pdf-estimate-amount", "ev-pdf-estimate-date"} <= ids or not usable_images(evidences) or unusable
+    fields = {"ev-pdf-estimate-amount": "amount", "ev-pdf-estimate-date": "date"}
+    missing = [label for key, label in fields.items() if key not in ids]
+    gaps, citations = [], []
+    if missing:
+        gaps.append(f"The repair estimate {' and '.join(missing)} could not be verified.")
+        citations.extend(key for key in fields if key in ids)
+        if "ev-pdf-damaged-parts" in ids:
+            citations.append("ev-pdf-damaged-parts")
+    images = [item for item in evidences if item.source_type == "image"]
+    if not images:
+        gaps.append("No damage image was available.")
+    for item in images:
+        if item.attributes.get("analysis") == "unreadable":
+            gaps.append(f"Damage image {item.evidence_id} could not be read or assessed.")
+        elif item.attributes.get("detector") == "unavailable":
+            gaps.append(f"The damage detector was unavailable for image {item.evidence_id}.")
+        else:
+            continue
+        citations.append(item.evidence_id)
+    return gaps, citations
+
+
+def missing_evidence(evidences: list[Evidence]) -> bool:
+    return bool(damage_evidence_gaps(evidences)[0])
 
 
 def _finding(code: str, severity: Literal["material", "minor", "info"], statement: str,
              first: Evidence, *others: Evidence) -> Finding:
     ids = [item.evidence_id for item in (first, *others)]
     return Finding(code=code, severity=severity, message=f"{statement} ({', '.join(ids)}).", evidence_ids=ids)
-
-
-def _vision_severity(images: list[Evidence]) -> Literal["material", "minor"]:
-    return "material" if all(image.confidence >= VISION_CONFIDENCE for image in images) else "minor"
 
 
 def _declares_major_damage(description: str) -> bool:
@@ -81,24 +100,25 @@ def _visual_findings(items: dict[str, Evidence], images: list[Evidence]) -> list
         return []
     findings = []
     description = items.get("ev-form-incident-description")
-    if (description and _declares_major_damage(str(description.attributes.get("description", description.claim)))
-            and all(image.attributes.get("severity") in ("none", "minor", "moderate") for image in images)):
+    incident_type = items.get("ev-form-incident-type")
+    if all(image.attributes.get("damage_present") is False for image in images):
+        if incident_type and incident_type.attributes.get("incident_type") == "collision":
+            findings.append(_finding(NO_VISIBLE_DAMAGE, "minor",
+                                     "The image assessment could not verify the reported collision damage",
+                                     incident_type, *images))
+    elif (description and _declares_major_damage(str(description.attributes.get("description", description.claim)))
+          and all(image.attributes.get("severity") in ("none", "minor", "moderate") for image in images)):
         findings.append(_finding("C04-SEVERITY", "material",
                                  "The reported major damage exceeds the severity seen in the images", description, *images))
-    incident_type = items.get("ev-form-incident-type")
-    if (incident_type and incident_type.attributes.get("incident_type") == "collision"
-            and all(image.attributes.get("damage_present") is False for image in images)):
-        findings.append(_finding("NO-VISIBLE-DAMAGE", _vision_severity(images),
-                                 "A collision was declared and the images show no visible damage", incident_type, *images))
     estimate = items.get("ev-pdf-damaged-parts")
     if estimate and (estimated := _sides(estimate)):
         located = [(image, sides) for image in images if (sides := _sides(image))]
         if located and all(estimated.isdisjoint(sides) for _, sides in located):
             compared = [image for image, _ in located]
-            # Drawings make front and rear views look alike (dev: hood read as trunk at 0.96), so only photos can block.
+            # Photo orientation can be wrong at high model confidence. A reviewer must compare the sources.
             photos = all(image.attributes.get("is_photograph") is True for image in compared)
-            findings.append(_finding("PARTS-MISMATCH", _vision_severity(compared) if photos else "info",
-                                     "The estimated and observed damage are on different sides of the vehicle",
+            findings.append(_finding(PANEL_MISMATCH, "minor" if photos else "info",
+                                     "The repair estimate and the predicted damage location need comparison",
                                      estimate, *compared))
     return findings
 

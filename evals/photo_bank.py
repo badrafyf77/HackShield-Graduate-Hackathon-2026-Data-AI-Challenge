@@ -1,4 +1,4 @@
-"""Build the local VehiDE photo bank from the committed manifest (PLAN_V2 Phase 3b).
+"""Build the local VehiDE photo bank from the committed manifest.
 
 The manifest `evals/photo_bank.json` holds no images: per photo the VehiDE source id, the crop box applied to the
 raw official-Val image (letterbox padding and the top 10 % overlay band removed, plus any extra crop that hides a
@@ -9,7 +9,7 @@ dev/test partition. Every listed photo was checked by eye for plates, people and
     python evals/photo_bank.py build RAW_DIR        # RAW_DIR holds the official VehiDE Val jpgs
         -> data/vehide/photo_bank_full/  every photo + bank.json, the --photo-bank for --photo-twin (gitignored:
                                          test photos never go in git)
-        -> data/vehide/photo_bank/       the dev partition only + bank.json (committed, like the first dev bank)
+        -> data/vehide/photo_bank/       the dev partition only + bank.json (gitignored)
 """
 
 import argparse

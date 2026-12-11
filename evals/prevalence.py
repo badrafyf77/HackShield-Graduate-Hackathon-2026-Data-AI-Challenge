@@ -1,4 +1,4 @@
-"""Failure-mode prevalence (PLAN_V2 task 4.9) from the review UI labels.
+"""Failure-mode prevalence from the review UI labels.
 
     python evals/prevalence.py [--annotations evals/labels/annotations.jsonl] [--traces results/analysis/traces_all.csv]
 

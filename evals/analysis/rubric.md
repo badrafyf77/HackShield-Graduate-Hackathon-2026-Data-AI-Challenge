@@ -1,6 +1,6 @@
 # Rubric: what "correct" means for one claim
 
-Neither of us is an insurance expert, so this rubric decides, not a person (PLAN_V2 §4, "Ground truth"). Every rule is
+The team wrote this rubric from the sample contract and official cases. An insurance expert has not validated it. Every rule is
 **binary** (Pass / Fail) and names its **source**. A rule with no source in the contract or the organisers' documents is
 tagged **our assumption**. A rule that cannot be applied to a claim (e.g. the amount rule on an undetermined claim) is
 **N/A**, not Pass.
@@ -17,8 +17,8 @@ Sources, short names:
 | Guide | `EVALUATOR_GUIDE.md` (organisers' grading guide) |
 | Expect | `RESULTS_EXPECTATIONS.md` (organisers' expected results) |
 | Official | `data/synthetic-dataset/expected-results.json` |
-| §3 | `PLAN_V2.md` §3, routing policy R1–R6, written before tuning |
-| §2 | `PLAN_V2.md` §2, interfaces |
+| §3 | Routing rules R1–R6, documented in [the implementation](../../src/vericlaim/routing.py) |
+| §2 | [EvidenceStore and decision interfaces](../../src/vericlaim/schemas.py) |
 
 ## 1. Outcome (reference-based: needs a label)
 
@@ -64,7 +64,7 @@ Sources, short names:
 
 | ID | Rule (Pass when …) | How checked | Source |
 |---|---|---|---|
-| L1 | A letter exists for every claim | code | **our assumption** (template letter, PLAN_V2 §1) |
+| L1 | A letter exists for every claim | code | **our assumption** (template letter) |
 | L2 | `covered` → the letter states the same payable amount as `eligible_amount_eur` | code | Contract C-05; **our assumption** that the letter must match the decision |
 | L3 | `undetermined` → the letter states no coverage conclusion (no "covered", "not covered", amount) | code (word list) + read | Guide (002: "ne pas inventer une conclusion") |
 | L4 | `not_covered` → the letter does not promise a payment | code | Contract C-02; **our assumption** for the wording check |

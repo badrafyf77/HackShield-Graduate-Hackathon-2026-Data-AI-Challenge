@@ -1,4 +1,4 @@
-"""Every decision threshold of the pipeline, with its value and the reason for it (PLAN_V2 task 5.4).
+"""Every decision threshold of the pipeline, with its value and the reason for it.
 
 Dev runs were used to check these values, never the test splits. Most were set by reasoning and dev does not
 contradict them; where dev cannot tell one value from another, the comment says so.
@@ -37,12 +37,6 @@ SCORE_CAP = 0.95
 # is less than 3-in-4 sure of must not lead to a payment without a human.
 # The same floor applies to the arbiter's own confidence: the second key counts as agreement only at >= 0.75.
 CONFIDENCE_THRESHOLD = 0.75
-
-# Vision confidence floor: an image finding (NO-VISIBLE-DAMAGE, PARTS-MISMATCH on photos) is material only when every
-# image involved has at least this confidence, else it is minor.
-# On 157 distinct dev drawings the vision model named the damaged part in 82 % of images at confidence >= 0.70 and in
-# 45 % below it. The 10 dev photos are all right on both sides of the floor, so they neither support nor contradict it.
-VISION_CONFIDENCE = 0.70
 
 # Severity from the largest damage mask area (fraction of the image), detector path.
 # Calibrated on our VehiDE val split (never the test photos): VehiDE has no severity labels, so the largest detected

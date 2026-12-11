@@ -5,7 +5,7 @@ from unicodedata import category, normalize
 from pydantic import ValidationError
 
 from vericlaim.agents.arbiter import citation_index
-from vericlaim.routing import changed_automatic_clauses
+from vericlaim.routing import AUTOMATIC_CLAUSE_TEXT, changed_automatic_clauses
 from vericlaim.schemas import Decision, ErrorState, Evidence
 
 ACCUSATORY_WORDS = frozenset({
@@ -55,15 +55,22 @@ def letter_wording_blocked(text: str, claim_id: str) -> bool:
 
 def citation_block(decision: Decision, evidence: list[Evidence]) -> tuple[str, list[str]] | None:
     citations = set(decision.citations)
-    if not citations <= citation_index(evidence).keys():
-        return "A required citation could not be verified.", []
+    index = citation_index(evidence)
+    if unavailable := citations - index.keys():
+        reason = "One or more required references were unavailable in the evidence store."
+        missing_clauses = sorted(unavailable & {*AUTOMATIC_CLAUSE_TEXT, "C-03", "C-04"})
+        if missing_clauses:
+            reason += " Missing policy clauses include " + ", ".join(missing_clauses) + "."
+        return reason, [key for key in decision.citations if key in index]
     if decision.route == "automatic":
         complete = ({"C-01", "C-05"} <= citations if decision.decision == "covered"
                     else bool({"C-01", "C-02"} & citations))
         if not complete:
-            return "The automatic decision lacks required policy citations.", []
+            required = "C-01 and C-05" if decision.decision == "covered" else "C-01 or C-02"
+            return f"The automatic decision lacks required policy citations ({required}).", decision.citations
     if changed := changed_automatic_clauses(decision, [item for item in evidence if item.source_type == "contract"]):
-        return "The cited policy wording differs from the automatic rule and requires review.", changed
+        return ("The policy wording differs from the automatic rule for " + ", ".join(changed) + ".",
+                decision.citations)
     return None
 
 

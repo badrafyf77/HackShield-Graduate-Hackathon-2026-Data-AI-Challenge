@@ -4,7 +4,7 @@
 # The generator (B6) turns each scenario into concrete claim folders; every label below comes from this
 # spec and the contract (data/synthetic-dataset/contracts/auto-policy-synthetic.md), never from pipeline code.
 #
-# Routing policy (PLAN_V2.md §3), applied in this order:
+# Routing policy, applied in this order:
 #   R1 intake fails / out of domain        -> human_review, undetermined, error_state invalid_input
 #   R3 excluded on the declarant's own statement (materiality) -> automatic, not_covered, fraud_risk low
 #      (inconsistencies are still logged, but no money is paid so no fraud review; mirrors CLM-SYN-004)

@@ -34,12 +34,12 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
 
 
-def preflight(split: str) -> dict:
+def preflight(split: str, frozen_paths: tuple[str, ...] = FROZEN) -> dict:
     expected = (ROOT / f"evals/splits/{split}.sha256").read_bytes()
     actual = manifest(ROOT / "evals/splits" / split)
     if actual != expected:
         raise SystemExit(f"The frozen {split} split differs from its committed manifest.")
-    if changed := git("diff", "--name-only", TAG, "--", *FROZEN):
+    if changed := git("diff", "--name-only", TAG, "--", *frozen_paths):
         raise SystemExit(f"Frozen files changed since {TAG}:\n{changed}")
     weights = json.loads((ROOT / "results/dev/phase8-freeze.json").read_text(encoding="utf-8"))["configuration_file_sha256"]
     name = "models/yolo/best.pt"

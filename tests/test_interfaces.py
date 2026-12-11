@@ -1,4 +1,4 @@
-"""Contract tests for the hooks B delivers (PLAN_V2 §2). Run them before handing over a replacement."""
+"""Contract tests for the specialist interfaces."""
 
 import inspect
 import json
