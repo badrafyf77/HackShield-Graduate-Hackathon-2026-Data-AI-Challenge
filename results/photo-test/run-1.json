@@ -1,0 +1,25 @@
+{
+  "split": "photo-test",
+  "manifest_sha256": "85c5c47869ebb74ddb52056a56818a16f02f4ebb7170d6a3429b4e240bc73d13",
+  "files": 238,
+  "freeze_tag": "phase-8-config-freeze",
+  "commit": "0485923d2b64b794783657a2d37120eaa81920c5",
+  "uncommitted": [
+    "?? results/test/"
+  ],
+  "number": 1,
+  "reason": null,
+  "started": "2026-12-11T11:01:39+00:00",
+  "run": "run-rllg8yt7",
+  "finished": "2026-12-11T11:12:59+00:00",
+  "exit_status": 0,
+  "claims": 95,
+  "correct": 84,
+  "automatic": 39,
+  "wrong_automatic": [],
+  "model_errors": {
+    "arbiter: Actual output fields parsed from the LM response: []": 2,
+    "image reader: PIL.UnidentifiedImageError: cannot identify image file 'D:\\\\projects\\\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\\\evals\\\\splits\\\\p": 1
+  },
+  "claims_with_connection_error": []
+}
