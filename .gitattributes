@@ -1,2 +1,6 @@
 # Hash manifests are compared byte for byte: never convert their line endings.
 *.sha256 text eol=lf
+# The citation benchmark is fingerprinted byte for byte too (evals/judges/run.py).
+evals/judges/*.jsonl text eol=lf
+evals/judges/*.json text eol=lf
+evals/judges/*.md text eol=lf
