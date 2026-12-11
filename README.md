@@ -10,6 +10,10 @@ Prototype de l'équipe **Neural Nexus** pour le HackShield Graduate Hackathon 20
 - une **orientation** : automatique, revue humaine ou revue fraude ;
 - les **preuves** utilisées, un **score de risque** expliqué et un **projet de lettre**.
 
+## Démonstration vidéo
+
+[Voir la démo sous-titrée en anglais (58 s, MP4)](demo/VeriClaim-demo.mp4). Le portail affiche une indemnité de 1 550 € pour une collision couverte, puis transmet un dossier à un gestionnaire quand la date du devis manque.
+
 ## Résultats
 
 Le système a été figé, puis exécuté **une seule fois** sur des dossiers de test jamais utilisés pour les réglages.
