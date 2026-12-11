@@ -1,4 +1,4 @@
-.PHONY: setup fetch-models demo demo-offline test gen freeze-test verify-test traces eval review judge golden perturb injection guardrail-fpr ablate
+.PHONY: setup fetch-models demo demo-offline test gen freeze-test verify-test traces eval review judge golden perturb injection guardrail-fpr ablate optimize
 
 # Every model on: vision LLM + YOLO (vision extra), LightGBM prior (fraud extra), LLM extraction and arbiter.
 EXTRAS = --extra vision --extra fraud --extra selfhosted
@@ -44,6 +44,9 @@ guardrail-fpr:
 ablate:
 	uv run --locked $(if $(filter 1,$(ABLATION_LIVE)),$(EXTRAS)) python -m evals.ablation run \
 		$(if $(filter 1,$(ABLATION_LIVE)),--live) $(ABLATION_ARGS)
+
+optimize:
+	uv run --locked --extra selfhosted python -m evals.gepa_experiment $(GEPA_ARGS)
 
 gen:
 	uv run --locked python evals/generator/generate.py dev perturb

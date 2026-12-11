@@ -1,0 +1,1688 @@
+{
+  "experiment": "results/traces/gepa/run-pl__mpd_",
+  "seed": 8701,
+  "budget": "light",
+  "train_claims": 40,
+  "untouched_validation_claims": 20,
+  "stages": {
+    "estimate": {
+      "stage": "estimate",
+      "status": "retain_zero_shot",
+      "reflection_model": "openai/moonshotai/Kimi-K3.1-Pro",
+      "inference_model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "metric_call_budget": 416,
+      "metric_calls": 417,
+      "evaluated_candidates": 1,
+      "instruction_changed": false,
+      "regressed_checks": [],
+      "split_case_ids": {
+        "train": [
+          "CLM-7F214D61422B5D4634E2",
+          "CLM-E6D2564328A0E1360695",
+          "CLM-C9C35B717E24D2DA443A",
+          "CLM-662C0E622D3DDB152FE9",
+          "CLM-C76CC4153EA18644B97B",
+          "CLM-B76402E3DD99C1C1C8D8",
+          "CLM-AA6A694CD38227CF7AD1",
+          "CLM-EE9C296B0F9C4E8A127C",
+          "CLM-EDF22192D5620AE6161D",
+          "CLM-4B6467D976A8E188C5F7",
+          "CLM-0E597AC319A22EED04D3",
+          "CLM-735D1920EB4B84ACF1D9",
+          "CLM-B2A483657DA321BC5276",
+          "CLM-B75C7A803123725D1603",
+          "CLM-1DD87B5A6F3BFBBF4BB9",
+          "CLM-D93C80EBB320DC45B9FB",
+          "CLM-781509D7009DCB2A44A4",
+          "CLM-D46924BE775322CA4157",
+          "CLM-9478A3BC503E9F70D8B3",
+          "CLM-D74E1C2B32FF4430EEBE",
+          "CLM-33F995C2230038C60C5A",
+          "CLM-4A38B3CA3321B337C44D",
+          "CLM-CA290BEDD012F160F6DC",
+          "CLM-006C4F801A5F779268C8",
+          "CLM-234EE26FA8C8D6DD0B87",
+          "CLM-C8946A6039FC333D8C09",
+          "CLM-8AA004631F1B8D351F5D",
+          "CLM-7F2A97235EC6078716BD"
+        ],
+        "selection": [
+          "CLM-31ECE84A5C095B227D3A",
+          "CLM-66F4759B6268B4053AFF",
+          "CLM-E97DAF586D9B617C4267",
+          "CLM-2E5A2F5FB4689451FF7D",
+          "CLM-FE3081B4E8F30CF929D6",
+          "CLM-74BCFC92238EB5767BFE",
+          "CLM-4AEF416FD45896DBF655",
+          "CLM-C56D2B928C9812BCBE93",
+          "CLM-0C58C30AE080D66CC20C"
+        ],
+        "validation": [
+          "CLM-0B78F260A84EFD2A8CB1",
+          "CLM-2F30FCA812A0063D0E8E",
+          "CLM-2F3F9521B3623FE3B6D9",
+          "CLM-3F72ACD315F34A7DDDF2",
+          "CLM-46197187E7D018DBAD51",
+          "CLM-67C33653DCAEC5F59A9B",
+          "CLM-69C5B8938A566B56F2A0",
+          "CLM-6F4CC3BCCA2D18171537",
+          "CLM-7106EFB7A65B4A7019DC",
+          "CLM-7698B6568DFEFDDEB542",
+          "CLM-8180AA9AF3D10F2A94DB",
+          "CLM-87C3477FC0AFB56B204C",
+          "CLM-9D1F8988679DAFFCCC93",
+          "CLM-9F308C4D227CF600E94A",
+          "CLM-B96458F4DDDAB2BC4F4C",
+          "CLM-BC51DDAE2B6A5A060C7D",
+          "CLM-C422A7B3ACF24F86B456",
+          "CLM-EA8E8CF1C645DC9A2B16",
+          "CLM-F20A5D27863633C8186A"
+        ]
+      },
+      "selection_scores": [
+        1.0
+      ],
+      "outer_validation": {
+        "zero_shot": {
+          "score": 1.0,
+          "total": 19,
+          "exact": 19,
+          "checks_passed": {
+            "amount": 19,
+            "date": 19,
+            "parts": 19,
+            "grounding": 19
+          }
+        },
+        "optimized": {
+          "score": 1.0,
+          "total": 19,
+          "exact": 19,
+          "checks_passed": {
+            "amount": 19,
+            "date": 19,
+            "parts": 19,
+            "grounding": 19
+          }
+        },
+        "paired_cases": [
+          {
+            "zero_shot": {
+              "case_id": "CLM-0B78F260A84EFD2A8CB1",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-0B78F260A84EFD2A8CB1",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-2F30FCA812A0063D0E8E",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-2F30FCA812A0063D0E8E",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-2F3F9521B3623FE3B6D9",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-2F3F9521B3623FE3B6D9",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-3F72ACD315F34A7DDDF2",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-3F72ACD315F34A7DDDF2",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-46197187E7D018DBAD51",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-46197187E7D018DBAD51",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-67C33653DCAEC5F59A9B",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-67C33653DCAEC5F59A9B",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-69C5B8938A566B56F2A0",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-69C5B8938A566B56F2A0",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-6F4CC3BCCA2D18171537",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-6F4CC3BCCA2D18171537",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-7106EFB7A65B4A7019DC",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-7106EFB7A65B4A7019DC",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-7698B6568DFEFDDEB542",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-7698B6568DFEFDDEB542",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-8180AA9AF3D10F2A94DB",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-8180AA9AF3D10F2A94DB",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-87C3477FC0AFB56B204C",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-87C3477FC0AFB56B204C",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-9D1F8988679DAFFCCC93",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-9D1F8988679DAFFCCC93",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-9F308C4D227CF600E94A",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-9F308C4D227CF600E94A",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-B96458F4DDDAB2BC4F4C",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-B96458F4DDDAB2BC4F4C",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-BC51DDAE2B6A5A060C7D",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-BC51DDAE2B6A5A060C7D",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-C422A7B3ACF24F86B456",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-C422A7B3ACF24F86B456",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-EA8E8CF1C645DC9A2B16",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-EA8E8CF1C645DC9A2B16",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-F20A5D27863633C8186A",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-F20A5D27863633C8186A",
+              "score": 1.0,
+              "checks": {
+                "amount": true,
+                "date": true,
+                "parts": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          }
+        ]
+      },
+      "distinct_input_validation": {
+        "excluded_repeated_inputs": 0,
+        "zero_shot": {
+          "score": 1.0,
+          "total": 19,
+          "exact": 19,
+          "checks_passed": {
+            "amount": 19,
+            "date": 19,
+            "parts": 19,
+            "grounding": 19
+          }
+        },
+        "optimized": {
+          "score": 1.0,
+          "total": 19,
+          "exact": 19,
+          "checks_passed": {
+            "amount": 19,
+            "date": 19,
+            "parts": 19,
+            "grounding": 19
+          }
+        }
+      },
+      "release_decision": "retain_zero_shot"
+    },
+    "vision": {
+      "stage": "vision",
+      "status": "retain_zero_shot",
+      "reflection_model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "inference_model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "metric_call_budget": 416,
+      "metric_calls": 417,
+      "evaluated_candidates": 16,
+      "instruction_changed": true,
+      "regressed_checks": [],
+      "split_case_ids": {
+        "train": [
+          "CLM-7F214D61422B5D4634E2",
+          "CLM-E6D2564328A0E1360695",
+          "CLM-C9C35B717E24D2DA443A",
+          "CLM-C76CC4153EA18644B97B",
+          "CLM-B76402E3DD99C1C1C8D8",
+          "CLM-AA6A694CD38227CF7AD1",
+          "CLM-C1FBCCA837F45AB718DD",
+          "CLM-EDF22192D5620AE6161D",
+          "CLM-4B6467D976A8E188C5F7",
+          "CLM-B2A483657DA321BC5276",
+          "CLM-B75C7A803123725D1603",
+          "CLM-26424B26B2570988FA8A",
+          "CLM-1DD87B5A6F3BFBBF4BB9",
+          "CLM-781509D7009DCB2A44A4",
+          "CLM-D46924BE775322CA4157",
+          "CLM-9478A3BC503E9F70D8B3",
+          "CLM-D74E1C2B32FF4430EEBE",
+          "CLM-33F995C2230038C60C5A",
+          "CLM-CA290BEDD012F160F6DC",
+          "CLM-006C4F801A5F779268C8",
+          "CLM-8AA004631F1B8D351F5D",
+          "CLM-7F2A97235EC6078716BD"
+        ],
+        "selection": [
+          "CLM-31ECE84A5C095B227D3A",
+          "CLM-E97DAF586D9B617C4267",
+          "CLM-2E5A2F5FB4689451FF7D",
+          "CLM-1D538B66DC44EF066D51",
+          "CLM-FE3081B4E8F30CF929D6",
+          "CLM-74BCFC92238EB5767BFE",
+          "CLM-4AEF416FD45896DBF655",
+          "CLM-C56D2B928C9812BCBE93",
+          "CLM-0C58C30AE080D66CC20C"
+        ],
+        "validation": [
+          "CLM-0B78F260A84EFD2A8CB1",
+          "CLM-2F30FCA812A0063D0E8E",
+          "CLM-46197187E7D018DBAD51",
+          "CLM-67C33653DCAEC5F59A9B",
+          "CLM-69C5B8938A566B56F2A0",
+          "CLM-7106EFB7A65B4A7019DC",
+          "CLM-7698B6568DFEFDDEB542",
+          "CLM-87C3477FC0AFB56B204C",
+          "CLM-9D1F8988679DAFFCCC93",
+          "CLM-9F308C4D227CF600E94A",
+          "CLM-BC51DDAE2B6A5A060C7D",
+          "CLM-C422A7B3ACF24F86B456",
+          "CLM-EA8E8CF1C645DC9A2B16",
+          "CLM-F20A5D27863633C8186A",
+          "CLM-FBF3D2051EE549C94B15"
+        ]
+      },
+      "selection_scores": [
+        0.8148148148148148,
+        0.6666666666666666,
+        0.8148148148148148,
+        0.925925925925926,
+        0.8148148148148148,
+        0.7407407407407407,
+        0.925925925925926,
+        0.7777777777777778,
+        0.925925925925926,
+        0.8148148148148148,
+        0.8148148148148148,
+        0.8518518518518519,
+        0.6666666666666666,
+        0.8888888888888888,
+        0.8518518518518517,
+        0.8148148148148148
+      ],
+      "outer_validation": {
+        "zero_shot": {
+          "score": 0.888888888888889,
+          "total": 15,
+          "exact": 10,
+          "checks_passed": {
+            "part": 11,
+            "severity": 14,
+            "photo_flag": 15
+          }
+        },
+        "optimized": {
+          "score": 0.888888888888889,
+          "total": 15,
+          "exact": 10,
+          "checks_passed": {
+            "part": 11,
+            "severity": 14,
+            "photo_flag": 15
+          }
+        },
+        "paired_cases": [
+          {
+            "zero_shot": {
+              "case_id": "CLM-0B78F260A84EFD2A8CB1",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-0B78F260A84EFD2A8CB1",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-2F30FCA812A0063D0E8E",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-2F30FCA812A0063D0E8E",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-46197187E7D018DBAD51",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-46197187E7D018DBAD51",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-67C33653DCAEC5F59A9B",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-67C33653DCAEC5F59A9B",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": false,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: part. The labelled part is front_left_wing."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-69C5B8938A566B56F2A0",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-69C5B8938A566B56F2A0",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-7106EFB7A65B4A7019DC",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": false,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: part. The labelled part is front_right_door."
+            },
+            "optimized": {
+              "case_id": "CLM-7106EFB7A65B4A7019DC",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": false,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: part. The labelled part is front_right_door."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-7698B6568DFEFDDEB542",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": false,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: part. The labelled part is front_bumper."
+            },
+            "optimized": {
+              "case_id": "CLM-7698B6568DFEFDDEB542",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": false,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: part. The labelled part is front_bumper."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-87C3477FC0AFB56B204C",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-87C3477FC0AFB56B204C",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-9D1F8988679DAFFCCC93",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-9D1F8988679DAFFCCC93",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-9F308C4D227CF600E94A",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-9F308C4D227CF600E94A",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-BC51DDAE2B6A5A060C7D",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": true,
+                "severity": false,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: severity. The labelled severity is minor."
+            },
+            "optimized": {
+              "case_id": "CLM-BC51DDAE2B6A5A060C7D",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": true,
+                "severity": false,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: severity. The labelled severity is minor."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-C422A7B3ACF24F86B456",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": false,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: part. The labelled part is hood."
+            },
+            "optimized": {
+              "case_id": "CLM-C422A7B3ACF24F86B456",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-EA8E8CF1C645DC9A2B16",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-EA8E8CF1C645DC9A2B16",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-F20A5D27863633C8186A",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": false,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: part. The labelled part is side_window."
+            },
+            "optimized": {
+              "case_id": "CLM-F20A5D27863633C8186A",
+              "score": 0.6666666666666666,
+              "checks": {
+                "part": false,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": false,
+              "feedback": "Failed: part. The labelled part is side_window."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-FBF3D2051EE549C94B15",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-FBF3D2051EE549C94B15",
+              "score": 1.0,
+              "checks": {
+                "part": true,
+                "severity": true,
+                "photo_flag": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          }
+        ]
+      },
+      "distinct_input_validation": {
+        "excluded_repeated_inputs": 6,
+        "zero_shot": {
+          "score": 0.925925925925926,
+          "total": 9,
+          "exact": 7,
+          "checks_passed": {
+            "part": 7,
+            "severity": 9,
+            "photo_flag": 9
+          }
+        },
+        "optimized": {
+          "score": 0.8888888888888888,
+          "total": 9,
+          "exact": 6,
+          "checks_passed": {
+            "part": 6,
+            "severity": 9,
+            "photo_flag": 9
+          }
+        }
+      },
+      "release_decision": "retain_zero_shot"
+    },
+    "arbiter": {
+      "stage": "arbiter",
+      "status": "candidate",
+      "reflection_model": "openai/moonshotai/Kimi-K3.1-Pro",
+      "inference_model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "metric_call_budget": 416,
+      "metric_calls": 417,
+      "evaluated_candidates": 7,
+      "instruction_changed": true,
+      "regressed_checks": [],
+      "split_case_ids": {
+        "train": [
+          "CLM-7F214D61422B5D4634E2",
+          "CLM-E6D2564328A0E1360695",
+          "CLM-C9C35B717E24D2DA443A",
+          "CLM-662C0E622D3DDB152FE9",
+          "CLM-C76CC4153EA18644B97B",
+          "CLM-B76402E3DD99C1C1C8D8",
+          "CLM-AA6A694CD38227CF7AD1",
+          "CLM-EE9C296B0F9C4E8A127C",
+          "CLM-C1FBCCA837F45AB718DD",
+          "CLM-EDF22192D5620AE6161D",
+          "CLM-4B6467D976A8E188C5F7",
+          "CLM-0E597AC319A22EED04D3",
+          "CLM-B2A483657DA321BC5276",
+          "CLM-B75C7A803123725D1603",
+          "CLM-26424B26B2570988FA8A",
+          "CLM-1DD87B5A6F3BFBBF4BB9",
+          "CLM-781509D7009DCB2A44A4",
+          "CLM-D46924BE775322CA4157",
+          "CLM-9478A3BC503E9F70D8B3",
+          "CLM-D74E1C2B32FF4430EEBE",
+          "CLM-33F995C2230038C60C5A",
+          "CLM-4A38B3CA3321B337C44D",
+          "CLM-CA290BEDD012F160F6DC",
+          "CLM-006C4F801A5F779268C8",
+          "CLM-234EE26FA8C8D6DD0B87",
+          "CLM-C8946A6039FC333D8C09",
+          "CLM-8AA004631F1B8D351F5D",
+          "CLM-7F2A97235EC6078716BD"
+        ],
+        "selection": [
+          "CLM-31ECE84A5C095B227D3A",
+          "CLM-E97DAF586D9B617C4267",
+          "CLM-2E5A2F5FB4689451FF7D",
+          "CLM-1D538B66DC44EF066D51",
+          "CLM-FE3081B4E8F30CF929D6",
+          "CLM-74BCFC92238EB5767BFE",
+          "CLM-4AEF416FD45896DBF655",
+          "CLM-C56D2B928C9812BCBE93",
+          "CLM-0C58C30AE080D66CC20C"
+        ],
+        "validation": [
+          "CLM-0B78F260A84EFD2A8CB1",
+          "CLM-2F30FCA812A0063D0E8E",
+          "CLM-3F72ACD315F34A7DDDF2",
+          "CLM-46197187E7D018DBAD51",
+          "CLM-67C33653DCAEC5F59A9B",
+          "CLM-69C5B8938A566B56F2A0",
+          "CLM-6F4CC3BCCA2D18171537",
+          "CLM-7106EFB7A65B4A7019DC",
+          "CLM-7698B6568DFEFDDEB542",
+          "CLM-8180AA9AF3D10F2A94DB",
+          "CLM-87C3477FC0AFB56B204C",
+          "CLM-9D1F8988679DAFFCCC93",
+          "CLM-9F308C4D227CF600E94A",
+          "CLM-B96458F4DDDAB2BC4F4C",
+          "CLM-BC51DDAE2B6A5A060C7D",
+          "CLM-C422A7B3ACF24F86B456",
+          "CLM-EA8E8CF1C645DC9A2B16",
+          "CLM-F20A5D27863633C8186A",
+          "CLM-FBF3D2051EE549C94B15"
+        ]
+      },
+      "selection_scores": [
+        0.8888888888888888,
+        0.8888888888888888,
+        1.0,
+        0.8888888888888888,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "outer_validation": {
+        "zero_shot": {
+          "score": 0.8421052631578947,
+          "total": 19,
+          "exact": 16,
+          "checks_passed": {
+            "decision": 19,
+            "grounding": 16
+          }
+        },
+        "optimized": {
+          "score": 0.8947368421052632,
+          "total": 19,
+          "exact": 17,
+          "checks_passed": {
+            "decision": 19,
+            "grounding": 17
+          }
+        },
+        "paired_cases": [
+          {
+            "zero_shot": {
+              "case_id": "CLM-0B78F260A84EFD2A8CB1",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-0B78F260A84EFD2A8CB1",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-2F30FCA812A0063D0E8E",
+              "score": 0.0,
+              "checks": {
+                "decision": true,
+                "grounding": false
+              },
+              "exact": false,
+              "feedback": "Failed: grounding. The quote does not support the assertion for 'C-01'. An exclusion requires C-01 or C-02."
+            },
+            "optimized": {
+              "case_id": "CLM-2F30FCA812A0063D0E8E",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-3F72ACD315F34A7DDDF2",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-3F72ACD315F34A7DDDF2",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-46197187E7D018DBAD51",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-46197187E7D018DBAD51",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-67C33653DCAEC5F59A9B",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-67C33653DCAEC5F59A9B",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-69C5B8938A566B56F2A0",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-69C5B8938A566B56F2A0",
+              "score": 0.0,
+              "checks": {
+                "decision": true,
+                "grounding": false
+              },
+              "exact": false,
+              "feedback": "Failed: grounding. The quote does not support the assertion for 'ev-form-incident-type'. The quote does not support the assertion for 'ev-form-policy-coverage'."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-6F4CC3BCCA2D18171537",
+              "score": 0.0,
+              "checks": {
+                "decision": true,
+                "grounding": false
+              },
+              "exact": false,
+              "feedback": "Failed: grounding. The quote does not support the assertion for 'C-03'."
+            },
+            "optimized": {
+              "case_id": "CLM-6F4CC3BCCA2D18171537",
+              "score": 0.0,
+              "checks": {
+                "decision": true,
+                "grounding": false
+              },
+              "exact": false,
+              "feedback": "Failed: grounding. Quote does not appear in 'ev-image-1-damage'."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-7106EFB7A65B4A7019DC",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-7106EFB7A65B4A7019DC",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-7698B6568DFEFDDEB542",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-7698B6568DFEFDDEB542",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-8180AA9AF3D10F2A94DB",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-8180AA9AF3D10F2A94DB",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-87C3477FC0AFB56B204C",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-87C3477FC0AFB56B204C",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-9D1F8988679DAFFCCC93",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-9D1F8988679DAFFCCC93",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-9F308C4D227CF600E94A",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-9F308C4D227CF600E94A",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-B96458F4DDDAB2BC4F4C",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-B96458F4DDDAB2BC4F4C",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-BC51DDAE2B6A5A060C7D",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-BC51DDAE2B6A5A060C7D",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-C422A7B3ACF24F86B456",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-C422A7B3ACF24F86B456",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-EA8E8CF1C645DC9A2B16",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-EA8E8CF1C645DC9A2B16",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-F20A5D27863633C8186A",
+              "score": 0.0,
+              "checks": {
+                "decision": true,
+                "grounding": false
+              },
+              "exact": false,
+              "feedback": "Failed: grounding. The quote does not support the assertion for 'C-01'. The quote does not support the assertion for 'ev-form-incident-type'. The quote does not support the assertion for 'ev-form-policy-coverage'."
+            },
+            "optimized": {
+              "case_id": "CLM-F20A5D27863633C8186A",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          },
+          {
+            "zero_shot": {
+              "case_id": "CLM-FBF3D2051EE549C94B15",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            },
+            "optimized": {
+              "case_id": "CLM-FBF3D2051EE549C94B15",
+              "score": 1.0,
+              "checks": {
+                "decision": true,
+                "grounding": true
+              },
+              "exact": true,
+              "feedback": "All checks passed."
+            }
+          }
+        ]
+      },
+      "distinct_input_validation": {
+        "excluded_repeated_inputs": 0,
+        "zero_shot": {
+          "score": 0.8421052631578947,
+          "total": 19,
+          "exact": 16,
+          "checks_passed": {
+            "decision": 19,
+            "grounding": 16
+          }
+        },
+        "optimized": {
+          "score": 0.8947368421052632,
+          "total": 19,
+          "exact": 17,
+          "checks_passed": {
+            "decision": 19,
+            "grounding": 17
+          }
+        }
+      },
+      "golden_verification": {
+        "status": "blocked_by_golden",
+        "leakage_matches": 0,
+        "first_attempt_passes": 20,
+        "total": 22,
+        "failed": [],
+        "flaky": [
+          "CLM-GOLD-TOTAL",
+          "CLM-GOLD-PHOTO"
+        ],
+        "artifact_directory": "results/traces/gepa/run-pl__mpd_/arbiter-golden"
+      },
+      "release_decision": "retain_zero_shot"
+    }
+  },
+  "disposition": {
+    "completed": true,
+    "retained_configuration": "phase-8-config-freeze",
+    "promoted_programs": [],
+    "frozen_holdouts_evaluated": false
+  }
+}

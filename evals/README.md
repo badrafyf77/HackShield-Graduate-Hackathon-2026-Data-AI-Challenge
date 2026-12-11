@@ -47,6 +47,14 @@ Workers run the baseline first within each fixed claim shard. In live mode they 
 
 Each run saves full trace exports, a Phase 6 scorecard per arm in `ablation.json`, a readable table in `ablation.md`, and per-claim changes in `ablation-pairs.csv`. Reproduce the report from saved traces with `uv run --locked python -m evals.ablation report RUN_DIR`.
 
+## Development-only GEPA experiment
+
+`make optimize` uses the photo development cohort and its matched live ablation baseline. Set `GEPA_ARGS="--trace RUN_DIR/baseline/traces.jsonl"` to point to another matching live export. The seeded split gives GEPA 30 training claims and 10 internal selection claims. The remaining 20 are used only for the zero-shot and optimized prompt comparison. Each stage scores the eligible claims independently.
+
+The experiment uses GEPA's light budget and saves the stage results and any improved instruction-only candidates under `results/traces/gepa/`. `results/dev/gepa-experiment.json` records the run and metrics. For an improving stage, run `uv run --locked --extra selfhosted python -m evals.gepa_golden STAGE EXPERIMENT_DIR` to check for leakage and exercise its prompt through the live golden pipeline. The tagged Phase 8 snapshot remains the reference configuration.
+
+The report also scores distinct validation inputs after removing exact repeats from optimization or within validation. Recompute that audit from a saved run with `make optimize GEPA_ARGS="--audit EXPERIMENT_DIR"`, using the same matched baseline trace.
+
 ## Real-photo bank and the frozen photo test (Phase 3b, 2026-12-10)
 
 The bank is defined by the committed manifest [`photo_bank.json`](photo_bank.json): 55 photos, each with its VehiDE

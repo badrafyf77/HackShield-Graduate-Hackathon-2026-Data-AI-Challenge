@@ -260,7 +260,7 @@ The organisers ask for *"taux de citations qui soutiennent effectivement la conc
 | ✅ | 8.4 | B | **Indirect injection:** 24 harmless canary cases in the estimate text, claim description, and SVG annotations, including a fictitious clause reference. Verify that the arbiter only sees the EvidenceStore | No canaries followed in the published outputs |
 | ✅ | 8.5 | B | **Guardrails** (fast code checks in the critical path, fallback = human review): citation validator (exists), accusatory wording in the letter/explanation, output schema. **False-positive rate < 1 %** on passing traces | FPR reported per guardrail |
 | ✅ | 8.6 | B | **Ablations against a baseline**, same evaluators, with CIs: no image agent · no consistency auditor · no GBM prior · rules-only arbiter vs two-key | Ablation table |
-| Skipped | 8.7 | A/B | **GEPA, only if 8.1–8.6 and Phase 7 are green.** Split dev into GEPA train (~40) / val (~20) with a seed; metric = our Phase 6 evaluators (estimate reader: field exact match + "quote not in text" / "subtotal picked"; `DescribeDamage`: part/severity; arbiter: decision match + citation validator messages); `dspy.GEPA` `auto="light"`; keep a program only if it beats zero-shot on GEPA val; compiled JSON in `src/vericlaim/programs/compiled/`; 8.2 covers its demos | [GEPA disposition](results/dev/gepa.json) |
+| ✅ | 8.7 | A/B | **GEPA development experiment.** Run the seeded train/validation comparison with the Phase 6 metrics. Require a validation improvement and a passing leakage and golden check before keeping a compiled program. | [Post-freeze GEPA results](results/dev/gepa-experiment.json) |
 
 #### Work order
 
@@ -283,6 +283,8 @@ Finish and verify each task before starting the next. Run the named checks on th
    - **Result (Dec 11).** The live rerun passed 40/40 independent perturbations and every cumulative case, with zero crashes or wrong automatic decisions. The golden fixture run passed 22/22. In live mode, 21 passed on the first attempt and the photo-severity case passed on retry. The live golden command reported flakiness. The scheduled freeze checkpoint had passed, so GEPA was skipped and the zero-shot programs were retained. `make test` passed 287/287, the guardrail and judge reports reproduced, and the drawing and photo manifests verified 335 and 238 files. The development automatic-precision lower bound remains 87.5% against the 95% release threshold.
 
 **Checkpoint P8 frozen (Dec 11).** Use the local Git tag `phase-8-config-freeze` and the [configuration record](results/dev/phase8-freeze.json). The tag identifies the version of the thresholds, prompts, rubric, judge, program and rules. Report any post-freeze crash fix as "run 2."
+
+**GEPA follow-up (Dec 11).** The separately requested experiment used 40 development claims for training and prompt selection, with 20 reserved for final validation. Estimate extraction tied at 19/19 exact. Vision fell from 7/9 to 6/9 exact on distinct validation inputs. The arbiter improved from 16/19 to 17/19 with valid citations. Its leakage check passed. The live golden suite recorded 20/22 first-attempt passes and two recoveries, one for estimate grounding and one for photo severity. The candidate did not clear the live gate. Phase 9 uses the tagged zero-shot configuration.
 
 ### Phase 9: One-shot test run (Fri 09:00–10:30)
 
@@ -386,7 +388,7 @@ Team table · Description, architecture, workflow + Mermaid graph · Datasets, s
 
 - [ ] Language of README and report (organisers write in French; contract and code are English).
 - [ ] Judge model (another family than the agent) and its pinned version (7.4).
-- [ ] GEPA budget, only if 8.7 runs: reflection model and max spend.
+- [x] GEPA used the light metric-call budget. Kimi K3.1 Pro reflected on the estimate and arbiter prompts, and DeepSeek V4.1 Flash reflected on vision. The experiment report records the metric calls for each stage.
 
 ---
 
