@@ -171,7 +171,7 @@ Tous les chiffres : [tableaux](results/figures/tables.md), [rapport de test](res
 ## Données et confidentialité
 
 - Les dossiers sont synthétiques. Aucune donnée personnelle ni aucun secret dans le dépôt.
-- Les photos viennent de [VehiDE](data/vehide/README.md) (licence Apache 2.0 d'après sa page). Elles peuvent montrer des plaques : elles restent locales.
+- Les photos viennent de [VehiDE](data/vehide/README.md) (licence Apache 2.0 d'après sa page). Le dépôt en contient 17, de développement, sans plaque ni personne visible. Les photos de test restent locales.
 
 ## Structure
 
