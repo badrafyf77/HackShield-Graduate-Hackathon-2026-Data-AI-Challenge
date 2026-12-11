@@ -1,0 +1,69 @@
+claim_id,image,source_id,zone,severity,assessed,llm_parts,llm_zone_hit,llm_zone_exact,llm_severity,yolo_severity
+CLM-346F5E94F2B24178315A,image-1.jpg,vehide-val-02012020_135936image322755,side_window,moderate,True,front_left_door side_window,True,False,moderate,moderate
+CLM-44E907421AA8D2E9C5E0,image-1.jpg,vehide-val-02012020_155819image242803,front_left_wing,moderate,True,front_left_wing front_left_door,True,False,moderate,moderate
+CLM-D805E5A6F22F3C366A3E,image-1.jpg,vehide-val-17012020_091601image108845,front_bumper,moderate,True,front_bumper,True,True,minor,none
+CLM-D805E5A6F22F3C366A3E,image-2.jpg,vehide-val-13012020_081029image940553,front_bumper,moderate,True,front_bumper,True,True,minor,minor
+CLM-537AF73D0CA691E6DC9A,image-1.jpg,vehide-val-24102020_085209image49908,front_bumper,moderate,True,front_bumper,True,True,moderate,moderate
+CLM-537AF73D0CA691E6DC9A,image-2.jpg,vehide-val-20012020_094119image264706,front_bumper,moderate,True,front_bumper,True,True,minor,moderate
+CLM-75676D4C6878882DCD8A,image-1.jpg,vehide-val-16012020_143809image265847,front_left_door,moderate,True,front_left_door front_left_wing,True,False,moderate,none
+CLM-4A5038869F9FF592F32D,image-1.jpg,vehide-val-21012020_104903image172712,front_left_wing,moderate,True,front_bumper,False,False,moderate,moderate
+CLM-7B5523C136B49B1ED31C,image-1.jpg,vehide-val-10012020_110123image186584,rear_bumper,minor,True,rear_bumper,True,True,minor,minor
+CLM-7B5523C136B49B1ED31C,image-2.jpg,vehide-val-09102020_163337image393663,rear_bumper,minor,True,rear_bumper,True,True,moderate,minor
+CLM-AA436CB710FD93387467,image-1.jpg,vehide-val-08012020_084520image391147,hood,moderate,True,hood,True,True,moderate,minor
+CLM-C3A7827EDBA2E7BD8344,image-1.jpg,vehide-val-16012020_143809image265847,front_left_door,moderate,True,front_left_door,True,True,moderate,none
+CLM-1FF780392593B23BFCFA,image-1.jpg,vehide-val-20012020_150402image728999,front_left_wing,moderate,True,front_bumper front_left_wing headlight,True,False,major,minor
+CLM-C04C6F9DC53F12E8A51A,image-1.jpg,vehide-val-20012020_150402image728999,front_left_wing,moderate,True,front_bumper front_right_wing headlight,False,False,major,minor
+CLM-DAF22EF86EA6D041153C,image-1.jpg,vehide-val-16012020_143809image265847,front_left_door,moderate,True,front_left_door,True,True,moderate,none
+CLM-EEC299C72F6AB9E37905,image-1.jpg,vehide-val-02012020_155819image242803,front_left_wing,moderate,True,front_left_wing,True,True,moderate,moderate
+CLM-F70A06B7CE02985ABB53,image-1.jpg,vehide-val-21012020_104903image172712,front_left_wing,moderate,True,front_left_wing,True,True,moderate,moderate
+CLM-774AF834B714A95D3FFD,image-1.jpg,vehide-val-31012020_134335image662324,rear_bumper,moderate,True,rear_bumper,True,True,moderate,moderate
+CLM-28AB3618B8374B2F9274,image-1.jpg,vehide-val-02012020_135936image322755,side_window,moderate,True,front_left_door side_window,True,False,moderate,moderate
+CLM-19FC1E7F0E75ED2A8E75,image-1.jpg,vehide-val-16072020_151823image663427,rear_bumper,moderate,True,rear_bumper,True,True,major,moderate
+CLM-D6B225D3F6CA3D9EA3C3,image-1.jpg,vehide-val-02012020_135936image322755,side_window,moderate,True,front_left_door,False,False,moderate,moderate
+CLM-1E6A04DB8FC477B02A54,image-1.jpg,vehide-val-08012020_143206image725957,front_bumper,moderate,True,front_bumper,True,True,major,moderate
+CLM-1E6A04DB8FC477B02A54,image-2.jpg,vehide-val-03012020_092545image181685,front_bumper,moderate,True,front_bumper,True,True,moderate,moderate
+CLM-3D30B648D3D385439370,image-1.jpg,vehide-val-08012020_101943image449961,front_right_door,moderate,True,front_left_door rear_left_door,False,False,moderate,moderate
+CLM-4676351ACC14CEA81CC6,image-1.jpg,vehide-val-02012020_155819image242803,front_left_wing,moderate,True,front_left_wing front_left_door,True,False,moderate,moderate
+CLM-C7B415EBFF60E8D4AEDF,image-1.jpg,vehide-val-08012020_101943image449961,front_right_door,moderate,True,front_left_door rear_left_door,False,False,moderate,moderate
+CLM-AE430D632E602E2B0ECE,image-1.jpg,vehide-val-20012020_150402image728999,front_left_wing,moderate,True,front_bumper front_left_wing headlight,True,False,major,minor
+CLM-6CD30171DC99A59AD446,image-1.jpg,vehide-val-08012020_101943image449961,front_right_door,moderate,True,front_left_door rear_left_door,False,False,moderate,moderate
+CLM-FCFD810FC3D01FD2F3E8,image-1.jpg,vehide-val-30112020_115449image662246,front_bumper,moderate,True,front_bumper,True,True,moderate,minor
+CLM-FCFD810FC3D01FD2F3E8,image-2.jpg,vehide-val-13012020_092915image913032,front_bumper,moderate,True,rear_bumper,False,False,moderate,moderate
+CLM-D101D5DFB2702E43EFAC,image-1.jpg,vehide-val-30012020_141014image596212,front_bumper,moderate,True,front_bumper hood headlight,True,False,major,major
+CLM-D101D5DFB2702E43EFAC,image-2.jpg,vehide-val-13012020_163720image415857,front_bumper,moderate,True,rear_bumper,False,False,moderate,major
+CLM-C96215C165DADCCFD9A6,image-1.jpg,vehide-val-06022020_102526image39353,rear_bumper,moderate,True,rear_bumper,True,True,moderate,moderate
+CLM-4FEBC10551860F7E0627,image-1.jpg,vehide-val-21012020_104903image172712,front_left_wing,moderate,True,front_left_wing,True,True,moderate,moderate
+CLM-1367F0F1F166CADEAE82,image-1.jpg,vehide-val-20012020_104750image78991,front_bumper,moderate,True,front_bumper front_left_wing,True,False,major,moderate
+CLM-1367F0F1F166CADEAE82,image-2.jpg,vehide-val-20012020_152249image343559,front_bumper,moderate,True,front_bumper,True,True,moderate,moderate
+CLM-620F2E7567E8451358CA,image-1.jpg,vehide-val-17012020_094716image358010,hood,moderate,True,hood,True,True,moderate,moderate
+CLM-C6513818DAC31FDC77FF,image-1.jpg,vehide-val-10012020_110123image186584,rear_bumper,minor,True,rear_bumper,True,True,moderate,minor
+CLM-82ED0E3B9EEE753ED591,image-1.jpg,vehide-val-16072020_151823image663427,rear_bumper,moderate,True,rear_bumper,True,True,major,moderate
+CLM-342398275EEEED932C18,image-1.jpg,vehide-val-13012020_081029image940553,front_bumper,moderate,True,front_bumper,True,True,moderate,minor
+CLM-342398275EEEED932C18,image-2.jpg,vehide-val-30012020_141014image596212,front_bumper,moderate,True,front_bumper hood headlight,True,False,major,major
+CLM-77227515FACE6B9B181D,image-1.jpg,vehide-val-20012020_152249image343559,front_bumper,moderate,True,front_bumper,True,True,moderate,moderate
+CLM-77227515FACE6B9B181D,image-2.jpg,vehide-val-13012020_163720image415857,front_bumper,moderate,True,front_bumper,True,True,moderate,major
+CLM-6ABB3D20CAD84F2F9009,image-1.jpg,vehide-val-06022020_102526image39353,rear_bumper,moderate,True,front_bumper,False,False,moderate,moderate
+CLM-E0E2B6B883CE4AF4BF0F,image-1.jpg,vehide-val-31012020_134335image662324,rear_bumper,moderate,True,rear_bumper,True,True,moderate,moderate
+CLM-CFF28F76F3006E9E7E18,image-1.jpg,vehide-val-17012020_094716image358010,hood,moderate,True,hood front_bumper,True,False,moderate,moderate
+CLM-7955D3D09720D1FBF9CF,image-1.jpg,vehide-val-31012020_134335image662324,rear_bumper,moderate,True,rear_bumper,True,True,moderate,moderate
+CLM-80706C66D5D40731DD57,image-1.jpg,vehide-val-16072020_151823image663427,rear_bumper,moderate,True,rear_bumper,True,True,major,moderate
+CLM-EF5127F65F86A40BAE0F,image-1.jpg,vehide-val-20012020_094119image264706,front_bumper,moderate,True,front_bumper,True,True,minor,moderate
+CLM-EF5127F65F86A40BAE0F,image-2.jpg,vehide-val-20012020_104750image78991,front_bumper,moderate,True,rear_bumper,False,False,major,moderate
+CLM-122E06017CB2E5A85564,image-1.jpg,vehide-val-06022020_102526image39353,rear_bumper,moderate,True,rear_bumper,True,True,major,moderate
+CLM-B594C6FD79F4685E6FEA,image-1.jpg,vehide-val-03012020_092545image181685,front_bumper,moderate,True,front_bumper,True,True,moderate,moderate
+CLM-B594C6FD79F4685E6FEA,image-2.jpg,vehide-val-13012020_092915image913032,front_bumper,moderate,True,front_bumper,True,True,moderate,moderate
+CLM-190AF8C50A0985683F3B,image-1.jpg,vehide-val-08012020_143206image725957,front_bumper,moderate,True,front_bumper,True,True,major,moderate
+CLM-190AF8C50A0985683F3B,image-2.jpg,vehide-val-30112020_115449image662246,front_bumper,moderate,True,front_bumper,True,True,moderate,minor
+CLM-2040064971B98D3177B8,image-1.jpg,vehide-val-17012020_091601image108845,front_bumper,moderate,True,front_bumper,True,True,moderate,none
+CLM-2040064971B98D3177B8,image-2.jpg,vehide-val-24102020_085209image49908,front_bumper,moderate,True,front_bumper headlight,True,False,moderate,moderate
+CLM-129CB83235B1B3498BD3,image-1.jpg,vehide-val-09102020_163337image393663,rear_bumper,minor,True,rear_bumper trunk,True,False,moderate,minor
+CLM-758B24BCB966FD34CD7D,image-1.jpg,vehide-val-13012020_092915image913032,front_bumper,moderate,True,front_bumper,True,True,moderate,moderate
+CLM-758B24BCB966FD34CD7D,image-2.jpg,vehide-val-13012020_163720image415857,front_bumper,moderate,True,rear_bumper,False,False,moderate,major
+CLM-B59AA4D519AA3B4F5AE7,image-1.jpg,vehide-val-08012020_084520image391147,hood,moderate,True,hood,True,True,moderate,minor
+CLM-BE07A0238928F98AE2D1,image-1.jpg,vehide-val-08012020_084520image391147,hood,moderate,False,,False,False,,
+CLM-767B2E74259317FF7464,image-1.jpg,vehide-val-30012020_141014image596212,front_bumper,moderate,True,front_bumper hood front_left_wing,True,False,major,major
+CLM-767B2E74259317FF7464,image-2.jpg,vehide-val-20012020_104750image78991,front_bumper,moderate,True,rear_bumper trunk taillight,False,False,major,moderate
+CLM-310F9F93E190EAF2E6E2,image-1.jpg,vehide-val-17012020_094716image358010,hood,moderate,True,hood front_bumper,True,False,moderate,moderate
+CLM-12AD21ABA941B0932826,image-1.jpg,vehide-val-14012020_093712image37162,rear_window,moderate,True,rear_window trunk,True,False,major,major
+CLM-DF652E5F95120B7A39C6,image-1.jpg,vehide-val-12102020_100954image849774,front_bumper,minor,True,front_bumper,True,True,minor,minor
+CLM-DF652E5F95120B7A39C6,image-2.jpg,vehide-val-8951_8_36_25_0210AE3A,front_bumper,minor,True,front_bumper,True,True,minor,minor

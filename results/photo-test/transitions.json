@@ -1,0 +1,128 @@
+{
+  "claims": 95,
+  "failed": 62,
+  "passed_scored_checks": 33,
+  "unscorable": 0,
+  "matrix": {
+    "start": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 0,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "intake": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 0,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "classify": {
+      "intake": 0,
+      "classify": 0,
+      "document": 1,
+      "image": 6,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "document": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 45,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "image": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 0,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "contract": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 0,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "consistency": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 0,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "fraud": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 0,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 10,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "arbitrate": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 0,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    },
+    "router": {
+      "intake": 0,
+      "classify": 0,
+      "document": 0,
+      "image": 0,
+      "contract": 0,
+      "consistency": 0,
+      "fraud": 0,
+      "arbitrate": 0,
+      "router": 0,
+      "end_to_end": 0
+    }
+  }
+}

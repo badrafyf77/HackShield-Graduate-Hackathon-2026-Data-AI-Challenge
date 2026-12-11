@@ -1,0 +1,30 @@
+{
+  "split": "test",
+  "run": "run-wv19q65o",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "prompt_version": "9a7d1f919789",
+  "claims": 126,
+  "raw_pass_rate": 0.6507936507936508,
+  "correction": "Rogan\u2013Gladen",
+  "corrected_support_rate": 0.6224796224796226,
+  "ci95": [
+    0.5165285821535821,
+    0.708307758307758
+  ],
+  "sensitivity": 1.0,
+  "specificity": 0.925,
+  "valid_resamples": 1000,
+  "resamples": 1000,
+  "seed": 7107,
+  "coverage": {
+    "input_claims": 135,
+    "excluded_invalid_intake": 9,
+    "eligible_without_citations": 8
+  },
+  "holdout": {
+    "pairs": 54,
+    "stability_pairs": 10,
+    "flips": [],
+    "incomplete": []
+  }
+}

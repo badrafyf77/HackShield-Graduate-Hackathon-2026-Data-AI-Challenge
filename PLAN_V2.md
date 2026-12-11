@@ -9,7 +9,7 @@
 
 ## 0. Status
 
-**Phases 1, 2, 3, 3b, 4 and 5: done** (3.10 optional, not done). Latest handover: `evals/analysis/HANDOVER_PHASE5.md`. Phase 3b closed on its cut line: 55 photos (17 dev, 38 test), 52 of 95 test claims photo-backed, frozen as `evals/splits/photo-test.sha256` (see `evals/README.md`).
+**Phases 1 to 9: done** (3.10 optional, not done). Latest handover: `evals/analysis/HANDOVER_PHASE5.md`. Phase 3b closed on its cut line: 55 photos (17 dev, 38 test), 52 of 95 test claims photo-backed, frozen as `evals/splits/photo-test.sha256` (see `evals/README.md`).
 
 | Area | State |
 |---|---|
@@ -28,7 +28,7 @@
 
 **LLM now:** DeepSeek V4.1 Flash on a self-hosted Modal endpoint (`LLM_API_BASE`, thinking off, `--extra selfhosted`); official cases 4/4.
 
-**Next:** Phase 6, evaluators for the generalization modes in `evals/analysis/taxonomy.md` (Phase 5 done). From Phase 3 on, evaluation follows the book method described in §4 ("How evaluation works").
+**Next:** Phase 10 (demo app, README, report figures), then Phases 11 and 12. Test results: `results/phase9.md`.
 
 ---
 
@@ -291,11 +291,13 @@ Finish and verify each task before starting the next. Run the named checks on th
 Runner: `python -m evals.phase9 {test,photo-test}`. **Rerun rule, fixed before the run:** run 1 is reported as it is. Only if a claim hit a connection error is the whole split rerun as "run 2", and both are reported. The harness unlock (`--phase9` flags, split names in `evals/judges/run.py`) changes no prompt, threshold, rule or rubric.
 
 - [ ] Clean clone, `make setup fetch-models`, `make verify-test`, record the commit hash.
-- [ ] `make eval SPLIT=test`, `make eval SPLIT=photo-test` and `make judge` on both, **once**. Commit `results/test/` and `results/photo-test/` as is.
-- [ ] **Drawing vs photo table:** the same claims, decision accuracy and automatic-route precision with CI on each; every claim that flips between the two is read and explained.
-- [ ] Ablations on test. `make eval SPLIT=perturb`. `make golden`.
-- [ ] **Read test traces, without tuning:** about 30 claims, 50 % failed / 30 % uncertain (the two arbiter keys disagree) / 20 % random. What we find goes into the report as a limitation, never into a silent fix.
-- [ ] Any crash fix after this → re-run reported as **run 2**, both kept.
+- [x] `make eval SPLIT=test`, `make eval SPLIT=photo-test` and `make judge` on both, **once**. Commit `results/test/` and `results/photo-test/` as is.
+- [x] **Drawing vs photo table:** the same claims, decision accuracy and automatic-route precision with CI on each; every claim that flips between the two is read and explained.
+- [x] Ablations on test. `make eval SPLIT=perturb`. `make golden`.
+- [x] **Read test traces, without tuning:** about 30 claims, 50 % failed / 30 % uncertain (the two arbiter keys disagree) / 20 % random. What we find goes into the report as a limitation, never into a silent fix.
+- [x] Any crash fix after this → re-run reported as **run 2**, both kept.
+
+**P9 reached (Dec 11):** test **127/135**, photo-test **84/95**, **no wrong automatic decision** (0 of 96), no rerun. Details: `results/phase9.md`. Open: the fresh-clone check, moved to Phase 11.
 
 ### Phase 10: Demo and docs (Fri 10:30–16:00)
 

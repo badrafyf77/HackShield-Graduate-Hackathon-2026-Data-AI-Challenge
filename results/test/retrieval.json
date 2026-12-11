@@ -1,0 +1,2413 @@
+{
+  "k_per_facet": 1,
+  "claims": 135,
+  "eligible_claims": 118,
+  "eligible_without_contract_stage": 0,
+  "hit_rate_at_k": 1,
+  "recall_at_k": 1.0,
+  "mrr": 1.0,
+  "per_claim": [
+    {
+      "claim_id": "CLM-020A533C4CCD3D0F3F41",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-08C2623335298E9945C5",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-0F32EF36D180DE78DEC5",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-122E06017CB2E5A85564",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-129CB83235B1B3498BD3",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-12AD21ABA941B0932826",
+      "required": [],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-1367F0F1F166CADEAE82",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-14E9652B295AA95EED8C",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-183F64D0CF64FEE04A11",
+      "required": [],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-190AF8C50A0985683F3B",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-19FC1E7F0E75ED2A8E75",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-1CB9C5144FCDB34055BC",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-1E6A04DB8FC477B02A54",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-1F2C1B26CEDC90168548",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-1FF780392593B23BFCFA",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-2040064971B98D3177B8",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-21FD1C5DE4707F799B21",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-22085F7AD715943FD283",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-23299F99926CD7E1A2BF",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-24064DE6159EDCA759B6",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-28AB3618B8374B2F9274",
+      "required": [],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-2D1461B82E129C1A9900",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-2DDDEB52E9E8E81DCC15",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-310F9F93E190EAF2E6E2",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-33310D34683CB8642999",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-342398275EEEED932C18",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-346F5E94F2B24178315A",
+      "required": [],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-3BF6CC2C4AF0256C575E",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-3D30B648D3D385439370",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-3D39B6B75FF32293CDD8",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-3ED259410176AAA527AC",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-3F870D0E417579A3A776",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-41A18EB3B61AFE18DCDF",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-44E907421AA8D2E9C5E0",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-458C77BFE171CDA8BD89",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-462B7239E0E9F448E214",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-4676351ACC14CEA81CC6",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-47B0E444C840AAA123BE",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-4A5038869F9FF592F32D",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-4AD11F71E2AF47DD0548",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-4F508F05D28F67BF4E11",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-4FEBC10551860F7E0627",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-51A684CFDAAA7BF48FCD",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-537AF73D0CA691E6DC9A",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-546A262AC656A879DEB5",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-54807B41EB13D743D25F",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-54C3C3F699B1CF703B34",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-5C66804632A92A49710B",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-5E8FEC62187C0C53798C",
+      "required": [],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-620F2E7567E8451358CA",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-6290B00E88D5B7B617E1",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-648DA052B470C9376B3E",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-64B214FAC3D3B94DA907",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-678A9D362570EB8B9B72",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-69ED24C4B529C78A2D54",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-6AAD42F5054DD667282A",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-6ABB3D20CAD84F2F9009",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-6CD30171DC99A59AD446",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-6D470E40DE5BC980F9E5",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-7115C126ACFCFCFE3C84",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-713603A769104B6BD245",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-713B0098D013E948E50E",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-75676D4C6878882DCD8A",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-758B24BCB966FD34CD7D",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-767B2E74259317FF7464",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-76B8623EDC4797C14090",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-77227515FACE6B9B181D",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-774AF834B714A95D3FFD",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-7955D3D09720D1FBF9CF",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-7B5523C136B49B1ED31C",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-80706C66D5D40731DD57",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-81F6E0945236C3F96258",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-82ED0E3B9EEE753ED591",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-8691BA0905E83B66BD06",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-86BBDA5447C27A29F17F",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-86EF98CD00823248DD09",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-896446233BAE12CCE5F7",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-8DDE5565BF2D771CE935",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-8E3143186C6A757AE068",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-8E32C3A2AB104CDE5ED7",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-90E8B8B4DB7996B3BD56",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-A13870BEE6663AA63C4D",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-A2DFD5D03D8BB758D2B3",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-A502DB21F1FBEFB54460",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-A7FA2015C77D468D02FA",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-A9469F60354AE45F5479",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-AA436CB710FD93387467",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-AE430D632E602E2B0ECE",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-AE7BB4F4292235F53F4C",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-AEA33BC465F6A015E9E2",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-B594C6FD79F4685E6FEA",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-B59AA4D519AA3B4F5AE7",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-BB69C8515022DA1D1ABE",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-BE07A0238928F98AE2D1",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-BF543D17781DA2EE5E86",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-C04C6F9DC53F12E8A51A",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-C339FDB805A2D998DF4C",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-C3A7827EDBA2E7BD8344",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-C450113E7AC48DE4F26F",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-C6513818DAC31FDC77FF",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-C7B415EBFF60E8D4AEDF",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-C96215C165DADCCFD9A6",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-CA19342BE04BBB1F23C1",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-CB2F232532605B7176BA",
+      "required": [],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-CB76BCB90B396AF6C757",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-CD0D25535AD3BC5C024E",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-CFF28F76F3006E9E7E18",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-D101D5DFB2702E43EFAC",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-D14C25B05654633A13EA",
+      "required": [],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-D4F7878213A86DBF2E64",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-D6B225D3F6CA3D9EA3C3",
+      "required": [],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-D7943DB49D522A663DBB",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-D805E5A6F22F3C366A3E",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-DA80B777B5679872A367",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-DAF22EF86EA6D041153C",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-DF652E5F95120B7A39C6",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E07C624BEF387476F53C",
+      "required": [
+        "C-01"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E0AF56EDFC573BDEF350",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E0E2B6B883CE4AF4BF0F",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E269E1E5D3BAFF4E3F4C",
+      "required": [
+        "C-02"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E2D61D10E5B34D78B1D9",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E4F63C22CA7F8F0E453A",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E6E7B61A7B0539252C5B",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E8CA75DA7C2060551405",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-E8EFC2F9B3F9F2CA4346",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-EC2E1D1511CFC0D4596F",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-EC87D8636862CD042EE6",
+      "required": [],
+      "best_rank_by_clause": {},
+      "missing_at_k": [],
+      "contract_stage_present": false,
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "reciprocal_rank": null
+    },
+    {
+      "claim_id": "CLM-ECE0A13B602C8734FDFE",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-EE203FE8377F4187E818",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-EEC299C72F6AB9E37905",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-EF5127F65F86A40BAE0F",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-F6C039C40DB4EC50EBE5",
+      "required": [
+        "C-01",
+        "C-04"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-F70A06B7CE02985ABB53",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-FCFD810FC3D01FD2F3E8",
+      "required": [
+        "C-01",
+        "C-05"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "claim_id": "CLM-FFF8BB7765C019F95A10",
+      "required": [
+        "C-03"
+      ],
+      "best_rank_by_clause": {
+        "C-01": 1,
+        "C-02": 1,
+        "C-03": 1,
+        "C-04": 1,
+        "C-05": 1
+      },
+      "missing_at_k": [],
+      "contract_stage_present": true,
+      "hit_at_k": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    }
+  ]
+}
