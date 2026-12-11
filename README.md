@@ -10,9 +10,10 @@ Prototype de l'équipe **Neural Nexus** pour le HackShield Graduate Hackathon 20
 - une **orientation** : automatique, revue humaine ou revue fraude ;
 - les **preuves** utilisées, un **score de risque** expliqué et un **projet de lettre**.
 
-## Démonstration vidéo
+## Livrables HackShield
 
-[Voir la démo sous-titrée en anglais (58 s, MP4)](demo/VeriClaim-demo.mp4). Le portail affiche une indemnité de 1 550 € pour une collision couverte, puis transmet un dossier à un gestionnaire quand la date du devis manque.
+- [Télécharger le rapport final (PDF, 11 pages)](https://github.com/badrafyf77/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/releases/download/hackshield-submission/VeriClaim.pdf). Architecture, protocole de test, résultats et limites.
+- [Voir la démo sous-titrée en anglais (MP4, 58 s)](demo/VeriClaim-demo.mp4). Une collision couverte à 1 550 € et un dossier transmis à un gestionnaire faute de date sur le devis.
 
 ## Résultats
 
@@ -179,12 +180,12 @@ Tous les chiffres : [tableaux](results/figures/tables.md), [rapport de test](res
 
 ## Données et confidentialité
 
-- Les dossiers de démonstration sont synthétiques. Le fichier `.env`, les contacts de l’équipe et le PDF de rendu restent locaux.
+- Les dossiers de démonstration sont synthétiques. Le fichier `.env` et le fichier source des coordonnées de l’équipe restent locaux.
 - Les images VehiDE et les données brutes de fraude restent locales. Le dépôt fournit les cas synthétiques, une image de démonstration générée, les manifestes, les scripts et les résultats agrégés. Le poids YOLO se télécharge via `make fetch-models`. Voir [sources et reconstruction](DATASETS.md).
 
 ## Rapport de rendu
 
-Le PDF se remet séparément. La [source LaTeX](report/VeriClaim.tex) est reproductible depuis le dossier `report/` avec `tectonic -X compile VeriClaim.tex`. Les coordonnées de l’équipe se chargent depuis un fichier local ignoré par Git.
+Le PDF final est joint à la [version GitHub du rendu](https://github.com/badrafyf77/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/releases/tag/hackshield-submission). La [source LaTeX](report/VeriClaim.tex) se compile depuis le dossier `report/` avec `tectonic -X compile VeriClaim.tex`. Les coordonnées de l’équipe se chargent depuis un fichier local ignoré par Git.
 
 ## Structure
 
