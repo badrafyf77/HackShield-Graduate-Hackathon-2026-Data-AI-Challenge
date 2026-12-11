@@ -96,8 +96,9 @@ def main() -> None:
     parser.add_argument("--validation", type=Path, required=True)
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--phase9", action="store_true", help="Measure a frozen split after its one-shot run.")
     args = parser.parse_args()
-    if args.split in {"test", "photo-test"}:
+    if args.split in {"test", "photo-test"} and not args.phase9:
         parser.error("The pipeline holdouts are reserved for Phase 9.")
     try:
         predictions = json.loads(args.predictions.read_text(encoding="utf-8"))

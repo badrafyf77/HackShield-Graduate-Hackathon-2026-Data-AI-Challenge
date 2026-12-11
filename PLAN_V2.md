@@ -288,6 +288,8 @@ Finish and verify each task before starting the next. Run the named checks on th
 
 ### Phase 9: One-shot test run (Fri 09:00–10:30)
 
+Runner: `python -m evals.phase9 {test,photo-test}`. **Rerun rule, fixed before the run:** run 1 is reported as it is. Only if a claim hit a connection error is the whole split rerun as "run 2", and both are reported. The harness unlock (`--phase9` flags, split names in `evals/judges/run.py`) changes no prompt, threshold, rule or rubric.
+
 - [ ] Clean clone, `make setup fetch-models`, `make verify-test`, record the commit hash.
 - [ ] `make eval SPLIT=test`, `make eval SPLIT=photo-test` and `make judge` on both, **once**. Commit `results/test/` and `results/photo-test/` as is.
 - [ ] **Drawing vs photo table:** the same claims, decision accuracy and automatic-route precision with CI on each; every claim that flips between the two is read and explained.

@@ -182,11 +182,12 @@ def main() -> None:
     parser.add_argument("--run", type=Path, help="Use this run directory instead of the newest completed export.")
     parser.add_argument("--runs", type=Path, default=RUNS, help="Parent directory containing splits' trace runs.")
     parser.add_argument("--out", type=Path, help="Output path. Defaults to results/<split>.")
+    parser.add_argument("--phase9", action="store_true", help="Score the recorded one-shot run of a frozen split.")
     args = parser.parse_args()
     split = Path(args.split)
     if not split.parts or split.is_absolute() or ".." in split.parts:
         parser.error("Use a split name relative to the traces directory.")
-    if split.parts[0] in {"test", "photo-test"}:
+    if split.parts[0] in {"test", "photo-test"} and not args.phase9:
         parser.error("The frozen test splits are reserved for Phase 9.")
     run = args.run or _latest_export(args.runs / split)
     if run is None or not (run / "traces.jsonl").is_file():
@@ -196,7 +197,7 @@ def main() -> None:
     out = args.out or args.runs.parent / split
     metrics = write_report(run / "traces.jsonl", out, context, comparisons)
     split_dir = ROOT / "evals" / "splits" / split
-    if split.parts[0] == "photo" and (split_dir / "labels.json").is_file():
+    if split.parts[0] in {"photo", "photo-test"} and (split_dir / "labels.json").is_file():
         photos = vision_metrics.rows(run, split_dir)
         vision_metrics.write_report(photos, run, split_dir, out)
     print(f"Phase 6 report: {metrics['claims']} claims in {metrics['run']}")

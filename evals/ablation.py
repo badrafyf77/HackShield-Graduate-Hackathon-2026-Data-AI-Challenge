@@ -28,6 +28,7 @@ VARIANTS = {
     "rules_only": "Use the same decision rules and publication guardrails without the arbiter model.",
 }
 DEV_SPLITS = ("dev", "photo/dev")
+FROZEN_SPLITS = ("test", "photo-test")
 
 
 def without_findings(evidences):
@@ -190,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     run_cmd = commands.add_parser("run")
-    run_cmd.add_argument("--split", choices=DEV_SPLITS, default="photo/dev")
+    run_cmd.add_argument("--split", choices=DEV_SPLITS + FROZEN_SPLITS, default="photo/dev")
     run_cmd.add_argument("--output", type=Path, default=ROOT / "results/traces/ablations")
     run_cmd.add_argument("--jobs", type=int, choices=range(1, 9), default=4)
     run_cmd.add_argument("--live", action="store_true")
@@ -199,11 +200,14 @@ def main(argv: list[str] | None = None) -> int:
     report_cmd.add_argument("directory", type=Path)
     worker_cmd = commands.add_parser("_worker", help=argparse.SUPPRESS)
     worker_cmd.add_argument("spec", type=Path)
+    run_cmd.add_argument("--phase9", action="store_true", help="Allow a frozen split, after its one-shot run.")
     args = parser.parse_args(argv)
     if args.command == "_worker":
         worker(args.spec)
         return 0
     if args.command == "run":
+        if args.split in FROZEN_SPLITS and not args.phase9:
+            parser.error("The frozen test splits are reserved for Phase 9.")
         directory = capture(args.split, args.output, live=args.live, jobs=args.jobs)
         if args.capture_only:
             return 0

@@ -96,7 +96,7 @@ def main() -> None:
         else:
             sub.add_argument("--validation", type=Path, required=True)
             sub.add_argument("--trace", type=Path, required=True)
-            sub.add_argument("--split", choices=("dev", "photo/dev", "perturb", "official"), required=True)
+            sub.add_argument("--split", choices=("dev", "photo/dev", "perturb", "official", "test", "photo-test"), required=True)
             sub.add_argument("--retry-from", type=Path, help="Retry only missing verdicts from this prediction artifact.")
     args = parser.parse_args()
     if args.out.exists():
