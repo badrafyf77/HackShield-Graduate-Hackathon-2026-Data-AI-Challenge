@@ -1,7 +1,7 @@
-.PHONY: setup fetch-models demo demo-offline test gen freeze-test verify-test traces eval review judge golden perturb injection guardrail-fpr ablate optimize
+.PHONY: app figures setup fetch-models demo demo-offline test gen freeze-test verify-test traces eval review judge golden perturb injection guardrail-fpr ablate optimize
 
 # Every model on: vision LLM + YOLO (vision extra), LightGBM prior (fraud extra), LLM extraction and arbiter.
-EXTRAS = --extra vision --extra fraud --extra selfhosted
+EXTRAS = --extra vision --extra fraud --extra selfhosted --extra demo
 CONTRACT = data/synthetic-dataset/contracts/auto-policy-synthetic.md
 SPLIT ?= dev
 TRACES = results/traces/$(SPLIT)
@@ -80,3 +80,11 @@ judge:
 # Opens the newest export (or EXPORT=path/to/traces.jsonl) at http://127.0.0.1:8501.
 review:
 	uv run --locked python app/review.py $(EXPORT)
+
+# The demo app, at http://localhost:8501.
+app:
+	uv run --locked $(EXTRAS) streamlit run app/streamlit_app.py
+
+# Report figures and tables, from the saved results.
+figures:
+	uv run --locked $(EXTRAS) python -m evals.figures

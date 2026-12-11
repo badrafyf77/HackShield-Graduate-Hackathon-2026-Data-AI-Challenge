@@ -44,6 +44,10 @@ fraud = [
 selfhosted = [
     "litellm>=1.80",
 ]
+demo = [
+    "streamlit>=1.68.0",
+    "pyarrow<22",  # later versions need numpy 2, and the frozen models run on numpy 1.26
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -9,7 +9,7 @@
 
 ## 0. Status
 
-**Phases 1 to 9: done** (3.10 optional, not done). Latest handover: `evals/analysis/HANDOVER_PHASE5.md`. Phase 3b closed on its cut line: 55 photos (17 dev, 38 test), 52 of 95 test claims photo-backed, frozen as `evals/splits/photo-test.sha256` (see `evals/README.md`).
+**Phases 1 to 10: done** (3.10 optional, not done). Latest handover: `evals/analysis/HANDOVER_PHASE5.md`. Phase 3b closed on its cut line: 55 photos (17 dev, 38 test), 52 of 95 test claims photo-backed, frozen as `evals/splits/photo-test.sha256` (see `evals/README.md`).
 
 | Area | State |
 |---|---|
@@ -28,7 +28,7 @@
 
 **LLM now:** DeepSeek V4.1 Flash on a self-hosted Modal endpoint (`LLM_API_BASE`, thinking off, `--extra selfhosted`); official cases 4/4.
 
-**Next:** Phase 10 (demo app, README, report figures), then Phases 11 and 12. Test results: `results/phase9.md`.
+**Next:** Phase 11 (report, video, clean-clone test), then Phase 12. Test results: `results/phase9.md`.
 
 ---
 
@@ -301,16 +301,18 @@ Runner: `python -m evals.phase9 {test,photo-test}`. **Rerun rule, fixed before t
 
 ### Phase 10: Demo and docs (Fri 10:30–16:00)
 
-- [ ] **Streamlit app** (`app/streamlit_app.py`), reusing the review UI from 3.7:
+- [x] **Streamlit app** (`app/streamlit_app.py`), reusing the review UI from 3.7:
   1. Claim run: pick an official or dev claim, run, live node-by-node trace with timings.
   2. EvidenceStore explorer: click an ev-id → its source (estimate line highlighted, sanitised PNG, YOLO mask overlay on photos).
   3. Decision card: decision, route, amount, confidence, fraud score with each contribution, clickable citations.
   4. Review queue: pending interrupts; reviewer decides; graph resumes; letter shown.
   5. Metrics page: reads `results/test/metrics.json`: failure taxonomy with prevalence, per-stage heatmap, judge row, plots.
-- [ ] **README rewrite:** install, configuration, `make` targets, architecture diagram (Mermaid), deterministic vs probabilistic table, design decisions, evaluation method (book loop, rubric, judge validation), evaluation integrity, limitations, cost/latency.
-- [ ] **Report figures:** failure taxonomy with prevalence and CIs, spec-fix before/after table, per-stage table and transition heatmap, judge TPR/TNR + corrected rate, confusion matrices, fraud score histogram with τ, FP/FN gallery (S12 is the false-positive probe), brittleness and injection tables, latency/cost tables, YOLO per-class table, fraud model selection table.
+- [x] **README rewrite:** install, configuration, `make` targets, architecture diagram (Mermaid), deterministic vs probabilistic table, design decisions, evaluation method (book loop, rubric, judge validation), evaluation integrity, limitations, cost/latency.
+- [x] **Report figures:** failure taxonomy with prevalence and CIs, spec-fix before/after table, per-stage table and transition heatmap, judge TPR/TNR + corrected rate, confusion matrices, fraud score histogram with τ, FP/FN gallery (S12 is the false-positive probe), brittleness and injection tables, latency/cost tables, YOLO per-class table, fraud model selection table.
 
 **Checkpoint P10 (16:00):** demo runs end to end in the app; README complete.
+
+**P10 reached (Dec 11):** `make app` runs the frozen pipeline through `app/demo_runner.py`; the four demo cases of §8 were tried on the live models. README in French. Figures and tables: `make figures` writes `results/figures/`. The first model call of a session takes about 15 s (cold start): run one claim before the demo.
 
 ### Phase 11: Report, video, clean-clone test (Fri 16:00–20:00)
 

@@ -1,0 +1,12 @@
+[theme]
+primaryColor = "#356fab"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+address = "localhost"
+maxUploadSize = 10
+
+[client]
+toolbarMode = "minimal"

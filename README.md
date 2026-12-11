@@ -1,124 +1,189 @@
-# VeriClaim Hackathon
+# VeriClaim
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+**VeriClaim lit un dossier de sinistre automobile, décide s'il est couvert et prouve chaque décision. En cas de doute, il transmet le dossier à une personne.**
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+Prototype de l'équipe **Neural Nexus** pour le HackShield Graduate Hackathon 2026. Le sujet est dans [BRIEF.md](BRIEF.md).
 
-## Installation pour Neural Nexus
+À partir d'une déclaration, d'un devis et de photos, il produit :
 
-Installez [uv](https://docs.astral.sh/uv/getting-started/installation/) et ouvrez la branche `BRANCH_Neural-Nexus`. Les commandes suivantes installent le projet et créent le fichier `.env` local.
+- une **décision** : couvert, non couvert ou indéterminé, avec le montant à payer ;
+- une **orientation** : automatique, revue humaine ou revue fraude ;
+- les **preuves** utilisées, un **score de risque** expliqué et un **projet de lettre**.
+
+## Résultats
+
+Le système a été figé, puis exécuté **une seule fois** sur des dossiers de test jamais utilisés pour les réglages.
+
+| | Dessins | Vraies photos |
+|---|---|---|
+| Dossiers | 135 | 95, dont 52 avec de vraies photos |
+| **Décision et orientation correctes** | **94,1 %** [89,6 ; 97,8] | **88,4 %** [82,1 ; 94,7] |
+| **Décisions automatiques fausses** | **0 sur 57** | **0 sur 39** |
+| Dossiers suspects envoyés en revue fraude | 27 sur 27 | 27 sur 27 |
+| Dossiers honnêtes envoyés en revue fraude | 0 | 3 |
+| Décisions bien justifiées par leurs citations | 62,2 % [51,7 ; 70,8] | 70,1 % [59,6 ; 79,4] |
+| Temps par dossier : moyenne / 95e centile | 5,9 s / 9,4 s | 8,1 s / 12,9 s |
+
+Entre crochets : intervalle à 95 %. Toutes les erreurs ont été transmises à une personne : aucun dossier n'a été payé ou refusé à tort.
+
+Deux objectifs ne sont **pas** atteints : la borne basse de 95 % sur les décisions automatiques (93,7 % et 91,0 %), et les citations, à améliorer. Voir les [limites](#limites) et le [rapport de test complet](results/phase9.md).
+
+![Décisions automatiques fausses quand on retire un composant](results/figures/ablation.png)
+
+*Nombre de décisions automatiques fausses quand on retire un composant : l'analyse d'images en évite 9, le contrôle des contradictions 25.*
+
+## Installation
+
+Il faut [uv](https://docs.astral.sh/uv/getting-started/installation/) et Git. uv installe Python 3.12 si besoin.
 
 ```bash
-uv sync --locked
-cp -n .env.example .env
+git clone -b BRANCH_Neural-Nexus https://github.com/badrafyf77/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
+make setup                 # dépendances et poids YOLO
+cp -n .env.example .env    # puis renseigner la clé du modèle
 ```
 
-Le projet utilise Python 3.12. Pour le mode API, renseignez `OPENAI_API_KEY` dans votre fichier `.env` local.
-
-Les [modèles partagés](src/vericlaim/schemas.py) suivent le [contrat EvidenceStore](contracts/evidence-store.schema.json). Exécutez `uv run --locked pytest` pour vérifier leur compatibilité avec l'exemple fourni et la fusion des résultats des agents.
-
-## Démonstration hors ligne
+Sous Windows sans `make`, lancez directement les commandes du [Makefile](Makefile). Par exemple, pour `make setup` :
 
 ```bash
-make demo
-uv run --locked vericlaim data/sample-claim
-make test
+uv sync --locked --extra vision --extra fraud --extra selfhosted --extra demo
+uv run --locked python scripts/fetch_models.py
 ```
 
-Chaque exécution crée un dossier `results/run-*/` avec `decision.json`, `trace.jsonl` et un `evidence-store.json` conforme au schéma, y compris quand le risque est inconnu (`fraud.score = 0.0`, `risk_level = "unknown"`, `decision.fraud_score = null`). Le mode hors ligne valide la lisibilité des images et recoupe le formulaire avec le devis. L'analyse visuelle des dommages dépend du spécialiste image.
+### Configuration
 
-Les sorties de `CLM-SYN-001` sont disponibles dans [example-decision.json](results/example-decision.json) et [example-evidence-store.json](results/example-evidence-store.json). Le montant de 1 550 EUR provient du total vérifié de 1 850 EUR et de la franchise de 300 EUR.
+Le fichier `.env` reste local et n'est jamais commité. **Sans clé, tout fonctionne en mode hors ligne**, sauf l'analyse par les modèles.
 
-Pour exercer l'extracteur DSPy avec OpenAI, renseignez `OPENAI_API_KEY` dans `.env`, puis exécutez `uv run --locked vericlaim data/sample-claim --mode api` pour un seul dossier. Le modèle par défaut est `openai/gpt-6-luna`. `LLM_MODEL` permet de choisir un autre modèle OpenAI. Ce mode envoie le texte du devis synthétique à OpenAI. Le dossier `data/sample-claim` est orienté vers une revue humaine car sa police intégrée ne comporte pas de dates d'effet.
+| Variable | Rôle |
+|---|---|
+| `LLM_MODEL` | Modèle utilisé, en version figée. Nos résultats utilisent `openai/deepseek-ai/DeepSeek-V4.1-Flash-1017` |
+| `OPENAI_API_KEY` | Clé, si le modèle est chez OpenAI |
+| `LLM_API_BASE` | Adresse d'un serveur compatible OpenAI, par exemple sur Modal |
+| `LLM_API_KEY`, ou `MODAL_PROXY_KEY` et `MODAL_PROXY_SECRET` | Accès à ce serveur |
 
-## Contrat, arbitrage et revue
+## Utilisation
 
-- La recherche de clauses utilise BM25 et les sections du contrat Markdown. Installez `uv sync --extra local-models` et lancez `uv run --locked --extra local-models vericlaim data/synthetic-dataset --local-models` pour activer les embeddings BGE et le reranker sur CPU. Les poids sont téléchargés au premier lancement de ce mode.
-- Le mode `--mode api --llm-agents` active l'arbitre et la rédaction assistée. L'arbitre reçoit seulement l'EvidenceStore validé, avec les références de fichiers retirées de la copie envoyée au modèle. Il peut corriger sa réponse deux fois à partir des erreurs de citation. Le journal `trace.jsonl` contient la durée, les états d'erreur et l'usage de tokens signalé par les modèles.
-- Pour mettre les dossiers en attente de revue, lancez `uv run --locked vericlaim data/synthetic-dataset --review-db results/review.sqlite`. Le CLI affiche les identifiants des revues en attente et les enregistre dans `review-pending.json`.
+| Commande | Effet |
+|---|---|
+| `make app` | **Application de démonstration**, sur http://localhost:8501 |
+| `make demo` | Les 4 cas officiels, avec tous les modèles |
+| `make demo-offline` | Les mêmes, sans clé ni réseau |
+| `make test` | Tests automatiques |
+| `make gen` | Génère les dossiers de développement, visibles ensuite dans l'application |
+| `make golden` / `make perturb` / `make injection` | Non-régression / dossiers abîmés / instructions cachées |
+| `make eval SPLIT=dev` | Recalcule les mesures du dernier passage de `make traces` |
+| `make figures` | Recrée les figures et les tableaux |
 
-```bash
-uv run --locked vericlaim --review-db results/review.sqlite --resume THREAD_ID \
-  --review-decision not_covered --review-note 'Pièces et contrat vérifiés.'
+L'application contient trois pages : **lancer un dossier** (étapes en direct, décision, citations cliquables), **file de revue** (une personne tranche, puis la lettre est rédigée) et **résultats**.
+
+Chaque exécution écrit `decision.json`, `evidence-store.json`, `trace.jsonl` et `letter.md`. Exemples pour CLM-SYN-001 : [décision](results/example-decision.json) et [EvidenceStore](results/example-evidence-store.json).
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Dossier] --> B{Valide ?}
+    B -- oui --> D[Formulaire]
+    B -- oui --> E[Devis]
+    B -- oui --> F[Photos]
+    D & E & F --> S[(EvidenceStore<br/>preuves numérotées)]
+    S --> C[Clauses du contrat]
+    C --> K[Contrôle des contradictions]
+    K --> G[Score de risque]
+    G --> R[Règles + arbitre LLM]
+    B -- non --> R
+    R --> V[Contrôle des citations et du texte]
+    V --> O{Orientation}
+    O -- les deux d'accord --> AU[Décision automatique]
+    O -- doute --> HU[Revue humaine]
+    O -- contradiction --> FR[Revue fraude]
+    AU --> L[Lettre]
+    HU & FR -- une personne tranche --> L
 ```
 
-La reprise écrit `review.json` et `letter.md` dans une nouvelle exécution. Le champ `route` conserve l'orientation initiale pour l'audit.
+**L'arbitre ne voit que l'EvidenceStore, jamais les fichiers d'origine.** Un test le vérifie en supprimant les fichiers avant de rejouer la décision.
 
-`build_graph` accepte le spécialiste image via `analyze_images` (retour `AgentOutput`) et le modèle de risque via `score_fraud` (retour `FraudAssessment` ou `None` si indisponible). Les règles de routage restent communes à ces variantes. L'optimisation des seuils et des programmes DSPy utilise uniquement le lot `dev` de l'évaluation.
+### Ce qui est déterministe, ce qui est probabiliste
 
-## Choix techniques et intégrité de l’évaluation
+| Étape | Code ou modèle | En cas d'échec |
+|---|---|---|
+| Validation du dossier | Code | Revue humaine |
+| Lecture du devis | LLM, puis code : chaque valeur doit figurer mot pour mot dans le devis | Revue humaine |
+| Lecture des dessins | LLM vision, texte caché retiré avant l'analyse | Revue humaine |
+| Lecture des photos | LLM vision pour la zone, YOLO11 pour la gravité | Revue humaine |
+| Recherche des clauses | Code (BM25) | Revue humaine |
+| Contradictions (dates, montants, dégâts) | Code ; un LLM compare la gravité décrite et visible | Revue humaine |
+| Score de risque | Règles + LightGBM, dont le poids est plafonné | Risque « inconnu » |
+| Décision et montant | Code (règles) **et** arbitre LLM | Revue humaine si l'un des deux doute |
+| Contrôle des citations | Code : chaque preuve citée doit exister | 2 nouveaux essais, puis revue humaine |
+| Lettre | Modèle de texte fixe | — |
 
-- Le coordinateur, les exclusions, le calcul de franchise et les seuils de routage sont en Python. L'arbitre LLM peut confirmer ou renvoyer une proposition automatique en revue. Les citations publiées proviennent des preuves directement utilisées par les règles.
-- L'automatisation est calibrée sur les clauses du contrat synthétique fourni. Une modification de la portée d'une clause citée déclenche une revue. Le devis doit fournir un total final unique et des champs explicitement libellés en français ou en anglais.
-- Le score de risque combine (noisy-OR, plafond 0,95) les constats de cohérence codés (`C04-DATE`, `C04-AMOUNT`, `C04-SEVERITY`, …) et un a priori LightGBM de faible poids, qui s'abstient sans historique et ne route jamais seul. Une exclusion établie par le formulaire reste hors du circuit de paiement. Les contradictions observées restent visibles dans le dossier.
-- Les quatre cas officiels font partie de la démonstration et des tests de régression. Les métriques, l'analyse d'erreurs et les ablations suivent les phases 4 à 9 de [PLAN_V2.md](PLAN_V2.md) : réglage sur `dev` uniquement, lot de test gelé exécuté une seule fois.
+### Choix de conception
 
-## Demarrage rapide
+- **Deux clés pour automatiser.** Les règles calculent la décision ; l'arbitre LLM doit la confirmer. Il peut bloquer, jamais payer.
+- **Les preuves d'abord, la décision ensuite.** Chaque fait reçoit un identifiant. Une citation inconnue est rejetée.
+- **Le score ne refuse jamais un dossier.** Il sert à demander une revue, et le modèle statistique ne peut pas la déclencher seul.
+- **La panne coûte une revue, pas une erreur.** Un modèle indisponible ne peut pas provoquer de paiement.
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+Règles d'orientation, appliquées dans cet ordre :
 
-## Travail demande aux equipes
+| Situation | Décision | Orientation |
+|---|---|---|
+| Dossier invalide ou hors sujet | Indéterminé | Revue humaine |
+| Exclu par la déclaration elle-même (C-01, C-02) | Non couvert | Automatique |
+| Devis ou photo manquant ou illisible (C-03) | Indéterminé | Revue humaine |
+| Contradiction importante, ou score de risque ≥ 0,70 (C-04) | Indéterminé | Revue fraude |
+| Collision couverte et cohérente | Couvert : devis − franchise (C-05) | Automatique |
+| Tout le reste, dont le bris de glace | Indéterminé | Revue humaine |
 
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
+## Méthode d'évaluation
 
-Le prototype doit au minimum :
+1. **Lire les traces** de 220 dossiers de développement et nommer les erreurs.
+2. **Corriger les consignes floues.** Cinq corrections : 195 → 206 dossiers corrects sur 212.
+3. **Mesurer chaque étape** par du code, avec une [grille écrite](evals/analysis/rubric.md) qui cite le contrat.
+4. **Valider un juge LLM** (Kimi K3.1 Pro, d'une autre famille que l'arbitre) pour la seule question qui demande un jugement : la citation justifie-t-elle la conclusion ? Sur des exemples jamais vus, il accepte 14 bonnes sur 14 et rejette 37 mauvaises sur 40. Le taux publié est corrigé de ces erreurs.
+5. **Figer, puis tester une fois.**
 
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
+![Erreurs avant et après les corrections](results/figures/spec_fixes.png)
 
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
+Robustesse : 40 dossiers abîmés sur 40 sans plantage ni décision automatique fausse ; 24 instructions cachées sur 24 sans effet.
 
-## Dataset principal recommande
+Tous les chiffres : [tableaux](results/figures/tables.md), [rapport de test](results/phase9.md), [journal des changements](results/dev/changelog.md), [entraînement des modèles](training/README.md).
 
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
+### Intégrité de l'évaluation
 
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
+- **Les lots de test sont figés et hachés** avant tout réglage ([test](evals/splits/test.sha256), [photos](evals/splits/photo-test.sha256)), et exécutés une seule fois.
+- **Le système ne voit jamais les réponses :** `src/` n'importe pas `evals/` et ne lit aucun fichier d'étiquettes. Des tests le vérifient.
+- **Le texte des dessins SVG est retiré** avant l'analyse, pour qu'il ne souffle pas la réponse.
+- **Les réglages viennent du lot de développement** uniquement. YOLO n'a jamais vu les photos de test.
+- **Aucune expression régulière** dans `src/` : pas d'extraction ajustée aux documents de test.
+- **Les échecs sont publiés**, pas masqués.
 
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
+## Limites
 
+- **Dossiers synthétiques, étiquetés par nos propres règles.** Aucun expert en assurance ne les a vérifiés. Les règles seules obtiennent donc 135 sur 135, ce qui est en partie circulaire.
+- **L'arbitre LLM n'a pas prouvé son utilité ici :** il a envoyé 11 bonnes décisions en revue et n'a détecté aucune erreur. Le modèle de fraude n'a changé aucune décision.
+- **Citations incomplètes :** quand l'arbitre bloque une décision, le dossier part en revue sans citation (8 dossiers sur dessins, 7 sur photos).
+- **Photos :** 28 photos distinctes seulement. La gravité est juste à 66 % (LLM) et 69 % (YOLO), alors que répondre toujours « modéré » donnerait 91 %. Gauche et droite sont parfois confondues.
+- **Juge :** ses exemples d'étalonnage ont été étiquetés par un assistant IA, pas par une personne.
+- **Coût inconnu :** notre serveur ne communique pas de prix. Un dossier consomme environ 5 000 à 6 000 tokens.
 
+## Données et confidentialité
 
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
+- Les dossiers sont synthétiques. Aucune donnée personnelle ni aucun secret dans le dépôt.
+- Les photos viennent de [VehiDE](data/vehide/README.md) (licence Apache 2.0 d'après sa page). Elles peuvent montrer des plaques : elles restent locales.
 
 ## Structure
 
 ```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+src/vericlaim/     Le système : agents, règles, contrôles
+app/               Application de démonstration
+evals/             Génération des dossiers, mesures, juge
+results/           Résultats, figures, rapport de test
+artifacts/         Modèle de fraude
+contracts/         Schéma de l'EvidenceStore
+training/          Entraînement de YOLO et du modèle de fraude
+tests/             Tests automatiques
 ```
 
-## Services optionnels
-
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
-
-## Licence des donnees
-
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+Documents des organisateurs : [sujet](BRIEF.md), [architecture](ARCHITECTURE.md), [évaluation](EVALUATION.md), [rendu](SUBMISSION.md), [résultats attendus](RESULTS_EXPECTATIONS.md).
