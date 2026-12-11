@@ -45,3 +45,7 @@ results/traces/
 /results/dev/fraud_scores.png
 /results/dev/judge-deepseek-diagnostic*.json
 /results/photo/dev/
+
+# The report PDF holds names and emails: submit it, never commit it.
+/report/*.local.*
+/report/*.pdf

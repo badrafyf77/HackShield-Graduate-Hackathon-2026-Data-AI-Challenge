@@ -28,7 +28,7 @@ Entre crochets : intervalle à 95 %. Toutes les erreurs ont été transmises à 
 
 Deux objectifs ne sont **pas** atteints : la borne basse de 95 % sur les décisions automatiques (93,7 % et 91,0 %), et les citations, à améliorer. Voir les [limites](#limites) et le [rapport de test complet](results/phase9.md).
 
-![Décisions automatiques fausses quand on retire un composant](results/figures/ablation.png)
+![Décisions automatiques fausses quand on retire un composant](results/figures/fr/ablation.png)
 
 *Nombre de décisions automatiques fausses quand on retire un composant : l'analyse d'images en évite 9, le contrôle des contradictions 25.*
 
@@ -144,7 +144,7 @@ Règles d'orientation, appliquées dans cet ordre :
 4. **Valider un juge LLM** (Kimi K3.1 Pro, d'une autre famille que l'arbitre) pour la seule question qui demande un jugement : la citation justifie-t-elle la conclusion ? Sur des exemples jamais vus, il accepte 14 bonnes sur 14 et rejette 37 mauvaises sur 40. Le taux publié est corrigé de ces erreurs.
 5. **Figer, puis tester une fois.**
 
-![Erreurs avant et après les corrections](results/figures/spec_fixes.png)
+![Erreurs avant et après les corrections](results/figures/fr/spec_fixes.png)
 
 Robustesse : 40 dossiers abîmés sur 40 sans plantage ni décision automatique fausse ; 24 instructions cachées sur 24 sans effet.
 

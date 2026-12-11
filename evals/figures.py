@@ -1,6 +1,9 @@
 """Draw the report figures and tables from the saved results. No model call, no pipeline run.
 
-    python -m evals.figures            # writes results/figures/*.png and results/figures/tables.md
+    python -m evals.figures
+
+Writes results/figures/: the figures in English (for the app), in French under fr/ (for the README and the report),
+and tables.md.
 """
 
 import csv
@@ -32,10 +35,38 @@ VARIANTS = {
     "baseline": "Full system", "no_gbm_prior": "Without the fraud model", "rules_only": "Without the LLM arbiter",
     "no_image_agent": "Without picture analysis", "no_consistency_auditor": "Without contradiction checks",
 }
+FRENCH = {
+    "Arbiter contradicts the rules": "L'arbitre contredit les règles",
+    "Estimate rejected by mistake": "Devis rejeté par erreur",
+    "Refused without a second check": "Refus sans seconde vérification",
+    "Arbiter ran on an invalid claim": "Arbitre lancé sur un dossier invalide",
+    "Wrong type of damage missed": "Dégâts incohérents non signalés",
+    "Wrong part seen in the picture": "Mauvaise pièce vue sur l'image",
+    "Arbiter citation rejected": "Citation de l'arbitre rejetée",
+    "Wrong severity seen": "Mauvaise gravité vue",
+    "Full system": "Système complet", "Without the fraud model": "Sans le modèle de fraude",
+    "Without the LLM arbiter": "Sans l'arbitre LLM", "Without picture analysis": "Sans l'analyse d'images",
+    "Without contradiction checks": "Sans le contrôle des contradictions",
+    "Before": "Avant", "After": "Après",
+    "Development claims affected, out of 212": "Dossiers de développement touchés, sur 212",
+    "Share of 220 development claims, before the fixes (%). Black line: 95 % interval":
+        "% de 220 dossiers de développement, avant correction. Trait noir : intervalle à 95 %",
+    "Wrong automatic decisions, out of 135 test claims": "Décisions automatiques fausses, sur 135 dossiers de test",
+    "automatic": "automatique", "human review": "revue humaine", "fraud review": "revue fraude",
+    "Drawings": "Dessins", "Real photos": "Vraies photos",
+    "Where it went": "Orientation choisie", "Where it should go": "Orientation attendue",
+    "correct decisions": "décisions correctes", "supported by the citations": "décisions justifiées par les citations",
+    "% of claims, with 95 % interval": "% des dossiers, avec l'intervalle à 95 %",
+}
+LANGUAGE = "en"
 BLUE, GRAY, INK, MUTED = "#2a78d6", "#b9b7b0", "#0b0b0b", "#52514e"
 plt.rcParams.update({"font.family": "sans-serif", "font.size": 11, "axes.edgecolor": GRAY, "axes.labelcolor": MUTED,
                      "text.color": INK, "xtick.color": MUTED, "ytick.color": INK, "axes.spines.top": False,
                      "axes.spines.right": False, "savefig.dpi": 180, "savefig.bbox": "tight"})
+
+
+def t(text: str) -> str:
+    return FRENCH[text] if LANGUAGE == "fr" else text
 
 
 def read_json(path: str):
@@ -79,19 +110,19 @@ def draw_spec_fixes() -> None:
     data = sorted(spec_fixes().items(), key=lambda item: item[1][0])
     fig, ax = plt.subplots(figsize=(8, 3.6))
     for y, (mode, (before, after)) in enumerate(data):
-        ax.barh(y + 0.19, before, 0.34, color=GRAY, label="Before" if not y else None)
-        ax.barh(y - 0.19, after, 0.34, color=BLUE, label="After" if not y else None)
+        ax.barh(y + 0.19, before, 0.34, color=GRAY, label=t("Before") if not y else None)
+        ax.barh(y - 0.19, after, 0.34, color=BLUE, label=t("After") if not y else None)
         ax.text(before + 1.2, y + 0.19, before, va="center", fontsize=10)
         ax.text(after + 1.2, y - 0.19, after, va="center", fontsize=10)
-    ax.set_yticks(range(len(data)), [MODES[mode] for mode, _ in data])
-    ax.set_xlabel("Development claims affected, out of 212")
+    ax.set_yticks(range(len(data)), [t(MODES[mode]) for mode, _ in data])
+    ax.set_xlabel(t("Development claims affected, out of 212"))
     ax.tick_params(length=0)
     ax.legend(frameon=False, loc="lower right")
     save(fig, "spec_fixes")
 
 
 def draw_taxonomy() -> None:
-    rows = [(MODES[key], hits) for key, hits in taxonomy()][::-1]
+    rows = [(t(MODES[key]), hits) for key, hits in taxonomy()][::-1]
     fig, ax = plt.subplots(figsize=(8, 3.8))
     for y, (_, hits) in enumerate(rows):
         low, high = wilson(hits, 220)
@@ -99,7 +130,7 @@ def draw_taxonomy() -> None:
         ax.plot([100 * low, 100 * high], [y, y], color=INK, lw=1.2)
         ax.text(100 * high + 1.2, y, f"{hits / 220:.0%}", va="center", fontsize=10)
     ax.set_yticks(range(len(rows)), [name for name, _ in rows])
-    ax.set_xlabel("Share of 220 development claims, before the fixes (%). Black line: 95 % interval")
+    ax.set_xlabel(t("Share of 220 development claims, before the fixes (%). Black line: 95 % interval"))
     ax.tick_params(length=0)
     save(fig, "taxonomy")
 
@@ -115,12 +146,12 @@ def taxonomy() -> list[tuple[str, int]]:
 
 
 def draw_ablation(counts: dict[str, int]) -> None:
-    data = [(VARIANTS[key], counts.get(key, 0)) for key in VARIANTS][::-1]
+    data = [(t(VARIANTS[key]), counts.get(key, 0)) for key in VARIANTS][::-1]
     fig, ax = plt.subplots(figsize=(8, 2.8))
     ax.barh([name for name, _ in data], [value for _, value in data], 0.6, color=BLUE)
     for y, (_, value) in enumerate(data):
         ax.text(value + 0.3, y, value, va="center", fontsize=10)
-    ax.set_xlabel("Wrong automatic decisions, out of 135 test claims")
+    ax.set_xlabel(t("Wrong automatic decisions, out of 135 test claims"))
     ax.tick_params(length=0)
     ax.set_xlim(0, 28)
     save(fig, "ablation")
@@ -136,13 +167,13 @@ def draw_routes() -> None:
         for y, row in enumerate(grid):
             for x, value in enumerate(row):
                 ax.text(x, y, value, ha="center", va="center", fontsize=13, color="white" if value > 40 else INK)
-        ax.set_xticks(range(3), [ROUTES[name].replace(" ", "\n") for name in names])
-        ax.set_yticks(range(3), [ROUTES[name].replace(" ", "\n") for name in names])
-        ax.set_title(title, fontsize=12, loc="left")
-        ax.set_xlabel("Where it went")
+        ax.set_xticks(range(3), [t(ROUTES[name]).replace(" ", "\n") for name in names])
+        ax.set_yticks(range(3), [t(ROUTES[name]).replace(" ", "\n") for name in names])
+        ax.set_title(t(title), fontsize=12, loc="left")
+        ax.set_xlabel(t("Where it went"))
         ax.tick_params(length=0)
         ax.spines[:].set_visible(False)
-    axes[0].set_ylabel("Where it should go")
+    axes[0].set_ylabel(t("Where it should go"))
     save(fig, "routes")
 
 
@@ -151,9 +182,9 @@ def draw_accuracy() -> None:
     rows = []
     for split, title in SPLITS.items():
         metrics = read_json(f"{split}/metrics.json")["stages"]["end_to_end"]["decision_and_route"]
-        rows.append((f"{title}: correct decisions", metrics["value"], metrics["ci95"]))
+        rows.append((f"{t(title)}: {t('correct decisions')}", metrics["value"], metrics["ci95"]))
         judge = read_json(f"{split}/judge.json")
-        rows.append((f"{title}: supported by the citations", judge["corrected_support_rate"], judge["ci95"]))
+        rows.append((f"{t(title)}: {t('supported by the citations')}", judge["corrected_support_rate"], judge["ci95"]))
     rows = sorted(rows, key=lambda row: row[1])
     for y, (_, value, (low, high)) in enumerate(rows):
         ax.plot([100 * low, 100 * high], [y, y], color=BLUE, lw=2)
@@ -162,7 +193,7 @@ def draw_accuracy() -> None:
     ax.set_yticks(range(len(rows)), [name for name, _, _ in rows])
     ax.set_xlim(40, 102)
     ax.set_ylim(-0.5, len(rows) - 0.2)
-    ax.set_xlabel("% of claims, with 95 % interval")
+    ax.set_xlabel(t("% of claims, with 95 % interval"))
     ax.grid(axis="x", color="#eceae4")
     ax.set_axisbelow(True)
     ax.tick_params(length=0)
@@ -170,7 +201,7 @@ def draw_accuracy() -> None:
 
 
 def save(fig, name: str) -> None:
-    fig.savefig(OUT / f"{name}.png", facecolor="white")
+    fig.savefig((OUT / "fr" if LANGUAGE == "fr" else OUT) / f"{name}.png", facecolor="white")
     plt.close(fig)
 
 
@@ -273,13 +304,15 @@ def percentile(values: list[float], share: float) -> float:
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+    global LANGUAGE
+    (OUT / "fr").mkdir(parents=True, exist_ok=True)
     counts = wrong_automatic()
-    draw_spec_fixes()
-    draw_taxonomy()
-    draw_ablation(counts)
-    draw_routes()
-    draw_accuracy()
+    for LANGUAGE in ("fr", "en"):
+        draw_spec_fixes()
+        draw_taxonomy()
+        draw_ablation(counts)
+        draw_routes()
+        draw_accuracy()
     write_tables(counts)
     print(f"Wrote {OUT}")
 

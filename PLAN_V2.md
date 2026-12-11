@@ -316,9 +316,9 @@ Runner: `python -m evals.phase9 {test,photo-test}`. **Rerun rule, fixed before t
 
 ### Phase 11: Report, video, clean-clone test (Fri 16:00–20:00)
 
-- [ ] PDF report (sections in §7), team table with names and emails.
+- [ ] PDF report (sections in §7): **written**, `report/rapport.html`; `python report/build.py` makes the PDF. Left: names and emails, in `report/equipe.local.json` (not committed).
 - [ ] Record a backup demo video following §8.
-- [ ] Fresh clone on the other laptop: `uv sync --locked`, `make test`, `make demo-offline`, `make demo`.
+- [ ] Fresh clone on the other laptop: `uv sync --locked`, `make test`, `make demo-offline`, `make demo`. **Already passing on B's laptop** (Dec 11, commit 4fbe00a): install, 297 tests passed and 2 skipped, offline demo 4/4.
 - [ ] **20:00 CODE FREEZE.**
 
 ### Phase 12: Ship (Fri 20:00–23:30)
