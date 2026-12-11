@@ -2,11 +2,15 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
+from dspy.utils import DummyLM
 from jsonschema import Draft202012Validator
 
 from vericlaim import cli
+from vericlaim import graph as pipeline
 from vericlaim.agents.arbiter import BlindArbiter, Ground, Judgment, citation_problems
 from vericlaim.agents.document import extract_demo_estimate
+from vericlaim.agents.letter import dspy_letter_writer
 from vericlaim.graph import PipelineState, build_graph
 from vericlaim.intake import load_submissions
 from vericlaim.retrieval import ClauseIndex, read_clauses
@@ -189,3 +193,65 @@ def test_arbiter_is_not_run_on_a_claim_intake_rejected(tmp_path):
 
     assert state.decision.route == "human_review" and state.decision.citations == []
     assert ErrorState.INVALID_INPUT in state.errors
+
+
+@pytest.mark.parametrize(("fields", "error"), [
+    ({"explanation": "The report is fake."}, ErrorState.ACCUSATORY_OUTPUT),
+    ({"fraud_signals": ["You are lying about this damage."]}, ErrorState.ACCUSATORY_OUTPUT),
+    ({"eligible_amount_eur": -10}, ErrorState.OUTPUT_SCHEMA_INVALID),
+    ({"decision": "undetermined"}, ErrorState.OUTPUT_SCHEMA_INVALID),
+    ({"citations": []}, ErrorState.CITATION_INVALID),
+])
+def test_decision_guard_rejects_before_routing(monkeypatch, fields, error):
+    decide = pipeline.decide
+    monkeypatch.setattr(pipeline, "decide", lambda store: decide(store).model_copy(update=fields))
+
+    state = run_claim()
+
+    assert (state.decision.decision, state.decision.route, state.decision.eligible_amount_eur) == (
+        "undetermined", "human_review", None)
+    router = next(event for event in state.trace if event.node == "router")
+    assert router.detail == "human_review"
+    assert error in state.errors
+    assert state.letter_text and "Your claim needs additional review" in state.letter_text
+
+
+def test_malformed_arbiter_schema_has_bounded_retries_and_no_automatic_decision():
+    arbiter = BlindArbiter(lambda _store, _feedback: {"decision": "covered", "confidence": "bad"})
+
+    state = run_claim(arbitrate_store=arbiter)
+
+    assert state.decision.route == "human_review"
+    assert ErrorState.OUTPUT_SCHEMA_INVALID in state.errors
+    assert next(event for event in state.trace if event.node == "arbitrate").attempts == 3
+
+
+@pytest.mark.parametrize(("answer", "error"), [
+    ({"opening": "The claim is a fraud."}, ErrorState.ACCUSATORY_OUTPUT),
+    ({"opening": "Le dossier semble frauduleux."}, ErrorState.ACCUSATORY_OUTPUT),
+    ({"unrelated": "No typed opening."}, ErrorState.OUTPUT_SCHEMA_INVALID),
+])
+def test_invalid_letter_model_output_interrupts_automatic_route(answer, error):
+    state = run_claim(write_letter=dspy_letter_writer(DummyLM([answer])))
+
+    assert state.decision.route == "human_review"
+    assert state.trace[-1].node == "router" and state.trace[-1].detail == "human_review"
+    assert error in next(event for event in state.trace if event.node == "letter").errors
+    assert state.letter_text and "Your claim needs additional review" in state.letter_text
+
+
+def test_bad_letter_enters_pending_review_without_releasing_the_automatic_output(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "draft_letter", lambda _decision: "You are a liar.")
+    output = tmp_path / "results"
+    flags = ["--dataset-root", str(DATA), "--output", str(output), "--review-db", str(tmp_path / "review.sqlite")]
+    assert cli.main([str(BATCH), *flags]) == 0
+    pending, = output.glob("run-*/CLM-SYN-001/review-pending.json")
+    thread = json.loads(pending.read_text(encoding="utf-8"))["thread_id"]
+    assert not (pending.parent / "letter.md").exists()
+    decision = json.loads((pending.parent / "decision.json").read_text(encoding="utf-8"))
+    assert decision["route"] == "human_review" and decision["eligible_amount_eur"] is None
+
+    assert cli.main([*flags, "--resume", thread, "--review-decision", "covered", "--review-note", "Verified."]) == 0
+    reviewed, = output.glob("run-*/CLM-SYN-001/review.json")
+    safe_letter = (reviewed.parent / "letter.md").read_text(encoding="utf-8")
+    assert "Your claim is covered" in safe_letter and "liar" not in safe_letter

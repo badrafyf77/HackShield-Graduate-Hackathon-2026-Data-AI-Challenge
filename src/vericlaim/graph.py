@@ -10,10 +10,10 @@ from dspy.utils.usage_tracker import track_usage
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from vericlaim import tracing
-from vericlaim.agents.arbiter import BlindArbiter, citation_index
+from vericlaim.agents.arbiter import BlindArbiter
 from vericlaim.agents.consistency import VisualAudit, audit_consistency, missing_evidence, with_finding
 from vericlaim.agents.document import EstimateExtractor, analyze_documents
 from vericlaim.agents.form import classify_incident, form_evidence
@@ -21,10 +21,12 @@ from vericlaim.agents.fraud import rules_fraud, score_fraud as default_score_fra
 from vericlaim.agents.image_input import ImageOutput, image_attachment_evidence
 from vericlaim.agents.letter import LetterWriter, draft_letter
 from vericlaim.config import CONFIDENCE_THRESHOLD
+from vericlaim.guardrails import (RejectedOutput, citation_block, decision_wording_blocked, letter_wording_blocked,
+                                  valid_decision_output, valid_letter_output)
 from vericlaim.intake import ClaimSubmission, NormalizedClaim, intake_error_message, normalize_claim
 from vericlaim.retrieval import ClauseIndex
 from vericlaim.review import ReviewResponse, apply_review
-from vericlaim.routing import changed_automatic_clauses, decide, exclusion
+from vericlaim.routing import decide, exclusion
 from vericlaim.schemas import (AgentOutput, ClaimState, ConsistencyAssessment, Decision,
                                ErrorState, Evidence, EvidenceStore, FraudAssessment)
 
@@ -97,6 +99,7 @@ def build_graph(
     evidence_validator: Draft202012Validator,
     *,
     analyze_images: Callable[[NormalizedClaim], AgentOutput] = image_attachment_evidence,
+    assess_consistency: Callable[[list[Evidence]], ConsistencyAssessment] = audit_consistency,
     score_fraud: FraudScorer = default_score_fraud,
     audit_visual: VisualAudit | None = None,
     arbitrate_store: BlindArbiter | None = None,
@@ -146,7 +149,7 @@ def build_graph(
                               for key, clause in clauses.items()], "trace_retrieved": retrieved}
 
     def consistency(state: PipelineState) -> Updates:
-        assessment = audit_consistency(state.evidences)
+        assessment = assess_consistency(state.evidences)
         if audit_visual and (finding := audit_visual(state.evidences)):
             assessment = with_finding(assessment, finding)
         return {"consistency": assessment}
@@ -182,7 +185,14 @@ def build_graph(
     def arbitrate(state: PipelineState) -> Updates:
         if state.decision is not None:  # the evidence gate already rejected the store
             return {}
-        decision = decide(state.store)
+        try:
+            decision = decide(state.store)
+        except ValidationError:
+            return _reject(state.store.claim_id, ErrorState.OUTPUT_SCHEMA_INVALID,
+                           "The decision format could not be verified.")
+        if not isinstance(decision, Decision):
+            return _reject(state.store.claim_id, ErrorState.OUTPUT_SCHEMA_INVALID,
+                           "The decision format could not be verified.")
         if not arbitrate_store:
             return {"decision": decision, "trace_detail": decision.explanation}
         if not any(item.evidence_id == "ev-form-incident-date" for item in state.store.evidences):
@@ -209,24 +219,34 @@ def build_graph(
             return {**_reject(decision.claim_id, ErrorState.NEEDS_HUMAN_REVIEW, reason),
                     "trace_detail": f"{reason} {decision.explanation}", "trace_attempts": result.attempts}
         if judgment is None:
-            reason = "The arbiter could not verify its citations."
-            return {**_reject(decision.claim_id, ErrorState.CITATION_INVALID, reason),
+            reason = ("The arbiter returned an invalid output format." if result.error == ErrorState.OUTPUT_SCHEMA_INVALID
+                      else "The arbiter could not verify its citations.")
+            return {**_reject(decision.claim_id, result.error, reason),
                     "trace_detail": " ".join((reason, *result.problems)), "trace_attempts": result.attempts}
         return {**_reject(decision.claim_id, ErrorState.NEEDS_HUMAN_REVIEW, "The arbiter did not confirm the coverage decision."),
                 "trace_attempts": result.attempts}
 
+    def output_check(state: PipelineState) -> Updates:
+        if not valid_decision_output(state.decision, state.store.claim_id):
+            return _reject(state.store.claim_id, ErrorState.OUTPUT_SCHEMA_INVALID,
+                           "The decision format could not be verified.")
+        if decision_wording_blocked(state.decision):
+            return _reject(state.store.claim_id, ErrorState.ACCUSATORY_OUTPUT,
+                           "The decision wording requires human review.")
+        return {}
+
     def citation_check(state: PipelineState) -> Updates:
         decision, evidences = state.decision, state.store.evidences
-        if not set(decision.citations) <= citation_index(evidences).keys():
-            return _reject(decision.claim_id, ErrorState.CITATION_INVALID, "A required citation could not be verified.")
-        changed = changed_automatic_clauses(decision, [item for item in evidences if item.source_type == "contract"])
+        block = citation_block(decision, evidences)
+        if block is None:
+            return {}
+        explanation, changed = block
+        rejected = _reject(decision.claim_id, ErrorState.CITATION_INVALID, explanation)
         if changed:
-            explanation = "The cited policy wording differs from the automatic rule and requires review."
-            return {**_reject(decision.claim_id, ErrorState.CITATION_INVALID, explanation),
-                    "decision": decision.model_copy(update={
-                        "route": "human_review", "decision": "undetermined", "confidence": 0,
-                        "eligible_amount_eur": None, "citations": changed, "explanation": explanation})}
-        return {}
+            rejected["decision"] = decision.model_copy(update={
+                "route": "human_review", "decision": "undetermined", "confidence": 0,
+                "eligible_amount_eur": None, "citations": changed, "explanation": explanation})
+        return rejected
 
     def router(state: PipelineState) -> Updates:
         if state.decision.needs_human_review and ErrorState.NEEDS_HUMAN_REVIEW not in state.errors:
@@ -238,11 +258,28 @@ def build_graph(
         return {"review_response": response, "decision": apply_review(state.decision, response, state.store)}
 
     def letter(state: PipelineState) -> Updates:
-        return {"letter_text": write_letter(state.decision)}
+        if checkpointer and state.decision.needs_human_review and state.review_response is None:
+            return {}
+        try:
+            text = write_letter(state.decision)
+            if not valid_letter_output(text):
+                raise RejectedOutput(ErrorState.OUTPUT_SCHEMA_INVALID)
+            if letter_wording_blocked(text, state.decision.claim_id):
+                raise RejectedOutput(ErrorState.ACCUSATORY_OUTPUT)
+        except RejectedOutput as rejection:
+            reason = ("The letter wording requires human review." if rejection.error == ErrorState.ACCUSATORY_OUTPUT
+                      else "The letter format could not be verified.")
+            if state.review_response is not None:
+                return {"letter_text": draft_letter(state.decision), "errors": [rejection.error], "trace_detail": reason}
+            stopped = _reject(state.decision.claim_id, rejection.error, reason)
+            if not checkpointer:
+                stopped["letter_text"] = draft_letter(stopped["decision"])
+            return stopped
+        return {"letter_text": text}
 
     graph = StateGraph(PipelineState)
     for node in (intake, classify, form, document, image, contract, consistency, fraud,
-                 evidence_gate, arbitrate, citation_check, router, review, letter):
+                 evidence_gate, arbitrate, output_check, citation_check, router, review, letter):
         graph.add_node(node.__name__, _traced(node))
     graph.add_edge(START, "intake")
     graph.add_conditional_edges("intake", lambda state: "evidence_gate" if state.claim is None else "classify",
@@ -251,12 +288,13 @@ def build_graph(
         graph.add_edge("classify", specialist)
     graph.add_edge(["form", "document", "image"], "contract")
     for before, after in (("contract", "consistency"), ("consistency", "fraud"), ("fraud", "evidence_gate"),
-                          ("evidence_gate", "arbitrate"), ("arbitrate", "citation_check"), ("citation_check", "router")):
+                          ("evidence_gate", "arbitrate"), ("arbitrate", "output_check"),
+                          ("output_check", "citation_check"), ("citation_check", "letter")):
         graph.add_edge(before, after)
-    graph.add_conditional_edges("router", lambda state: "review" if checkpointer and state.decision.needs_human_review else "letter",
-                                ["review", "letter"])
+    graph.add_conditional_edges("letter", lambda state: END if state.review_response else "router", [END, "router"])
+    graph.add_conditional_edges("router", lambda state: "review" if checkpointer and state.decision.needs_human_review else END,
+                                ["review", END])
     graph.add_edge("review", "letter")
-    graph.add_edge("letter", END)
     return graph.compile(checkpointer=checkpointer)
 
 

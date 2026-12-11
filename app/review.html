@@ -103,14 +103,26 @@ function node(event) {
   </div></details>`;
 }
 
-function render() {
-  const r = claims[index];
-  if (!r) { $("main").innerHTML = "<p>No claims in this export.</p>"; return; }
+function renderCitation(r) {
+  const d = r.conclusion;
+  $("title").textContent = `Citation review · ${r.pair_id}`;
+  $("main").innerHTML = `
+    <section><p>Does the cited evidence support the conclusion? <a href="/rubric" target="_blank" rel="noopener">Read the rubric</a></p>
+      <h2>Conclusion</h2><div class="card">
+        <div><b>${esc(d.decision)}</b> → <b>${esc(d.route)}</b>${d.eligible_amount_eur != null ? ` · ${esc(d.eligible_amount_eur)} EUR payable` : ""}</div>
+        <p>${esc(d.explanation)}</p>
+      </div>
+    </section>
+    <section><h2>Cited evidence</h2><table><tr><th>Citation</th><th>Evidence</th></tr>
+      ${r.evidence.map((item) => `<tr><td>${esc(item.citation_id)}</td><td>${item.text == null ? '<span class="err">Citation cannot be resolved</span>' : esc(item.text)}</td></tr>`).join("")}
+    </table></section>`;
+}
+
+function renderClaim(r) {
   const d = r.decision_json, store = r.evidence_store || {}, claim = r.claim || {}, label = r.label || {};
   const cited = citationIndex(store);
   const images = (r.trace.find((e) => e.node === "image")?.evidence_ids || []).map((id) => Number(id.split("-")[2]));
   $("title").innerHTML = `${esc(r.claim_id)} <span class="badge">${esc(r.scenario_id || "no scenario")}${r.perturbation ? " · " + esc(r.perturbation) : ""}</span>`;
-  $("progress").textContent = `${index + 1} / ${claims.length} · ${Object.keys(labels).filter((id) => claims.some((c) => c.claim_id === id)).length} labelled`;
   const verdict = (ok) => ok ? '<span class="ok">match</span>' : '<span class="bad">mismatch</span>';
   $("main").innerHTML = `
   <section><h2>Claim</h2><div class="card grid">
@@ -145,7 +157,17 @@ function render() {
     </table>
   </div></section>
   ${r.letter ? `<section><h2>Letter</h2><pre>${esc(r.letter)}</pre></section>` : ""}`;
-  const saved = labels[r.claim_id];
+}
+
+function render() {
+  const r = claims[index];
+  if (!r) { $("main").textContent = "No records in this export."; return; }
+  const citation = Boolean(r.pair_id);
+  if (citation) renderCitation(r); else renderClaim(r);
+  $("progress").textContent = `${index + 1} / ${claims.length} · ${claims.filter((c) => labels[c.pair_id || c.claim_id]).length} reviewed`;
+  const saved = labels[r.pair_id || r.claim_id];
+  $("tags").hidden = citation;
+  $("note").placeholder = citation ? "Note the missing support or explain why you deferred" : "Note what went wrong first";
   $("note").value = saved?.note || "";
   $("tags").value = (saved?.tags || []).join(", ");
   document.querySelectorAll("button[data-verdict]").forEach((b) => b.classList.toggle("active", saved?.verdict === b.dataset.verdict));
@@ -155,14 +177,26 @@ function render() {
 
 function go(step) { index = Math.min(claims.length - 1, Math.max(0, index + step)); history.replaceState(null, "", `#${index}`); render(); }
 
+let saving = false;
 async function save(verdict) {
   const r = claims[index];
-  const tags = $("tags").value.split(",").map((t) => t.trim()).filter(Boolean);
-  const response = await fetch("/api/label", {method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({claim_id: r.claim_id, run: r.run, verdict, note: $("note").value, tags})});
-  if (!response.ok) { $("saved").textContent = "save failed"; return; }
-  labels[r.claim_id] = await response.json();
-  if (index < claims.length - 1) go(1); else render();
+  if (!r || saving) return;
+  const body = {verdict, note: $("note").value};
+  if (r.pair_id) body.pair_id = r.pair_id;
+  else Object.assign(body, {claim_id: r.claim_id, run: r.run,
+    tags: $("tags").value.split(",").map((t) => t.trim()).filter(Boolean)});
+  saving = true;
+  try {
+    const response = await fetch("/api/label", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const data = await response.json();
+    if (!response.ok) { $("saved").textContent = data.error || "save failed"; return; }
+    labels[r.pair_id || r.claim_id] = data;
+    if (claims[index] === r && index < claims.length - 1) go(1); else render();
+  } catch {
+    $("saved").textContent = "save failed";
+  } finally {
+    saving = false;
+  }
 }
 
 document.querySelectorAll("button[data-verdict]").forEach((b) => b.addEventListener("click", () => save(b.dataset.verdict)));
@@ -184,7 +218,9 @@ document.addEventListener("keydown", (event) => {
 
 (async () => {
   [claims, labels] = await Promise.all([fetch("/api/claims").then((r) => r.json()), fetch("/api/labels").then((r) => r.json())]);
-  index = Math.min(Number(location.hash.slice(1)) || 0, Math.max(0, claims.length - 1));
+  const firstUnlabelled = claims.findIndex((item) => !labels[item.pair_id || item.claim_id]);
+  const start = location.hash ? Number(location.hash.slice(1)) || 0 : firstUnlabelled;
+  index = Math.max(0, Math.min(start, claims.length - 1));
   render();
 })();
 </script>

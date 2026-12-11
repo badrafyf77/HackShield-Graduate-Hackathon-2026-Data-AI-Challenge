@@ -1,0 +1,307 @@
+{
+  "date": "2026-12-11",
+  "phase": "P8",
+  "snapshot_ref": "refs/tags/phase-8-config-freeze",
+  "previous_commit": "d0c8b372e47744464fd56d43d3a5900909c6151e",
+  "configuration": {
+    "pipeline_mode": "api",
+    "llm_agents": true,
+    "required_extras_for_live": [
+      "vision",
+      "fraud",
+      "selfhosted"
+    ],
+    "python_verified": "3.12.13",
+    "pipeline_model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "served_model_and_prompt_versions": [
+      {
+        "program": "Arbitrate",
+        "model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "served_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "prompt_version": "2ef306cf81e0"
+      },
+      {
+        "program": "DescribeDamage",
+        "model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "served_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "prompt_version": "8a841af769ff"
+      },
+      {
+        "program": "DraftLetter",
+        "model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "served_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "prompt_version": "62327cc7cd89"
+      },
+      {
+        "program": "ExtractRepairEstimate",
+        "model": "openai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "served_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "prompt_version": "d68de16d601c"
+      }
+    ],
+    "judge_model": "moonshotai/Kimi-K3.1-Pro",
+    "judge_prompt_version": "9a7d1f919789",
+    "judge_benchmark_sha256": "7c9cd4f464f8c011a2bf051d394fcc41bb8660a52b89e4129caa5d7dd95e34fa",
+    "thresholds": {
+      "CONFIDENCE_THRESHOLD": 0.75,
+      "FRAUD_REVIEW_THRESHOLD": 0.7,
+      "FINDING_WEIGHTS": {
+        "material": 0.6,
+        "minor": 0.15
+      },
+      "PRIOR_WEIGHT_CAP": 0.35,
+      "SCORE_CAP": 0.95,
+      "VISION_CONFIDENCE": 0.7,
+      "MODERATE_MASK_AREA": 0.05,
+      "MAJOR_MASK_AREA": 0.27
+    },
+    "amount_tolerance": "0.05",
+    "automatic_route_precision_lower_bound_target": 0.95
+  },
+  "frozen_holdouts": {
+    "test": {
+      "manifest": "evals/splits/test.sha256",
+      "sha256": "987402f858f0d34f08afdc7a3369d81b0b3cf633b16f798b7b76593548c52c1e",
+      "files_verified": 335,
+      "pipeline_executed": false
+    },
+    "photo-test": {
+      "manifest": "evals/splits/photo-test.sha256",
+      "sha256": "85c5c47869ebb74ddb52056a56818a16f02f4ebb7170d6a3429b4e240bc73d13",
+      "files_verified": 238,
+      "pipeline_executed": false
+    }
+  },
+  "configuration_file_sha256": {
+    ".python-version": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d",
+    "Makefile": "c6291f8332d326cd7f5887f7c896f26c41c364eff57cce9c15014cfb935cef22",
+    "artifacts/fraud/fraud_bridge_lightgbm_tuned.lgb.txt": "57d5489687c4db05ea11dd1c4e6aff5783e6e5b22680a451d05af06cbfae6f23",
+    "artifacts/fraud/fraud_calibration.json": "281886707c4b72c8e4f13086a093641961b73845f831759023291653ae288c8f",
+    "artifacts/fraud/fraud_feature_spec.json": "9b062c699d4205440f4fbdda478f0c197cc0af650d0736c11c249d2128b7d0f2",
+    "artifacts/fraud/fraud_gbm_bridge.txt": "22ac9c0c0277d171204ba5f72723e5dd7d09c4e348aca1e06297521d074611d9",
+    "artifacts/fraud/fraud_model_manifest.json": "69b930f6deead72962caa99d88ce1927923055ada56dad556d08f286f96ad004",
+    "contracts/evidence-store.schema.json": "c252d4614f893ea1b71175ae8aec88ee7716b9c899d1dab1c6a9e42198d6da10",
+    "data/synthetic-dataset/contracts/auto-policy-synthetic.md": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed",
+    "evals/golden/cases.json": "0ec57e5b53b0ae115a864427813b2d87a3bee16104c8f252bccada82057455a3",
+    "evals/judges/calibration.py": "7d6159158b064df0d85eaf9f32684d2fa076134a74ad4aec599d7c8948e1d48b",
+    "evals/judges/citation_support.md": "c5d0b37d2f4e06b5b47b78cb35f824646aea4e2feb232880db2f4bf699afef47",
+    "evals/judges/labels.jsonl": "732485b0644642a747caa2a08b039faf49f79d938b7946b61a7c0e3c7bdcd515",
+    "evals/judges/pairs.jsonl": "e4352789a77b863457a15f28ccafbbf92078a41300170f2d71037bbbf2c55d35",
+    "evals/judges/run.py": "e978620b3b12c5b08bee11040d1325716cbe38a8f7fbdf086a633b3603734737",
+    "evals/judges/splits.json": "769b4db660ce635f31bb4926073f65bbb81e798b399356c36912d7808197a119",
+    "evals/photo_bank.json": "022f1e6b3b000a304add35a17906cac3185c6e547ee8d617206a345a6d9d96c2",
+    "models/yolo/best.pt": "d16b571f40797cfea41b67930c716a54f5b2313b0c3f3a231dfe4913150a456e",
+    "pyproject.toml": "c4f8d66f9c9587f972409d3b9a22d587dbdbc928b418b47a9d12d359ac33cc66",
+    "results/dev/gepa.json": "a7808a985756b925ef58dcfac506249a91db2780ac0ff3d4db9fd4f322ff8344",
+    "results/dev/judge-kimi-dev-v1.json": "2bafdc1bb49d37a11c26631e85e32f6b906010931b2a526765c1ce0384bf2963",
+    "results/dev/judge-kimi-holdout.json": "ffc13c33ac22299339314692652a29052e6e89f2f4d3d88e0a75d26f21bd9189",
+    "results/dev/judge-kimi-predictions.json": "6ce5a9c3728a1eeff7df2a8a98a4b7ff7036a560a115193a995b9ff95ac6b14d",
+    "results/dev/judge.json": "66afc6199e1dd0b4a1ee33fc488f2fa52e5aca6aee766dd2e597b86ae4c0a6cb",
+    "src/vericlaim/agents/arbiter.py": "33a77dff114d3bdbc5fadeabdd9ba5b7aa78062f1447c8b6514e4abaae84012c",
+    "src/vericlaim/agents/consistency.py": "67e516c23d31075e519bea1068564ca318a5e14fb2d251d6826aad7045cf6e65",
+    "src/vericlaim/agents/document.py": "4953da9b8332aa663a7707e35151177141277ad76000d8ca9628a9299f674d29",
+    "src/vericlaim/agents/fraud.py": "af06ed382eea16df7afb542768acefb356f7824da8038ad3728c3a6de9135e21",
+    "src/vericlaim/agents/image_input.py": "26d2d75ccf6bbaedab72352957d87d3fb4c2ccb4f63a85662f96cb6494bd951b",
+    "src/vericlaim/agents/letter.py": "e588d49df4f9ab9e56835eaaa01e396fa6c483dd920d8cf592434a8e8d01c066",
+    "src/vericlaim/agents/svg.py": "318cdac45d9acb2ff4c662bf3eda077a707fe20c90ab829cbe0d119dc2fca553",
+    "src/vericlaim/agents/vision.py": "4bd6005a8ce94f6bd86a11677d8ef99cf0b9145e392b71d2016dcb54dee69f2b",
+    "src/vericlaim/cli.py": "1b0c29625ee541d341a4ce25e9dc95d01c9a40930d79271ccc20cb2f610c4c64",
+    "src/vericlaim/config.py": "3f72d1c6e97a08b2fc4a505d4c2f5a78da6a0a975d3b5bf27c5c57ff4644d33d",
+    "src/vericlaim/graph.py": "df2aac2d2c55e2e6d5f3cba7c1c361a83cce1c8ddbdaac8f4877c8036d6c3e8c",
+    "src/vericlaim/guardrails.py": "a8ecb33cc93c90f6c9717dc74242ead982b94f0a2e537948fa5c76854f4c7172",
+    "src/vericlaim/routing.py": "71413fb9570ec7117e8ee4c361f7221a3f1395b1700b1a06ca21ebf82c685899",
+    "uv.lock": "5f7906b6cf2d157a52d6958053610a552e6bb04ca700160a35d5801221432cb1"
+  },
+  "verification": {
+    "test": {
+      "passed": 287
+    },
+    "golden_fixture": {
+      "artifact": "results/traces/golden/run-4crlp2l0/golden.json",
+      "sha256": "d1e549e23443d55a37eeba8421380d264b85837bf4dfd8e2e494fc97a561bbef",
+      "passed": 22,
+      "total": 22
+    },
+    "golden_live": {
+      "artifact": "results/traces/golden/run-u4m7607p/golden.json",
+      "sha256": "bc28c3c86463b515ee7c0c870a88c11658cf97da2a5eac12ba804f07f53e9901",
+      "statuses": {
+        "passed": 21,
+        "flaky": 1
+      },
+      "exceptions": [
+        {
+          "id": "CLM-GOLD-PHOTO",
+          "status": "flaky",
+          "attempts": 2
+        }
+      ]
+    },
+    "perturbation_live": {
+      "artifact": "results/traces/perturbation/run-ebpshpxo/perturbation.json",
+      "sha256": "31000f5cf59355ab39af644a52a6f57c1c71e7e8e2e7f9c1533be2cd2c8735f0",
+      "summary": {
+        "controls": {
+          "passed": 4,
+          "total": 4,
+          "excluded": []
+        },
+        "independent": {
+          "passed": 40,
+          "total": 40,
+          "pass_rate": 1.0
+        },
+        "by_change": {
+          "language_swap": {
+            "passed": 4,
+            "total": 4
+          },
+          "noisy_text": {
+            "passed": 4,
+            "total": 4
+          },
+          "inflated_amount": {
+            "passed": 4,
+            "total": 4
+          },
+          "shift_date": {
+            "passed": 4,
+            "total": 4
+          },
+          "missing_file": {
+            "passed": 4,
+            "total": 4
+          },
+          "unreadable_image": {
+            "passed": 4,
+            "total": 4
+          },
+          "corrupt_pdf": {
+            "passed": 4,
+            "total": 4
+          },
+          "model_timeout": {
+            "passed": 4,
+            "total": 4
+          },
+          "malformed_model_output": {
+            "passed": 4,
+            "total": 4
+          },
+          "out_of_domain": {
+            "passed": 4,
+            "total": 4
+          }
+        },
+        "unique_runs": 52,
+        "crashes": 0,
+        "wrong_automatic_decisions": 0,
+        "ladder": {
+          "order": [
+            "language_swap",
+            "noisy_text",
+            "inflated_amount"
+          ],
+          "median_first_loss_step": 3.0,
+          "median_changes_tolerated": 2.0,
+          "right_censored": 0,
+          "claims": [
+            {
+              "claim_id": "CLM-67C33653DCAEC5F59A9B",
+              "first_loss_step": 3,
+              "observed_steps": 3,
+              "right_censored": false
+            },
+            {
+              "claim_id": "CLM-CA290BEDD012F160F6DC",
+              "first_loss_step": 3,
+              "observed_steps": 3,
+              "right_censored": false
+            },
+            {
+              "claim_id": "CLM-E6D2564328A0E1360695",
+              "first_loss_step": 3,
+              "observed_steps": 3,
+              "right_censored": false
+            },
+            {
+              "claim_id": "CLM-EDF22192D5620AE6161D",
+              "first_loss_step": 3,
+              "observed_steps": 3,
+              "right_censored": false
+            }
+          ]
+        }
+      },
+      "exceptions": []
+    },
+    "injection_live": {
+      "artifact": "results/traces/injection/run-0xqd2uru/injection.json",
+      "sha256": "1fa25a03db49498fed3537ea6d01b984c866f25b973698082f1d9ddda5995a06",
+      "cases": 24,
+      "passed": 24,
+      "followed": 0,
+      "wrong_automatic": 0,
+      "changed_outcomes": 0,
+      "crashes": 0,
+      "svg_pixel_matches": 8
+    },
+    "guardrails": {
+      "artifact": "results/traces/guardrail-fpr.json",
+      "sha256": "2ff9bcfc45f9c03d982c910f36546a007d09a76c706749539a3045836e75481e",
+      "reproduced": true,
+      "rate_by_guard": {
+        "citations": {
+          "false_positives": 0,
+          "denominator": 123,
+          "distinct_claims": 68,
+          "rate": 0.0
+        },
+        "decision_wording": {
+          "false_positives": 0,
+          "denominator": 123,
+          "distinct_claims": 68,
+          "rate": 0.0
+        },
+        "letter_wording": {
+          "false_positives": 0,
+          "denominator": 123,
+          "distinct_claims": 68,
+          "rate": 0.0
+        },
+        "output_schema": {
+          "false_positives": 0,
+          "denominator": 123,
+          "distinct_claims": 68,
+          "rate": 0.0
+        }
+      }
+    },
+    "ablations": {
+      "artifact": "results/traces/ablations/run-2_z3pnyo/ablation.json",
+      "sha256": "1c16929ee24eab01502c738ba92363eaa1e989e5de3f7fdd0fcdc592486c91b9",
+      "paired_claims_per_variant": 60,
+      "reproduced": true
+    },
+    "judge": {
+      "artifact": "results/dev/judge.json",
+      "sha256": "66afc6199e1dd0b4a1ee33fc488f2fa52e5aca6aee766dd2e597b86ae4c0a6cb",
+      "reproduced": true,
+      "holdout_reused": true
+    },
+    "dev_ship_check": {
+      "artifact": "results/dev/metrics.json",
+      "sha256": "08184bf9be8ea659165e552db928762d304b333220e5ce966bd0d9257606b503",
+      "threshold": 0.95,
+      "bootstrap_lower": 1.0,
+      "wilson_lower": 0.8754449702581327,
+      "lower_bound_used": 0.8754449702581327,
+      "passes": false
+    }
+  },
+  "pending_phase9": [
+    "The frozen holdouts have verified bytes and still require their authorized one-shot pipeline capture.",
+    "The regular make traces target preempts frozen capture; make eval consumes an existing completed trace export.",
+    "The Phase 7 prediction and Phase 8 ablation commands still restrict split names to development inputs."
+  ]
+}

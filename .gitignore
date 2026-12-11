@@ -34,3 +34,14 @@ training/executed/
 training/catboost_info/
 evals/BOOK_NOTES.md
 results/traces/
+# Generated dev scorecards and plots (the Phase 9 holdout reports have separate paths).
+/results/dev/metrics.json
+/results/dev/per_claim.csv
+/results/dev/operations.csv
+/results/dev/retrieval.json
+/results/dev/transitions.json
+/results/dev/first_failure.csv
+/results/dev/heatmap.png
+/results/dev/fraud_scores.png
+/results/dev/judge-deepseek-diagnostic*.json
+/results/photo/dev/

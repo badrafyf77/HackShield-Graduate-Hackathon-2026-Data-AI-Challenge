@@ -133,9 +133,16 @@ def audit_consistency(evidences: list[Evidence]) -> ConsistencyAssessment:
         findings.append(_finding("POLICY-NEW", "info", "The incident occurred within 14 days of the policy start",
                                  incident, period))
 
+    return consistency_from_findings(evidences, findings)
+
+
+def consistency_from_findings(evidences: list[Evidence], findings: list[Finding]) -> ConsistencyAssessment:
+    items = {item.evidence_id: item for item in evidences}
+    incident_type = items.get("ev-form-incident-type")
     if any(item.severity == "material" for item in findings):
         status = "inconsistent"
-    elif (any(item.severity == "minor" for item in findings) or missing_evidence(evidences) or not period
+    elif (any(item.severity == "minor" for item in findings) or missing_evidence(evidences)
+          or "ev-form-policy-period" not in items
           or not incident_type or incident_type.attributes.get("incident_type") == "unknown"):
         status = "ambiguous"
     else:

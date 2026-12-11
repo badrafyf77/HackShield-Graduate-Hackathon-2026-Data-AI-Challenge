@@ -1,0 +1,15 @@
+{
+  "status": "not_run",
+  "reason": "The scheduled Phase 8 config-freeze checkpoint had passed. GEPA was the first cut in the plan.",
+  "retained_programs": "existing zero-shot pipeline",
+  "compiled_programs": [],
+  "frozen_claims_evaluated": false,
+  "additional_gate": "The final live verifications recorded unresolved or flaky regressions.",
+  "golden_live_exceptions": [
+    {
+      "id": "CLM-GOLD-PHOTO",
+      "status": "flaky",
+      "attempts": 2
+    }
+  ]
+}

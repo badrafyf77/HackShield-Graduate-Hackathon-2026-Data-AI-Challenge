@@ -58,7 +58,8 @@ def test_official_cases_through_cli_with_fake_lm(tmp_path, monkeypatch):
         assert set(decision["citations"]) <= evidence_ids | clause_ids
         nodes = [event["node"] for event in trace]
         assert nodes[:2] == ["intake", "classify"] and set(nodes[2:5]) == {"form", "document", "image"}
-        assert nodes[5:] == ["contract", "consistency", "fraud", "evidence_gate", "arbitrate", "citation_check", "router", "letter"]
+        assert nodes[5:] == ["contract", "consistency", "fraud", "evidence_gate", "arbitrate", "output_check",
+                             "citation_check", "letter", "router"]
 
     assert _json(run / "CLM-SYN-001/decision.json")["eligible_amount_eur"] == 1550
     fraud = _json(run / "CLM-SYN-003/decision.json")

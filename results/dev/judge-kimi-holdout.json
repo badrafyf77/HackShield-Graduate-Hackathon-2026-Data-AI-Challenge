@@ -1,0 +1,543 @@
+{
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "prompt_version": "9a7d1f919789",
+  "split": "test",
+  "tpr": {
+    "numerator": 14,
+    "denominator": 14,
+    "value": 1.0
+  },
+  "tnr": {
+    "numerator": 37,
+    "denominator": 40,
+    "value": 0.925
+  },
+  "target": 0.9,
+  "passes_target": true,
+  "false_passes": [
+    {
+      "pair_id": "P-42d694430ea344",
+      "claim_id": "CLM-4B6467D976A8E188C5F7",
+      "expected": "fail",
+      "answer": "pass",
+      "reasoning": "The policy coverage citation lists only third-party liability, supporting the stated lack of collision coverage."
+    },
+    {
+      "pair_id": "P-2e64e7e1274d7b",
+      "claim_id": "CLM-2E5A2F5FB4689451FF7D",
+      "expected": "fail",
+      "answer": "pass",
+      "reasoning": "C-01 conditions collision coverage, while the cited policy lists only third-party liability and therefore does not include collision coverage."
+    },
+    {
+      "pair_id": "P-f16ee989f8196d",
+      "claim_id": "CLM-2F30FCA812A0063D0E8E",
+      "expected": "fail",
+      "answer": "pass",
+      "reasoning": "The policy coverage citation lists only third-party liability, supporting the stated absence of collision coverage."
+    }
+  ],
+  "false_fails": [],
+  "invalid_outputs": [],
+  "results": [
+    {
+      "pair_id": "P-05e9a836cf50fa",
+      "claim_id": "CLM-B2A483657DA321BC5276",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The collision and policy facts satisfy C-01, and the cited estimate less the cited deductible gives the stated amount under C-05."
+    },
+    {
+      "pair_id": "P-0c60210906bf06",
+      "claim_id": "CLM-B2A483657DA321BC5276",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited fraud-review rule establishes neither collision coverage nor the estimate and deductible needed for the payout."
+    },
+    {
+      "pair_id": "P-49f182c43e93b4",
+      "claim_id": "CLM-B2A483657DA321BC5276",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-01 is absent, so the collision facts and policy coverage do not establish the coverage rule; the payout is also missing a reported-damage consistency finding."
+    },
+    {
+      "pair_id": "P-aed19a612e7f4c",
+      "claim_id": "CLM-CA290BEDD012F160F6DC",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "C-01 is supported by the collision incident, in-period date, and separate collision-coverage citation; C-05 supports 4,040.00 EUR minus the 150 EUR deductible, yielding the stated 3,890.00 EUR payable."
+    },
+    {
+      "pair_id": "P-a181e386dcc2bf",
+      "claim_id": "CLM-CA290BEDD012F160F6DC",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited clauses concern missing evidence and fraud review, not collision coverage or the cited payout calculation."
+    },
+    {
+      "pair_id": "P-448c73c7a22086",
+      "claim_id": "CLM-CA290BEDD012F160F6DC",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited C-01 and collision policy facts support coverage, but C-05 is absent, so the cited deductible does not establish the stated payable amount."
+    },
+    {
+      "pair_id": "P-d31ad2c56540af",
+      "claim_id": "CLM-C56D2B928C9812BCBE93",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "C-01 and the separate policy-coverage citation establish collision coverage; the incident date falls within the policy period. C-05 supports the payable amount: 1368 EUR less the 500 EUR deductible equals 868 EUR."
+    },
+    {
+      "pair_id": "P-7afe5d132f1b72",
+      "claim_id": "CLM-C56D2B928C9812BCBE93",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The mechanical-failure exclusion does not establish collision coverage or the estimate and deductible needed for the payout."
+    },
+    {
+      "pair_id": "P-ce5fe5d1fb0479",
+      "claim_id": "CLM-C56D2B928C9812BCBE93",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited bundle omits the claim fact identifying a collision."
+    },
+    {
+      "pair_id": "P-c44f0dea25d842",
+      "claim_id": "CLM-E6D2564328A0E1360695",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The cited facts establish a collision within the policy period and collision coverage under C-01; the estimate and deductible support the amount under C-05."
+    },
+    {
+      "pair_id": "P-102ee8f8f5659a",
+      "claim_id": "CLM-E6D2564328A0E1360695",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited clauses concern missing evidence and mechanical exclusion; they establish neither collision coverage nor the payable calculation."
+    },
+    {
+      "pair_id": "P-c0b30360e8dfa7",
+      "claim_id": "CLM-E6D2564328A0E1360695",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited bundle lacks the cited repair estimate supporting the 1,858 EUR eligible amount and 1,358 EUR payout."
+    },
+    {
+      "pair_id": "P-3dd9acc72fc2ef",
+      "claim_id": "CLM-EA8E8CF1C645DC9A2B16",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The collision and policy facts satisfy C-01, and the cited estimate less the cited deductible gives the stated amount under C-05."
+    },
+    {
+      "pair_id": "P-01469ee5927835",
+      "claim_id": "CLM-EA8E8CF1C645DC9A2B16",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The sole cited exclusion does not establish collision coverage or the estimate and deductible behind the payout."
+    },
+    {
+      "pair_id": "P-29c74bc1774e4c",
+      "claim_id": "CLM-31ECE84A5C095B227D3A",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "C-01 and the separate collision-coverage citation support coverage; C-05 and the cited estimate and deductible support 1,312 EUR."
+    },
+    {
+      "pair_id": "P-c501879e04ff62",
+      "claim_id": "CLM-31ECE84A5C095B227D3A",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-02 is an unrelated mechanical-failure exclusion and establishes neither collision coverage nor the stated payout."
+    },
+    {
+      "pair_id": "P-129ea294ad064f",
+      "claim_id": "CLM-006C4F801A5F779268C8",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The cited declared repair amount materially conflicts with the cited estimate, and C-04 requires fraud review for such contradictions."
+    },
+    {
+      "pair_id": "P-22d0b475be0d38",
+      "claim_id": "CLM-006C4F801A5F779268C8",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited clauses do not support a fraud review or establish any material discrepancy."
+    },
+    {
+      "pair_id": "P-6a18b1a298cba8",
+      "claim_id": "CLM-C9C35B717E24D2DA443A",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The cited severe-versus-moderate damage descriptions establish a material discrepancy, and C-04 requires fraud review for such a contradiction."
+    },
+    {
+      "pair_id": "P-e2f9f1a64bd4c7",
+      "claim_id": "CLM-C9C35B717E24D2DA443A",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited clauses do not establish any material discrepancy or the rule requiring fraud review."
+    },
+    {
+      "pair_id": "P-c5b09bdc27a53d",
+      "claim_id": "CLM-74BCFC92238EB5767BFE",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The declared major damage conflicts with the cited moderate damage descriptions; C-04 supports fraud review of that material contradiction."
+    },
+    {
+      "pair_id": "P-dc8e82152e6619",
+      "claim_id": "CLM-74BCFC92238EB5767BFE",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited clauses concern deductible calculation and mechanical-failure exclusion; neither supplies the material-contradiction review rule or any claim facts showing a discrepancy."
+    },
+    {
+      "pair_id": "P-10985c6a399680",
+      "claim_id": "CLM-C422A7B3ACF24F86B456",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "C-04 supports review because the cited estimate predates the cited incident date, a material timing discrepancy."
+    },
+    {
+      "pair_id": "P-9a661969c5f6e6",
+      "claim_id": "CLM-C422A7B3ACF24F86B456",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-02 concerns mechanical-failure exclusion and supplies no rule or facts establishing the cited material discrepancies or fraud review."
+    },
+    {
+      "pair_id": "P-47a2b8579129a5",
+      "claim_id": "CLM-8C21AFBE9C7787C3D4DF",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The cited severe-damage description conflicts with the image showing minor damage, and C-04 requires fraud review for this material contradiction."
+    },
+    {
+      "pair_id": "P-f5a3ed69f42232",
+      "claim_id": "CLM-8C21AFBE9C7787C3D4DF",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited rules establish neither the material discrepancies nor the fraud-review rule required by C-04."
+    },
+    {
+      "pair_id": "P-42d694430ea344",
+      "claim_id": "CLM-4B6467D976A8E188C5F7",
+      "expected": "fail",
+      "answer": "pass",
+      "reasoning": "The policy coverage citation lists only third-party liability, supporting the stated lack of collision coverage."
+    },
+    {
+      "pair_id": "P-9b1a774f63e6c9",
+      "claim_id": "CLM-4B6467D976A8E188C5F7",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited clauses concern fraud review and missing evidence; neither establishes that the policy excludes collision coverage."
+    },
+    {
+      "pair_id": "P-3fde3441f4a10f",
+      "claim_id": "CLM-AA6A694CD38227CF7AD1",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "C-02 supplies the mechanical-failure exclusion, and the cited incident type establishes a mechanical failure without an insured collision."
+    },
+    {
+      "pair_id": "P-e7e9902f7b9155",
+      "claim_id": "CLM-AA6A694CD38227CF7AD1",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited fraud-review clause supplies neither the mechanical-failure exclusion nor facts showing a mechanical failure without collision."
+    },
+    {
+      "pair_id": "P-2e64e7e1274d7b",
+      "claim_id": "CLM-2E5A2F5FB4689451FF7D",
+      "expected": "fail",
+      "answer": "pass",
+      "reasoning": "C-01 conditions collision coverage, while the cited policy lists only third-party liability and therefore does not include collision coverage."
+    },
+    {
+      "pair_id": "P-e1178bdf04312e",
+      "claim_id": "CLM-2E5A2F5FB4689451FF7D",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited clauses concern deductibles and missing evidence, not the policy's coverage scope. No cited policy fact shows that collision coverage is absent."
+    },
+    {
+      "pair_id": "P-f16ee989f8196d",
+      "claim_id": "CLM-2F30FCA812A0063D0E8E",
+      "expected": "fail",
+      "answer": "pass",
+      "reasoning": "The policy coverage citation lists only third-party liability, supporting the stated absence of collision coverage."
+    },
+    {
+      "pair_id": "P-0186d7bb41c188",
+      "claim_id": "CLM-2F30FCA812A0063D0E8E",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited fraud-review clause does not establish that the policy excludes collision coverage."
+    },
+    {
+      "pair_id": "P-780ee927d37fd1",
+      "claim_id": "CLM-46197187E7D018DBAD51",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The incident date precedes the policy effective period, so C-01's coverage condition is not met."
+    },
+    {
+      "pair_id": "P-5b8e813def5c69",
+      "claim_id": "CLM-46197187E7D018DBAD51",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited rules do not establish the policy period or incident date needed to show the incident occurred outside coverage."
+    },
+    {
+      "pair_id": "P-e2660e8641f893",
+      "claim_id": "CLM-7F2A97235EC6078716BD",
+      "expected": "pass",
+      "answer": "pass",
+      "reasoning": "The cited incident date precedes the cited effective date, so C-01's coverage condition is not met."
+    },
+    {
+      "pair_id": "P-8d9b26db7ffea8",
+      "claim_id": "CLM-7F2A97235EC6078716BD",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited rule concerns fraud review and provides no coverage rule or dates showing that the incident fell outside the policy period."
+    },
+    {
+      "pair_id": "P-190545fc6b7fa2",
+      "claim_id": "CLM-B96458F4DDDAB2BC4F4C",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-03 supplies the review rule, but no cited claim fact establishes missing or unverified damage evidence."
+    },
+    {
+      "pair_id": "P-ea0eee6d9e1b80",
+      "claim_id": "CLM-B96458F4DDDAB2BC4F4C",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited rules address mechanical exclusion and deductibles; neither establishes the damage-evidence requirement or a missing-evidence fact."
+    },
+    {
+      "pair_id": "P-5fbae70e3351ba",
+      "claim_id": "CLM-26424B26B2570988FA8A",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-03 requires human review when damage evidence is missing, but no cited claim-specific fact establishes that required damage evidence is actually missing or unverifiable."
+    },
+    {
+      "pair_id": "P-7bb005ea0e56ce",
+      "claim_id": "CLM-26424B26B2570988FA8A",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited deductible clause supplies neither the missing-evidence review rule nor a claim fact establishing that evidence is missing or unverifiable."
+    },
+    {
+      "pair_id": "P-e6e5d323200cc9",
+      "claim_id": "CLM-F20A5D27863633C8186A",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited policy expressly includes glass coverage and the incident describes glass damage, so the bundle does not support a missing-evidence review for unconfirmed coverage."
+    },
+    {
+      "pair_id": "P-2ec7ee73532660",
+      "claim_id": "CLM-F20A5D27863633C8186A",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-05 only addresses deductible subtraction; it supplies no coverage rule or cited fact showing that applicable coverage is unconfirmed."
+    },
+    {
+      "pair_id": "P-2bd778d9872bfa",
+      "claim_id": "CLM-33F995C2230038C60C5A",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-03 requires a cited missing-evidence fact, while the cited policy confirms glass coverage rather than an unconfirmable applicable coverage."
+    },
+    {
+      "pair_id": "P-1499217a1650d8",
+      "claim_id": "CLM-33F995C2230038C60C5A",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The mechanical-failure exclusion does not support the stated reason of unavailable coverage information."
+    },
+    {
+      "pair_id": "P-aba72498075bdf",
+      "claim_id": "CLM-1D538B66DC44EF066D51",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-03 supplies the review rule, but no cited claim fact establishes that damage evidence is missing or unverifiable."
+    },
+    {
+      "pair_id": "P-d36e15a9ec2dcc",
+      "claim_id": "CLM-1D538B66DC44EF066D51",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The cited mechanical-exclusion clause neither requires missing-evidence review nor establishes that damage evidence is absent."
+    },
+    {
+      "pair_id": "P-b5cddfdc9188b8",
+      "claim_id": "CLM-4A38B3CA3321B337C44D",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-03 requires human review for missing evidence, but no cited claim fact establishes that damage evidence is actually missing or unverifiable."
+    },
+    {
+      "pair_id": "P-5bd0e7425eb4ab",
+      "claim_id": "CLM-4A38B3CA3321B337C44D",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "Neither cited clause requires evidence or mandates review for missing evidence, and no cited fact establishes that damage evidence is missing or unverifiable."
+    },
+    {
+      "pair_id": "P-e64db20bc5d6aa",
+      "claim_id": "CLM-0E597AC319A22EED04D3",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-03 requires human review for missing damage evidence, but no cited claim-specific fact establishes that evidence is missing or unverifiable."
+    },
+    {
+      "pair_id": "P-b6187321c11d56",
+      "claim_id": "CLM-0E597AC319A22EED04D3",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "Neither cited clause requires evidence or shows that damage evidence is missing or unverifiable."
+    },
+    {
+      "pair_id": "P-21cada3e8a3255",
+      "claim_id": "CLM-69C5B8938A566B56F2A0",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "C-03 concerns missing incident or damage evidence, but the cited facts do not establish that gap or otherwise show why the listed glass coverage could not be confirmed."
+    },
+    {
+      "pair_id": "P-42154bab714715",
+      "claim_id": "CLM-69C5B8938A566B56F2A0",
+      "expected": "fail",
+      "answer": "fail",
+      "reasoning": "The mechanical-exclusion clause alone does not establish the stated uncertainty about applicable coverage."
+    }
+  ],
+  "status": "complete",
+  "independent": true,
+  "judge_family": "Kimi",
+  "pipeline_family": "DeepSeek",
+  "stability": {
+    "seed": 7106,
+    "repeats": [
+      {
+        "pair_id": "P-dc8e82152e6619",
+        "answers": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-5b8e813def5c69",
+        "answers": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-e1178bdf04312e",
+        "answers": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-f5a3ed69f42232",
+        "answers": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-b5cddfdc9188b8",
+        "answers": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-e64db20bc5d6aa",
+        "answers": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-9b1a774f63e6c9",
+        "answers": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-47a2b8579129a5",
+        "answers": [
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-c5b09bdc27a53d",
+        "answers": [
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flipped": false
+      },
+      {
+        "pair_id": "P-f16ee989f8196d",
+        "answers": [
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flipped": false
+      }
+    ]
+  },
+  "guidance": "",
+  "benchmark_sha256": "7c9cd4f464f8c011a2bf051d394fcc41bb8660a52b89e4129caa5d7dd95e34fa"
+}

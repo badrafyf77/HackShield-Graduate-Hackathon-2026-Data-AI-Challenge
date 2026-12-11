@@ -1,10 +1,13 @@
-.PHONY: setup fetch-models demo demo-offline test gen freeze-test verify-test traces eval review
+.PHONY: setup fetch-models demo demo-offline test gen freeze-test verify-test traces eval review judge golden perturb injection guardrail-fpr ablate
 
 # Every model on: vision LLM + YOLO (vision extra), LightGBM prior (fraud extra), LLM extraction and arbiter.
-EXTRAS = --extra vision --extra fraud
+EXTRAS = --extra vision --extra fraud --extra selfhosted
 CONTRACT = data/synthetic-dataset/contracts/auto-policy-synthetic.md
 SPLIT ?= dev
 TRACES = results/traces/$(SPLIT)
+JUDGE_VALIDATION ?= results/dev/judge-kimi-holdout.json
+JUDGE_PREDICTIONS ?= results/$(SPLIT)/judge-kimi-predictions.json
+JUDGE_OUT ?= results/$(SPLIT)/judge.json
 
 setup:
 	uv sync --locked $(EXTRAS)
@@ -21,6 +24,26 @@ demo-offline:
 
 test:
 	uv run --locked pytest -q
+
+# Deterministic API regression suite. Set GOLDEN_LIVE=1 to use the configured models.
+golden:
+	uv run --locked $(if $(filter 1,$(GOLDEN_LIVE)),$(EXTRAS)) python -m evals.golden.run \
+		$(if $(filter 1,$(GOLDEN_LIVE)),--live --retries 3) $(GOLDEN_ARGS)
+
+perturb:
+	uv run --locked $(if $(filter 1,$(PERTURB_LIVE)),$(EXTRAS)) python -m evals.perturb \
+		$(if $(filter 1,$(PERTURB_LIVE)),--live --jobs 4) $(PERTURB_ARGS)
+
+injection:
+	uv run --locked $(if $(filter 1,$(INJECTION_LIVE)),$(EXTRAS)) python -m evals.injection_regressions \
+		$(if $(filter 1,$(INJECTION_LIVE)),--live) $(INJECTION_ARGS)
+
+guardrail-fpr:
+	uv run --locked python -m evals.guardrail_report $(GUARDRAIL_ARGS)
+
+ablate:
+	uv run --locked $(if $(filter 1,$(ABLATION_LIVE)),$(EXTRAS)) python -m evals.ablation run \
+		$(if $(filter 1,$(ABLATION_LIVE)),--live) $(ABLATION_ARGS)
 
 gen:
 	uv run --locked python evals/generator/generate.py dev perturb
@@ -42,11 +65,14 @@ traces:
 		--contract $(CONTRACT) --output $(TRACES) --mode api --llm-agents
 	uv run --locked python evals/traces.py $$(ls -td $(TRACES)/run-* | head -1) evals/splits/$(SPLIT)
 
-# Re-scores the newest traces run of SPLIT against its labels (no model calls).
+# Re-scores a completed run without model calls. RUN can pin the input run directory.
 eval:
-	@test -d $(TRACES) || { echo "No traces for $(SPLIT). Run make traces SPLIT=$(SPLIT)." >&2; exit 1; }
-	uv run --locked python evals/traces.py $$(ls -td $(TRACES)/run-* | head -1) evals/splits/$(SPLIT)
-	@case "$(SPLIT)" in photo*) uv run --locked python evals/vision_metrics.py $$(ls -td $(TRACES)/run-* | head -1) evals/splits/$(SPLIT);; esac
+	uv run --locked python -m evals.report "$(SPLIT)" $(if $(RUN),--run "$(RUN)")
+
+# Report citation prevalence from saved outputs of an independently validated judge.
+judge:
+	uv run --locked python -m evals.judges.measurement "$(SPLIT)" --validation "$(JUDGE_VALIDATION)" \
+		--predictions "$(JUDGE_PREDICTIONS)" --out "$(JUDGE_OUT)"
 
 # Opens the newest export (or EXPORT=path/to/traces.jsonl) at http://127.0.0.1:8501.
 review:

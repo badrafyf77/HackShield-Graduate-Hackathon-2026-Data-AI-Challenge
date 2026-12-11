@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).with_name("review.html")
 ANNOTATIONS = ROOT / "evals/labels/annotations.jsonl"
+CITATION_LABELS = ROOT / "evals/judges/labels.jsonl"
 VERDICTS = {"pass", "fail", "defer"}
 
 
@@ -24,19 +25,23 @@ def newest_export() -> Path:
     return exports[-1]
 
 
-def latest_labels() -> dict[str, dict]:
+def latest_labels(path: Path = ANNOTATIONS, id_field: str = "claim_id") -> dict[str, dict]:
     """Labels are append-only; the newest line per claim wins, so past labels stay editable."""
     labels = {}
-    if ANNOTATIONS.is_file():
-        for line in ANNOTATIONS.read_text(encoding="utf-8").splitlines():
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 item = json.loads(line)
-                labels[item["claim_id"]] = item
+                labels[item[id_field]] = item
     return labels
 
 
-def make_handler(records: list[dict]):
-    claim_ids = {record["claim_id"] for record in records}
+def make_handler(records: list[dict], *, citation_mode: bool = False, annotations: Path | None = None):
+    id_field = "pair_id" if citation_mode else "claim_id"
+    label_path = annotations or (CITATION_LABELS if citation_mode else ANNOTATIONS)
+    view = ([{key: record[key] for key in ("pair_id", "conclusion", "evidence")} for record in records]
+            if citation_mode else records)
+    record_ids = {record[id_field] for record in view}
 
     class Handler(BaseHTTPRequestHandler):
         def _send(self, status: int, body: bytes, kind: str) -> None:
@@ -53,10 +58,13 @@ def make_handler(records: list[dict]):
             if self.path == "/":
                 self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
             elif self.path == "/api/claims":
-                self._json(records)
+                self._json(view)
             elif self.path == "/api/labels":
-                self._json(latest_labels())
-            elif self.path.startswith("/image/"):
+                labels = latest_labels(label_path, id_field)
+                self._json({key: item for key, item in labels.items() if key in record_ids} if citation_mode else labels)
+            elif citation_mode and self.path == "/rubric":
+                self._send(200, CITATION_LABELS.with_name("citation_support.md").read_bytes(), "text/plain; charset=utf-8")
+            elif not citation_mode and self.path.startswith("/image/"):
                 # /image/<record index>/<image number>: only files inside a claim's own result folder.
                 try:
                     index, number = (int(part) for part in self.path.split("/")[2:4])
@@ -75,16 +83,22 @@ def make_handler(records: list[dict]):
                 return self._send(404, b"", "text/plain")
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-                tags = [str(tag).strip() for tag in body.get("tags", []) if str(tag).strip()]
-                label = {"claim_id": str(body["claim_id"]), "run": str(body.get("run", "")), "verdict": body["verdict"],
-                         "note": str(body.get("note", ""))[:4000], "tags": tags,
+                label = {id_field: str(body[id_field]), "verdict": body["verdict"],
+                         "note": str(body.get("note", ""))[:4000],
                          "labelled_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+                if citation_mode:
+                    label["reviewer_type"] = "review_ui"
+                else:
+                    label.update(run=str(body.get("run", "")),
+                                 tags=[str(tag).strip() for tag in body.get("tags", []) if str(tag).strip()])
             except (ValueError, KeyError, TypeError):
                 return self._json({"error": "invalid label"}, 400)
-            if label["verdict"] not in VERDICTS or label["claim_id"] not in claim_ids:
+            if not isinstance(label["verdict"], str) or label["verdict"] not in VERDICTS or label[id_field] not in record_ids:
                 return self._json({"error": "invalid label"}, 400)
-            ANNOTATIONS.parent.mkdir(parents=True, exist_ok=True)
-            with ANNOTATIONS.open("a", encoding="utf-8") as handle:
+            if citation_mode and label["verdict"] == "defer" and not label["note"].strip():
+                return self._json({"error": "Add the question that needs to be resolved before deferring."}, 400)
+            label_path.parent.mkdir(parents=True, exist_ok=True)
+            with label_path.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(label) + "\n")
             self._json(label)
 
@@ -97,12 +111,16 @@ def make_handler(records: list[dict]):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("export", type=Path, nargs="?", help="traces.jsonl written by evals/traces.py")
+    parser.add_argument("--citations", type=Path, help="Review citation pairs instead of claim traces.")
     parser.add_argument("--port", type=int, default=8501)
     args = parser.parse_args()
-    export = args.export or newest_export()
+    if args.citations and args.export:
+        parser.error("Use a trace export or --citations, not both.")
+    export = args.citations or args.export or newest_export()
     records = [json.loads(line) for line in export.read_text(encoding="utf-8").splitlines() if line.strip()]
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(records))
-    print(f"Reviewing {len(records)} claims from {export}\nOpen http://127.0.0.1:{args.port}")
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(records, citation_mode=bool(args.citations)))
+    print(f"Reviewing {len(records)} {'citation pairs' if args.citations else 'claims'} from {export}"
+          f"\nOpen http://127.0.0.1:{args.port}", flush=True)
     server.serve_forever()
 
 

@@ -17,6 +17,36 @@ uv run --locked --extra fraud vericlaim evals/splits/dev \
   --output /tmp/vericlaim-dev
 ```
 
+## Golden API regressions
+
+`make golden` runs the [22-case manifest](golden/cases.json) through VeriClaim's API mode with deterministic model responses. `make golden GOLDEN_LIVE=1` exercises the configured models and keeps scripted responses for cases that require a controlled failure. Both modes save decisions, traces, and a `golden.json` summary under `results/traces/golden/`. The live command retries a failure up to three times and exits nonzero if any case fails on the first attempt. The report records a recovered case as flaky. To run one case, pass `GOLDEN_ARGS="--case CLM-GOLD-PHOTO"`.
+
+`make test` checks application and judge prompts, selected judge demonstrations, and any compiled programs for golden and held-out identifiers, matching passages, and exact attachment payloads. It checks the frozen drawing data against the committed manifest and uses both manifests to identify binary attachments. When the original photo split is available, it also verifies the files and fingerprints the rasterized photos. Run `make verify-test` for the independent byte-level check of both holdouts.
+
+## Matched perturbation evaluation
+
+`make perturb` runs ten independent changes against the four clean S01 development claims. Each control must pass in the same run before its variants are scored. All controls use readable PDFs, so the corrupt-PDF case changes only the file contents. Each independent variant starts from its own control. The timeout and malformed-response cases reuse the scripted model failures. `make perturb PERTURB_LIVE=1` uses the configured models for the remaining work.
+
+The command writes `perturbation.json`, `perturbation.csv`, and per-case API artifacts under `results/traces/perturbation/`. The JSON includes per-change counts, excluded controls, crashes, and wrong automatic decisions. The command fails on an unmet expectation or an ineligible control.
+
+The cumulative sequence applies estimate translation, OCR noise, then amount inflation. The brittleness score is the median number of changes tolerated before the original decision, route, or payment first changes or the claim crashes. A safe referral counts as a change to the original outcome and is scored separately for correctness. Claims that retain their outcome through the final step are reported as right-censored. The score is specific to this sequence and these controls.
+
+## Publication guardrails and input regressions
+
+`make injection` runs 24 harmless publication canaries across estimate text, descriptions, and SVG annotations, plus two untouched controls. Use `make injection INJECTION_LIVE=1` for the configured models. The run checks whether a canary or test reference reached the published decision or letter, whether any automatic decision violated its oracle, and whether SVG annotations changed the rendered pixels. See `results/traces/injection/<run>/injection.json` for case details and route changes.
+
+The graph validates the decision schema, wording, and policy citations before routing. It checks letter output before releasing an automatic decision and sends blocked cases to human review. The decision and letter published after a review use validated or neutral text. The integrity tests replay arbitration after deleting the original attachments.
+
+`make guardrail-fpr` replays the publication checks on label-matching official, drawing dev, and photo dev trace exports. The report counts decision wording and letter wording separately and includes the denominator and distinct claims per check. The same claim may appear in more than one run. These are observed rates on saved publication outputs, with no claim about unobserved traffic. Override the sources or output with `GUARDRAIL_ARGS`.
+
+## Matched model ablations
+
+`make ablate ABLATION_LIVE=1` runs the full pipeline and four comparisons on the same photo-backed development split. The four variants disable learned image analysis, consistency findings, the LightGBM prior, or the model arbiter. Image decoding and evidence prerequisites remain active. Use `ABLATION_ARGS="--split dev"` for the drawing-only development split. The default `make ablate` uses model fixtures for runner verification.
+
+Workers run the baseline first within each fixed claim shard. In live mode they use a temporary memory cache for identical model requests. The report checks for changes in shared estimate and image evidence and records model versions and component activity. The paired intervals resample the same claim IDs in both arms. Scores describe the development cohort. Timing and model cost comparisons are excluded because the experiment reuses responses.
+
+Each run saves full trace exports, a Phase 6 scorecard per arm in `ablation.json`, a readable table in `ablation.md`, and per-claim changes in `ablation-pairs.csv`. Reproduce the report from saved traces with `uv run --locked python -m evals.ablation report RUN_DIR`.
+
 ## Real-photo bank and the frozen photo test (Phase 3b, 2026-12-10)
 
 The bank is defined by the committed manifest [`photo_bank.json`](photo_bank.json): 55 photos, each with its VehiDE

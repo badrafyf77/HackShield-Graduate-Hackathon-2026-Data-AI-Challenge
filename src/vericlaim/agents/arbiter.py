@@ -4,10 +4,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import dspy
-from dspy.utils.exceptions import DSPyError
+from dspy.utils.exceptions import AdapterParseError, DSPyError
 from pydantic import BaseModel, Field, ValidationError
 
-from vericlaim.schemas import CoverageDecision, Evidence, EvidenceStore, Probability
+from vericlaim.schemas import CoverageDecision, ErrorState, Evidence, EvidenceStore, Probability
 from vericlaim import tracing
 
 
@@ -110,6 +110,7 @@ class Arbitration:
     judgment: Judgment | None
     attempts: int
     problems: tuple[str, ...] = ()
+    error: ErrorState = ErrorState.CITATION_INVALID
 
 
 class BlindArbiter:
@@ -128,17 +129,24 @@ class BlindArbiter:
 
         feedback = ""
         for attempt in range(1, 4):
+            error = ErrorState.CITATION_INVALID
             try:
-                judgment = self.predict(serialized, feedback)
+                payload = self.predict(serialized, feedback)
+                fields = payload.model_dump(warnings=False) if isinstance(payload, Judgment) else payload
+                judgment = Judgment.model_validate(fields, strict=True)
                 problems = citation_problems(judgment, store, self.support)
-            except (DSPyError, TimeoutError, ValidationError):
+            except (AdapterParseError, ValidationError):
+                tracing.record_exception("arbiter")
+                error = ErrorState.OUTPUT_SCHEMA_INVALID
+                problems = ["Return a valid typed judgment with quoted citations."]
+            except (DSPyError, TimeoutError):
                 tracing.record_exception("arbiter")
                 problems = ["Return a valid typed judgment with quoted citations."]
             if not problems:
                 return Arbitration(judgment, attempt)
             # Validation messages are generated in code, so refinement needs no separate model call.
             feedback = " ".join(problems)
-        return Arbitration(None, 3, tuple(problems))
+        return Arbitration(None, 3, tuple(problems), error)
 
 
 def dspy_arbiter(lm: dspy.BaseLM, *, support: SupportCheck | None = None) -> BlindArbiter:

@@ -3,9 +3,11 @@
 from collections.abc import Callable
 
 import dspy
-from dspy.utils.exceptions import DSPyError
+from dspy.utils.exceptions import AdapterParseError, DSPyError
+from pydantic import ValidationError
 
-from vericlaim.schemas import Decision
+from vericlaim.guardrails import RejectedOutput, accusing_words, valid_letter_output
+from vericlaim.schemas import Decision, ErrorState
 from vericlaim import tracing
 
 LetterWriter = Callable[[Decision], str]
@@ -42,10 +44,18 @@ def dspy_letter_writer(lm: dspy.BaseLM) -> LetterWriter:
     def write(decision: Decision) -> str:
         template = draft_letter(decision)
         try:
-            opening = tracing.call("DraftLetter", predict, lm, status=decision.decision).opening.strip()
+            opening = tracing.call("DraftLetter", predict, lm, status=decision.decision).opening
+        except (AdapterParseError, ValidationError):
+            tracing.record_exception("letter writer")
+            raise RejectedOutput(ErrorState.OUTPUT_SCHEMA_INVALID) from None
         except (DSPyError, TimeoutError):
             tracing.record_exception("letter writer")
             return template
+        if not valid_letter_output(opening):
+            raise RejectedOutput(ErrorState.OUTPUT_SCHEMA_INVALID)
+        opening = opening.strip()
+        if accusing_words(opening):
+            raise RejectedOutput(ErrorState.ACCUSATORY_OUTPUT)
         allowed_openings = {"thank you for submitting your claim.", "thank you for providing your claim information."}
         if opening.casefold() not in allowed_openings:
             return template

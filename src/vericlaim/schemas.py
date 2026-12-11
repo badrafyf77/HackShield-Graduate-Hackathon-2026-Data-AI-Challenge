@@ -20,6 +20,8 @@ class ErrorState(StrEnum):
     LOW_QUALITY = "low_quality"
     EXTRACTION_FAILED = "extraction_failed"
     CITATION_INVALID = "citation_invalid"
+    OUTPUT_SCHEMA_INVALID = "output_schema_invalid"
+    ACCUSATORY_OUTPUT = "accusatory_output"
     NEEDS_HUMAN_REVIEW = "needs_human_review"
 
 
